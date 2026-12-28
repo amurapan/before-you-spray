@@ -1,26 +1,26 @@
 {
   "seed": 20261229,
   "region": {
-    "south": 39,
-    "north": 41,
-    "west": -98,
-    "east": -94
+    "south": -34.5,
+    "north": -32.5,
+    "west": -58.5,
+    "east": -55.5
   },
   "gridRows": 45,
-  "gridCols": 68,
+  "gridCols": 55,
   "cellHeightKm": 5,
-  "cellWidthKmSouth": 5.156,
-  "cellWidthKmNorth": 5.008,
+  "cellWidthKmSouth": 5.006,
+  "cellWidthKmNorth": 5.123,
   "hivesTested": 12,
-  "totalPointsTested": 1101439,
-  "pointsWithin3Miles": 333980,
+  "totalPointsTested": 1196832,
+  "pointsWithin3Miles": 336509,
   "missedWithin3Miles": 0,
-  "pointsInPublishedBlock": 1101439,
-  "falsePositivesOver3Miles": 767459,
-  "falsePositiveShareOfAlerts": 0.6968,
+  "pointsInPublishedBlock": 1196832,
+  "falsePositivesOver3Miles": 860323,
+  "falsePositiveShareOfAlerts": 0.7188,
   "indistinguishabilityTrials": 5000,
   "indistinguishabilityMatches": 5000,
-  "publishedBlockAreaKm2Approx": 228.7,
-  "centerCellAreaKm2Approx": 25.4,
-  "timestamp": "2026-12-28T20:11:37.596Z"
+  "publishedBlockAreaKm2Approx": 227.9,
+  "centerCellAreaKm2Approx": 25.3,
+  "timestamp": "2026-12-28T22:01:02.254Z"
 }

@@ -9,6 +9,7 @@ import {
   LON_STEP,
   cellBounds,
   cellIdOf,
+  parseId,
   haversineMiles,
   id,
   inRegion,
@@ -59,7 +60,7 @@ function runGridEval() {
   for (const [hLat, hLon] of hives) {
     const pub = new Set(noticeCells(hLat, hLon));
     // Sample inside bounding box of 3x3 block (~15-16 km across) to measure both coverage & false positive rate
-    const [hr, hc] = cellIdOf(hLat, hLon).split(":").map(Number);
+    const [hr, hc] = parseId(cellIdOf(hLat, hLon));
     const minLat = REGION.south + (hr - 1) * LAT_STEP;
     const maxLat = REGION.south + (hr + 2) * LAT_STEP;
     const minLon = REGION.west + (hc - 1) * LON_STEP;
@@ -94,6 +95,8 @@ function runGridEval() {
     if (JSON.stringify(noticeCells(lat, lon)) === baseline) indistMatches++;
   }
 
+  if (pointsWithin3Miles < 300000) throw new Error(`Only ${pointsWithin3Miles} points checked: this result would mean nothing.`);
+
   const result = {
     seed,
     region: REGION,
@@ -112,10 +115,10 @@ function runGridEval() {
     indistinguishabilityTrials: 5000,
     indistinguishabilityMatches: indistMatches,
     publishedBlockAreaKm2Approx: Number(
-      (9 * LAT_STEP * 111.195 * LON_STEP * 111.195 * Math.cos((40 * Math.PI) / 180)).toFixed(1)
+      (9 * LAT_STEP * 111.195 * LON_STEP * 111.195 * Math.cos((33.5 * Math.PI) / 180)).toFixed(1)
     ),
     centerCellAreaKm2Approx: Number(
-      (LAT_STEP * 111.195 * LON_STEP * 111.195 * Math.cos((40 * Math.PI) / 180)).toFixed(1)
+      (LAT_STEP * 111.195 * LON_STEP * 111.195 * Math.cos((33.5 * Math.PI) / 180)).toFixed(1)
     ),
     timestamp: new Date().toISOString(),
   };

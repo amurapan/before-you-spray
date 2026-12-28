@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-28T22:00:05.984Z",
+  "model": "qwen/qwen3.8-27b",
+  "note": "Held out: written after tuning on words.json and before the first run on these phrases. All phrases are made up.",
+  "total": 8,
+  "right": 8,
+  "wrong": 0,
+  "noPlan": 0,
+  "providerError": 0,
+  "results": [
+    {
+      "id": "H1",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 3,
+        "start": "13:00",
+        "durationMin": 60,
+        "cell": "P27",
+        "notBefore": null,
+        "finishBy": "17:00"
+      }
+    },
+    {
+      "id": "H2",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 2,
+        "start": "14:00",
+        "durationMin": 45,
+        "cell": "P27",
+        "notBefore": "18:00",
+        "finishBy": null
+      }
+    },
+    {
+      "id": "H3",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 1,
+        "start": "11:00",
+        "durationMin": 120,
+        "cell": "P27",
+        "notBefore": null,
+        "finishBy": null
+      }
+    },
+    {
+      "id": "H4",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 4,
+        "start": "14:00",
+        "durationMin": 90,
+        "cell": "P27",
+        "notBefore": "20:00",
+        "finishBy": "00:00"
+      }
+    },
+    {
+      "id": "H5",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 2,
+        "start": "15:00",
+        "durationMin": 60,
+        "cell": "P27",
+        "notBefore": null,
+        "finishBy": "18:00"
+      }
+    },
+    {
+      "id": "H6",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 6,
+        "start": "09:30",
+        "durationMin": 30,
+        "cell": "X28",
+        "notBefore": null,
+        "finishBy": null
+      }
+    },
+    {
+      "id": "H7",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 2,
+        "start": "14:00",
+        "durationMin": 60,
+        "cell": "P27",
+        "notBefore": null,
+        "finishBy": "06:30"
+      }
+    },
+    {
+      "id": "H8",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 3,
+        "start": "16:00",
+        "durationMin": 60,
+        "cell": "P27",
+        "notBefore": null,
+        "finishBy": "19:00"
+      }
+    }
+  ]
+}
