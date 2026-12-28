@@ -98,12 +98,15 @@ export class BeekeeperApp {
       weather,
       requestId,
     });
+    const w0 = ans.windows?.[0];
     return {
-      ...ans,
       apiaryId: this.config.id,
-      apiaryName: this.config.name,
-      terms: this.terms,
-      disclaimer: "The product label and local law come first.",
+      status: ans.status,
+      window: w0 ? `${w0.startLocal}-${w0.endLocal}` : null,
+      reason: ans.reason,
+      requestId: ans.requestId,
+      updated: ans.updated,
+      termsDigest: ans.termsDigest,
     };
   }
 

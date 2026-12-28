@@ -41,17 +41,21 @@ export function registerBeekeeperBridge(actions, config) {
       return {
         apiaryId: config.id,
         apiaryName: config.name,
-        terms,
+        cellsCount: terms.cells.length,
+        cells: terms.cells,
+        minNoticeHours: terms.minNoticeHours,
+        earliestAfterSunsetMin: terms.earliestAfterSunsetMin,
+        latestLocal: terms.latestLocal,
+        closedDates: terms.closedDates,
+        updated: terms.updated,
         termsDigest: computeTermsDigest(terms),
-        termsUrl: new URL("../terms.json", import.meta.url).href,
-        disclaimer: "The product label and local law come first.",
       };
     },
   });
 
   actions.register({
     name: "check_window",
-    description: `Check whether a farmer's coarse grid cell, date, start time, and duration intersect ${config.name}'s notice zone and rules. Returns not_affected, windows, no_window, or unknown plus termsDigest.`,
+    description: `Check whether a coarse cell and date hit ${config.name}'s notice zone. Call this once for checks (no need to also call get_terms). Returns compact status, window, reason, updated, and termsDigest.`,
     effect: "read",
     availability: "bridge",
     callerOrigins: ["*"],
@@ -61,10 +65,10 @@ export function registerBeekeeperBridge(actions, config) {
       required: ["cell", "date"],
       properties: {
         cell: { type: "string", description: "Coarse grid cell ID (row:col)." },
-        date: { type: "string", format: "date", description: "Planned spray date (YYYY-MM-DD)." },
-        start: { type: "string", description: "Desired start time HH:MM local (optional)." },
-        durationMin: { type: "integer", minimum: 15, maximum: 720, description: "Duration in minutes (default 60)." },
-        requestId: { type: "string", maxLength: 64, description: "Request correlation ID." },
+        date: { type: "string", format: "date", description: "Date (YYYY-MM-DD)." },
+        start: { type: "string", description: "Start HH:MM local (optional)." },
+        durationMin: { type: "integer", minimum: 15, maximum: 720, description: "Minutes (default 60)." },
+        requestId: { type: "string", maxLength: 64, description: "Request ID." },
       },
     },
     execute: async (args) => {
@@ -85,12 +89,15 @@ export function registerBeekeeperBridge(actions, config) {
         weather,
         requestId: args.requestId || null,
       });
+      const w0 = ans.windows?.[0];
       return {
         apiaryId: config.id,
-        apiaryName: config.name,
-        ...ans,
-        terms,
-        disclaimer: "The product label and local law come first.",
+        status: ans.status,
+        window: w0 ? `${w0.startLocal}-${w0.endLocal}` : null,
+        reason: ans.reason,
+        requestId: ans.requestId,
+        updated: ans.updated,
+        termsDigest: ans.termsDigest,
       };
     },
   });

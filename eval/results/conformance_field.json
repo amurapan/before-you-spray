@@ -1,7 +1,7 @@
 {
   "url": "https://before-you-spray.vercel.app/",
   "check_version": "1.0.0",
-  "checked_at": "2026-12-28T20:17:13.688Z",
+  "checked_at": "2026-12-28T21:10:50.397Z",
   "result": "PASS",
   "retry": false,
   "summary": "Result: PASS. The files and the page meet the Stage 1 criteria. The check skipped the real model request (no key was set), so it didn't confirm that a real model accepts the page's requests.",
@@ -201,7 +201,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "1 agent: before_you_spray_assistant. 4 tools: website_get_plan, website_set_plan, website_record_answer, website_find_windows."
+          "message": "1 agent: before_you_spray_assistant. 3 tools: website_get_plan, website_set_plan, website_find_windows."
         },
         {
           "status": "info",
@@ -250,11 +250,11 @@
       "findings": [
         {
           "status": "pass",
-          "message": "Every tool is found: 0 agent calls, 0 coded tools, 0 toolbox tools, 3 partner networks, 0 named links, 0 MCP servers, 4 site actions by name."
+          "message": "Every tool is found: 0 agent calls, 0 coded tools, 0 toolbox tools, 3 partner networks, 0 named links, 0 MCP servers, 3 site actions by name."
         },
         {
           "status": "info",
-          "message": "Lists site actions by name: website_get_plan, website_set_plan, website_record_answer, website_find_windows. The spec does not say how a network names a site action, so Stage 1 accepts these names."
+          "message": "Lists site actions by name: website_get_plan, website_set_plan, website_find_windows. The spec does not say how a network names a site action, so Stage 1 accepts these names."
         }
       ]
     },
@@ -284,7 +284,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "site actions named by agents: website_get_plan, website_set_plan, website_record_answer, website_find_windows; site actions in the manifest's actions.agentTools: get_plan, set_plan, record_answer, find_windows."
+          "message": "site actions named by agents: website_get_plan, website_set_plan, website_find_windows; site actions in the manifest's actions.agentTools: get_plan, set_plan, find_windows."
         }
       ]
     },
@@ -359,7 +359,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "The page made 9 model requests for api.otari.ai with the instructions of before_you_spray_assistant, and it ran the tool the check asked for. The check's script stood in for the model."
+          "message": "The page made 8 model requests for api.otari.ai with the instructions of before_you_spray_assistant, and it ran the tool the check asked for. The check's script stood in for the model."
         },
         {
           "status": "info",
@@ -428,10 +428,6 @@
         {
           "status": "warn",
           "message": "The page contacted the partner https://ada-bees.vercel.app (a request) before asking the visitor. Ask before contacting a partner (§3.2)."
-        },
-        {
-          "status": "warn",
-          "message": "The page contacted the partner https://ada-bees.vercel.app after the check said no."
         }
       ]
     },
@@ -490,7 +486,7 @@
       {
         "try": 1,
         "outcome": "finished",
-        "ms": 12298
+        "ms": 11067
       }
     ],
     "real_request": {

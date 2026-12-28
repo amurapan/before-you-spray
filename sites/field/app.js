@@ -1,17 +1,17 @@
 // Before You Spray — Farmer's Desk application controller.
 // Shared between the page UI ("Check without AI") and the AI assistant actions (site-actions.js).
-// Zero coordinates leave this page: weather uses cell center only; beekeepers receive cell/date/start/duration only.
+// Outgoing payload: coarse cell ID (~5x5 km), date, start, duration. Weather uses cell center only.
 
 import { FIELD_CONFIG } from "./config.js";
-import { REGION, ROWS, COLS, cellIdOf, cellToRect, inRegion, isValidCellId } from "./lib/grid.mjs";
-import { isValidIsoDate, isValidTimeHHMM, validateTerms, verifyTermsMatch } from "./lib/terms.mjs";
+import { REGION, ROWS, COLS, cellIdOf, cellToRect, inRegion, isValidCellId, parseId } from "./lib/grid.mjs";
+import { computeTermsDigest, isValidIsoDate, isValidTimeHHMM, validateTerms, verifyTermsMatch } from "./lib/terms.mjs";
 import { addDays, computeCommonWindows, evaluateBeekeeper, formatLocalDate } from "./lib/windows.mjs";
 import { fetchCellForecast } from "./lib/weather.mjs";
 import { buildBeekeeperSiteZip } from "./lib/generator.mjs";
 
 function makeRequestId() {
-  const rnd = Math.random().toString(36).slice(2, 8).toUpperCase();
-  return `REQ-${Date.now().toString(36).toUpperCase()}-${rnd}`;
+  const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `R-${Date.now().toString(36).slice(-4).toUpperCase()}${rnd}`;
 }
 
 export class FieldApp {
@@ -34,7 +34,7 @@ export class FieldApp {
     };
     this.weather = null;
     this.weatherError = null;
-    // Partner states: awaiting | allowed | declined | error | stale
+    this.mapFullRegion = false;
     this.partnerState = {};
     for (const p of config.partners) {
       this.partnerState[p.id] = {
@@ -43,7 +43,6 @@ export class FieldApp {
         terms: null,
         answer: null,
         lastError: null,
-        claimedByAgent: null,
       };
     }
     this.receipts = [];
@@ -57,7 +56,6 @@ export class FieldApp {
     app.render();
     app.bindEvents();
     app.listenForNoticePopups();
-    // Pre-fetch live weather strictly by coarse cell center (never hits any beekeeper!)
     app.loadWeather().catch(() => {});
     return app;
   }
@@ -98,26 +96,28 @@ export class FieldApp {
     };
   }
 
-  getPlanState() {
+  getCompactPlanState() {
     return {
-      ...this.getOutgoingPayload(),
-      thresholds: { ...this.plan.thresholds },
-      timezone: this.config.timezone,
+      requestId: this.plan.requestId,
+      cell: this.plan.cell,
+      date: this.plan.date,
+      start: this.plan.start,
+      durationMin: this.plan.durationMin,
+      maxWindKmh: this.plan.thresholds.maxWindKmh,
+      maxPrecipMm: this.plan.thresholds.maxPrecipMm,
       weatherLoaded: Boolean(this.weather),
-      weatherFetchedAt: this.weather?.fetchedAt || null,
-      weatherAttribution: this.weather?.attribution || null,
       partners: this.config.partners.map((p) => ({
         id: p.id,
-        name: p.name,
-        origin: p.origin,
-        networkUrl: p.networkUrl,
-        noticesUrl: p.noticesUrl,
-        decision: this.partnerState[p.id].decision,
+        name: p.shortName,
+        url: p.origin,
         status: this.partnerState[p.id].answer?.status || "unknown",
-        reason: this.partnerState[p.id].answer?.reason || "Awaiting consent.",
+        decision: this.partnerState[p.id].decision,
       })),
-      disclaimer: "The product label and local law come first.",
     };
+  }
+
+  getPlanState() {
+    return this.getCompactPlanState();
   }
 
   setPlan(patch) {
@@ -159,7 +159,6 @@ export class FieldApp {
 
     if (queryChanged) {
       this.plan.requestId = makeRequestId();
-      // Re-evaluate already-consented partners locally against the new cell/date without extra calls
       for (const p of this.config.partners) {
         const st = this.partnerState[p.id];
         if (st.decision === "allowed" && st.terms) {
@@ -183,12 +182,9 @@ export class FieldApp {
     } else {
       this.recomputeAndRender();
     }
-    return { ok: true, plan: this.getPlanState() };
+    return { ok: true, plan: this.getCompactPlanState() };
   }
 
-  /**
-   * Mark visitor consent obtained for a partner (called by runtime onConsent hook).
-   */
   markConsent(partnerOrigin, decision) {
     const p = this.config.partners.find((x) => {
       try { return new URL(x.origin).host === partnerOrigin || x.origin === partnerOrigin; }
@@ -199,69 +195,50 @@ export class FieldApp {
     if (decision === "allow" || decision === "always") {
       st.consentedInTurn = true;
       st.decision = "allowed";
+      // Update map & ribbon live immediately after explicit visitor consent (post-consent only)
+      this.allowPartner(p.id).catch(() => {});
     } else if (decision === "decline") {
       st.consentedInTurn = false;
       st.decision = "declined";
       st.terms = null;
-      st.answer = { status: "unknown", reason: "Visitor declined consent card." };
+      st.answer = { status: "unknown", reason: "Declined by visitor." };
       this.recomputeAndRender();
     }
   }
 
-  /**
-   * Record a structured partner answer (called by website_record_answer).
-   * Validates schema and requestId; rejects silently fabricated/mismatched entries as unknown.
-   */
-  recordAnswer(entry) {
-    if (!entry || typeof entry !== "object") {
-      return { ok: false, reason: "Answer must be an object." };
+  async findWindowsAuthoritative(claimedAnswers = []) {
+    const claimsById = new Map();
+    if (Array.isArray(claimedAnswers)) {
+      for (const entry of claimedAnswers) {
+        if (!entry || typeof entry !== "object") continue;
+        const p = this.config.partners.find(
+          (x) => x.id === entry.partnerId || x.name === entry.partnerId || x.shortName === entry.partnerId
+        );
+        if (p) claimsById.set(p.id, entry);
+      }
     }
-    const partner = this.config.partners.find((p) => p.id === entry.partnerId || p.name === entry.partnerId);
-    if (!partner) {
-      return { ok: false, reason: `Unknown partnerId: ${String(entry.partnerId)}` };
-    }
-    const st = this.partnerState[partner.id];
-    if (entry.requestId !== this.plan.requestId) {
-      st.answer = {
-        status: "unknown",
-        reason: `Mismatched requestId (got ${String(entry.requestId)}, expected ${this.plan.requestId}).`,
-      };
-      this.recomputeAndRender();
-      return { ok: false, reason: st.answer.reason, recordedStatus: "unknown" };
-    }
-    if (!["not_affected", "windows", "no_window", "unknown"].includes(entry.status)) {
-      st.answer = { status: "unknown", reason: `Invalid partner status: ${String(entry.status)}.` };
-      this.recomputeAndRender();
-      return { ok: false, reason: st.answer.reason, recordedStatus: "unknown" };
-    }
-    st.claimedByAgent = {
-      status: entry.status,
-      reason: String(entry.reason || ""),
-      requestId: entry.requestId,
-      termsDigest: entry.termsDigest || null,
-      claimedTerms: entry.terms || null,
-    };
-    if (entry.status === "unknown") {
-      st.answer = { status: "unknown", reason: entry.reason || "Partner did not answer.", requestId: entry.requestId };
-    }
-    this.recomputeAndRender();
-    return { ok: true, partnerId: partner.id, pendingVerification: true };
-  }
 
-  /**
-   * Authoritative window calculation.
-   * For AI-recorded partner claims, fetches each CONSENTED partner's public terms.json
-   * to verify the model did not distort the partner's answer. Unconsented partners NEVER get fetched.
-   */
-  async findWindowsAuthoritative() {
     for (const p of this.config.partners) {
       const st = this.partnerState[p.id];
+      const claim = claimsById.get(p.id) || null;
+
       if (st.decision !== "allowed" && !st.consentedInTurn) {
         if (st.decision !== "declined") {
-          st.answer = { status: "unknown", reason: "Awaiting visitor consent." };
+          st.answer = { status: "unknown", reason: "Awaiting consent." };
         }
         continue;
       }
+
+      if (claim && claim.requestId && claim.requestId !== this.plan.requestId) {
+        st.answer = { status: "unknown", reason: `requestId mismatch (${claim.requestId}).` };
+        continue;
+      }
+
+      if (claim && claim.status === "unknown") {
+        st.answer = { status: "unknown", reason: claim.reason || "Partner did not answer." };
+        continue;
+      }
+
       if (!st.terms) {
         try {
           const res = await fetch(p.termsUrl, { cache: "no-store", credentials: "omit" });
@@ -276,17 +253,24 @@ export class FieldApp {
           st.terms = v.terms;
         } catch (err) {
           st.decision = "error";
-          st.answer = { status: "unknown", reason: `Could not reach ${p.name}: ${err.message}` };
+          st.answer = { status: "unknown", reason: `Could not reach ${p.shortName}: ${err.message}` };
           continue;
         }
       }
-      if (st.claimedByAgent && st.claimedByAgent.claimedTerms) {
-        const check = verifyTermsMatch(st.claimedByAgent.claimedTerms, st.terms);
+
+      const authoritativeDigest = computeTermsDigest(st.terms);
+      if (claim && claim.termsDigest && claim.termsDigest !== authoritativeDigest) {
+        st.answer = { status: "unknown", reason: "termsDigest mismatch vs published terms.json." };
+        continue;
+      }
+      if (claim && claim.terms) {
+        const check = verifyTermsMatch(claim.terms, st.terms);
         if (!check.match) {
           st.answer = { status: "unknown", reason: check.reason };
           continue;
         }
       }
+
       st.answer = evaluateBeekeeper({
         cell: this.plan.cell,
         date: this.plan.date,
@@ -296,13 +280,35 @@ export class FieldApp {
         requestId: this.plan.requestId,
       });
     }
-    return this.recomputeAndRender();
+
+    const r = this.recomputeAndRender();
+    const best = r.nearestWindow ? `${r.nearestWindow.startLocal}-${r.nearestWindow.endLocal}` : null;
+    return {
+      verdict: r.overallStatus,
+      desiredWorks: r.overallStatus === "ok",
+      desired: `${r.desiredStartLocal}-${r.desiredEndLocal}`,
+      cell: r.cell,
+      date: r.date,
+      bestWindow: best,
+      windows: r.commonWindows.slice(0, 3).map((w) => `${w.startLocal}-${w.endLocal}`),
+      summary: r.summary,
+      sunset: r.sunsetLocal,
+      beekeepers: this.config.partners.map((p) => {
+        const a = this.partnerState[p.id].answer || { status: "unknown", reason: "No response." };
+        const w0 = a.windows?.[0];
+        return {
+          id: p.id,
+          name: p.shortName,
+          status: a.status,
+          window: w0 ? `${w0.startLocal}-${w0.endLocal}` : null,
+          reason: String(a.reason || "").slice(0, 80),
+          url: p.origin,
+        };
+      }),
+      disclaimer: "The product label and local law come first.",
+    };
   }
 
-  /**
-   * Direct user consent action in "Check without AI" flow.
-   * ZERO network request occurs before the visitor clicks Allow!
-   */
   async allowPartner(partnerId) {
     const p = this.config.partners.find((x) => x.id === partnerId);
     if (!p) return;
@@ -356,7 +362,7 @@ export class FieldApp {
     st.decision = "declined";
     st.consentedInTurn = false;
     st.terms = null;
-    st.answer = { status: "unknown", reason: "Declined by you. No request was sent. Silence is not consent." };
+    st.answer = { status: "unknown", reason: "Declined by you. Silence is not consent." };
     this.recomputeAndRender();
   }
 
@@ -364,7 +370,7 @@ export class FieldApp {
     const beekeepers = this.config.partners.map((p) => ({
       id: p.id,
       name: p.shortName,
-      answer: this.partnerState[p.id].answer || { status: "unknown", reason: "Awaiting visitor consent." },
+      answer: this.partnerState[p.id].answer || { status: "unknown", reason: "Awaiting consent." },
     }));
 
     this.lastResult = computeCommonWindows({
@@ -406,15 +412,15 @@ export class FieldApp {
     banner.className = "status-banner";
     if (!r) {
       tag.textContent = "AWAITING CONSENT";
-      headline.textContent = 'Click "Check without AI" to review consent cards for Ada, Tomas, and June.';
-      detail.textContent = "No requests have been sent to any beekeeper site yet. Silence is never consent.";
+      headline.textContent = 'Click "Check without AI" or "Ask with AI" to review consent cards.';
+      detail.textContent = "No requests sent to beekeepers yet. Silence is never consent.";
       return;
     }
 
     const allAwaiting = this.config.partners.every((p) => this.partnerState[p.id].decision === "awaiting");
     if (allAwaiting) {
       tag.textContent = "AWAITING CONSENT";
-      headline.textContent = "Approve or decline each beekeeper card below to check windows.";
+      headline.textContent = "Approve or decline each beekeeper card to check windows.";
       detail.textContent = "Zero requests have been sent to beekeeper sites yet.";
       return;
     }
@@ -423,9 +429,10 @@ export class FieldApp {
       banner.classList.add("status-ok");
       tag.textContent = "WINDOW MATCHES";
       headline.textContent = r.summary;
-      detail.textContent = `All 3 beekeeper sites responded. Forecast fetched for cell ${r.cell} center only.`;
+      detail.textContent = `All 3 beekeepers responded. Forecast fetched for cell ${r.cell} center.`;
     } else if (r.overallStatus === "reschedule") {
-      tag.textContent = "RESCHEDULE SUGGESTED";
+      banner.classList.add("status-reschedule");
+      tag.textContent = "RESCHEDULE";
       headline.textContent = r.summary;
       detail.textContent = r.desiredConflicts.join(" · ");
     } else if (r.overallStatus === "no_window") {
@@ -437,8 +444,8 @@ export class FieldApp {
       tag.textContent = "UNKNOWN / UNCONFIRMED";
       headline.textContent = r.summary;
       detail.textContent = this.weatherError
-        ? `Weather unavailable (${this.weatherError}). Silence and missing forecasts are never treated as agreement.`
-        : "Silence, declined cards, errors, stale terms (>30 days), and missing forecasts are never treated as agreement.";
+        ? `Weather unavailable (${this.weatherError}).`
+        : "Silence, declined cards, errors, stale terms (>30 days), and missing forecasts never count as agreement.";
     }
   }
 
@@ -471,17 +478,17 @@ export class FieldApp {
 
       const payDiv = document.createElement("div");
       payDiv.className = "consent-payload";
-      payDiv.textContent = `Would send: cell=${payload.cell} · date=${payload.date} · start=${payload.start} · ${payload.durationMin}m`;
+      payDiv.textContent = `Sends: cell=${payload.cell} · ${payload.date} · ${payload.start} · ${payload.durationMin}m`;
 
       const ansDiv = document.createElement("div");
       ansDiv.className = "partner-answer";
       if (st.decision === "awaiting") {
-        ansDiv.textContent = "Waiting for your decision. No request sent yet.";
+        ansDiv.textContent = "Waiting for consent. No request sent.";
       } else if (st.answer) {
         if (st.answer.status === "windows" && st.answer.windows?.[0]) {
           ansDiv.textContent = `Allowed: ${st.answer.windows[0].startLocal}–${st.answer.windows[0].endLocal} (${st.answer.reason})`;
         } else if (st.answer.status === "not_affected") {
-          ansDiv.textContent = "Not affected — cell is outside this apiary's notice block.";
+          ansDiv.textContent = "Not affected — cell is outside notice block.";
         } else {
           ansDiv.textContent = st.answer.reason || st.answer.status;
         }
@@ -516,108 +523,180 @@ export class FieldApp {
     host.replaceChildren(...cards);
   }
 
-  renderGridMap() {
-    const container = document.querySelector("#grid-map-container");
-    if (!container) return;
-    const W = 560;
-    const H = 310;
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", "Interactive coarse 5km grid map of demo region 39 to 41N, -98 to -94E");
-    svg.classList.add("svg-grid-map");
-
-    // Grid lines
-    for (let r = 0; r <= ROWS; r += 4) {
-      const y = (r / ROWS) * H;
-      const l = document.createElementNS(ns, "line");
-      l.setAttribute("x1", "0"); l.setAttribute("x2", String(W));
-      l.setAttribute("y1", String(y)); l.setAttribute("y2", String(y));
-      l.setAttribute("stroke", "#b5a990"); l.setAttribute("stroke-opacity", "0.35");
-      svg.appendChild(l);
+  getMapViewBox(W, H) {
+    if (this.mapFullRegion) {
+      return { x: 0, y: 0, w: W, h: H, scale: 1 };
     }
-    for (let c = 0; c <= COLS; c += 4) {
-      const x = (c / COLS) * W;
-      const l = document.createElementNS(ns, "line");
-      l.setAttribute("x1", String(x)); l.setAttribute("x2", String(x));
-      l.setAttribute("y1", "0"); l.setAttribute("y2", String(H));
-      l.setAttribute("stroke", "#b5a990"); l.setAttribute("stroke-opacity", "0.35");
-      svg.appendChild(l);
+    let minC = 28;
+    let maxC = 50;
+    let minR = 16;
+    let maxR = 26;
+    if (isValidCellId(this.plan.cell)) {
+      const [r, c] = parseId(this.plan.cell);
+      minR = Math.min(minR, r - 3);
+      maxR = Math.max(maxR, r + 4);
+      minC = Math.min(minC, c - 4);
+      maxC = Math.max(maxC, c + 4);
     }
-
-    // Draw each consented beekeeper's coarse 3x3 notice block ONLY after consent!
     for (const p of this.config.partners) {
       const st = this.partnerState[p.id];
       if (!st.terms || st.decision !== "allowed") continue;
       for (const cid of st.terms.cells) {
         if (!isValidCellId(cid)) continue;
-        const rect = cellToRect(cid, W, H);
-        const el = document.createElementNS(ns, "rect");
-        el.setAttribute("x", rect.x.toFixed(1));
-        el.setAttribute("y", rect.y.toFixed(1));
-        el.setAttribute("width", Math.max(rect.w, 6).toFixed(1));
-        el.setAttribute("height", Math.max(rect.h, 6).toFixed(1));
-        el.setAttribute("fill", p.color);
-        el.setAttribute("fill-opacity", "0.28");
-        el.setAttribute("stroke", p.color);
-        el.setAttribute("stroke-width", "0.8");
-        const t = document.createElementNS(ns, "title");
-        t.textContent = `${p.name} notice cell ${cid}`;
-        el.appendChild(t);
-        svg.appendChild(el);
+        const [r, c] = parseId(cid);
+        minR = Math.min(minR, r - 2);
+        maxR = Math.max(maxR, r + 3);
+        minC = Math.min(minC, c - 2);
+        maxC = Math.max(maxC, c + 3);
       }
     }
+    minR = Math.max(0, minR);
+    maxR = Math.min(ROWS, maxR);
+    minC = Math.max(0, minC);
+    maxC = Math.min(COLS, maxC);
+    const x = (minC / COLS) * W;
+    const w = ((maxC - minC) / COLS) * W;
+    const y = ((ROWS - maxR) / ROWS) * H;
+    const h = ((maxR - minR) / ROWS) * H;
+    return { x, y, w, h, scale: Math.min(W / w, H / h) };
+  }
 
-    // Draw farmer's selected coarse cell
-    if (isValidCellId(this.plan.cell)) {
-      const rect = cellToRect(this.plan.cell, W, H);
-      const sel = document.createElementNS(ns, "rect");
-      sel.setAttribute("x", rect.x.toFixed(1));
-      sel.setAttribute("y", rect.y.toFixed(1));
-      sel.setAttribute("width", Math.max(rect.w, 8).toFixed(1));
-      sel.setAttribute("height", Math.max(rect.h, 8).toFixed(1));
-      sel.setAttribute("fill", "#1f4531");
-      sel.setAttribute("fill-opacity", "0.35");
-      sel.setAttribute("stroke", "#1f4531");
-      sel.setAttribute("stroke-width", "2.6");
-      const title = document.createElementNS(ns, "title");
-      title.textContent = `Your field cell: ${this.plan.cell} (>=5x5 km)`;
-      sel.appendChild(title);
-      svg.appendChild(sel);
+  renderGridMap() {
+    const containers = [
+      document.querySelector("#grid-map-container"),
+      document.querySelector("#hero-map-container"),
+    ].filter(Boolean);
+    if (containers.length === 0) return;
 
-      const lbl = document.createElementNS(ns, "text");
-      lbl.setAttribute("x", String(Math.min(Math.max(rect.x + 12, 8), W - 110)));
-      lbl.setAttribute("y", String(Math.max(rect.y - 6, 16)));
-      lbl.setAttribute("font-size", "11");
-      lbl.setAttribute("font-family", "monospace");
-      lbl.setAttribute("font-weight", "700");
-      lbl.setAttribute("fill", "#1f4531");
-      lbl.textContent = `Field ${this.plan.cell}`;
-      svg.appendChild(lbl);
+    const toggleBtn = document.querySelector("#btn-toggle-map-zoom");
+    if (toggleBtn) {
+      toggleBtn.textContent = this.mapFullRegion ? "Zoom to zones" : "Full region";
     }
 
-    const cap = document.createElementNS(ns, "text");
-    cap.setAttribute("x", "8");
-    cap.setAttribute("y", String(H - 8));
-    cap.setAttribute("font-size", "10");
-    cap.setAttribute("font-family", "monospace");
-    cap.setAttribute("fill", "#4e564a");
-    cap.textContent = `${REGION.south}–${REGION.north}°N, ${REGION.west}–${REGION.east}°E · click anywhere to pick field cell`;
-    svg.appendChild(cap);
+    const W = 560;
+    const H = 310;
+    const vb = this.getMapViewBox(W, H);
+    const ns = "http://www.w3.org/2000/svg";
+    const fontScale = vb.w / W;
 
-    svg.addEventListener("click", (ev) => {
-      const box = svg.getBoundingClientRect();
-      const rx = (ev.clientX - box.left) / box.width;
-      const ry = (ev.clientY - box.top) / box.height;
-      const lon = REGION.west + rx * (REGION.east - REGION.west);
-      const lat = REGION.north - ry * (REGION.north - REGION.south);
-      if (inRegion(lat, lon)) {
-        this.setPlan({ cell: cellIdOf(lat, lon) });
+    for (const container of containers) {
+      const isHero = container.id === "hero-map-container";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "Coarse 5km grid showing Your field and beekeeper notice zones");
+      svg.classList.add("svg-grid-map");
+      if (isHero) svg.classList.add("svg-hero-map");
+
+      const step = this.mapFullRegion ? 4 : 1;
+      for (let r = 0; r <= ROWS; r += step) {
+        const y = (r / ROWS) * H;
+        if (y < vb.y - 10 || y > vb.y + vb.h + 10) continue;
+        const l = document.createElementNS(ns, "line");
+        l.setAttribute("x1", String(vb.x)); l.setAttribute("x2", String(vb.x + vb.w));
+        l.setAttribute("y1", String(y)); l.setAttribute("y2", String(y));
+        l.setAttribute("stroke", "#b5a990");
+        l.setAttribute("stroke-opacity", this.mapFullRegion ? "0.35" : "0.42");
+        l.setAttribute("stroke-width", String(0.8 * fontScale));
+        svg.appendChild(l);
       }
-    });
+      for (let c = 0; c <= COLS; c += step) {
+        const x = (c / COLS) * W;
+        if (x < vb.x - 10 || x > vb.x + vb.w + 10) continue;
+        const l = document.createElementNS(ns, "line");
+        l.setAttribute("x1", String(x)); l.setAttribute("x2", String(x));
+        l.setAttribute("y1", String(vb.y)); l.setAttribute("y2", String(vb.y + vb.h));
+        l.setAttribute("stroke", "#b5a990");
+        l.setAttribute("stroke-opacity", this.mapFullRegion ? "0.35" : "0.42");
+        l.setAttribute("stroke-width", String(0.8 * fontScale));
+        svg.appendChild(l);
+      }
 
-    container.replaceChildren(svg);
+      for (const p of this.config.partners) {
+        const st = this.partnerState[p.id];
+        if (!st.terms || st.decision !== "allowed") continue;
+        let sumX = 0, minY = Infinity, maxY = -Infinity, count = 0;
+        for (const cid of st.terms.cells) {
+          if (!isValidCellId(cid)) continue;
+          const rect = cellToRect(cid, W, H);
+          const el = document.createElementNS(ns, "rect");
+          el.setAttribute("x", rect.x.toFixed(2));
+          el.setAttribute("y", rect.y.toFixed(2));
+          el.setAttribute("width", rect.w.toFixed(2));
+          el.setAttribute("height", rect.h.toFixed(2));
+          el.setAttribute("fill", p.color);
+          el.setAttribute("fill-opacity", "0.26");
+          el.setAttribute("stroke", p.color);
+          el.setAttribute("stroke-width", String(1.1 * fontScale));
+          const t = document.createElementNS(ns, "title");
+          t.textContent = `${p.name} notice cell ${cid}`;
+          el.appendChild(t);
+          svg.appendChild(el);
+          sumX += rect.x + rect.w / 2;
+          minY = Math.min(minY, rect.y);
+          maxY = Math.max(maxY, rect.y + rect.h);
+          count++;
+        }
+        if (count > 0) {
+          const cx = sumX / count;
+          const ly = p.id === "tomas" ? maxY + 13 * fontScale : minY - 4 * fontScale;
+          const lbl = document.createElementNS(ns, "text");
+          lbl.setAttribute("x", String(cx));
+          lbl.setAttribute("y", String(ly));
+          lbl.setAttribute("text-anchor", "middle");
+          lbl.setAttribute("font-size", String(13 * fontScale));
+          lbl.setAttribute("font-family", "system-ui, sans-serif");
+          lbl.setAttribute("font-weight", "700");
+          lbl.setAttribute("fill", p.color);
+          lbl.textContent = p.shortName;
+          svg.appendChild(lbl);
+        }
+      }
+
+      if (isValidCellId(this.plan.cell)) {
+        const rect = cellToRect(this.plan.cell, W, H);
+        const sel = document.createElementNS(ns, "rect");
+        sel.setAttribute("x", rect.x.toFixed(2));
+        sel.setAttribute("y", rect.y.toFixed(2));
+        sel.setAttribute("width", rect.w.toFixed(2));
+        sel.setAttribute("height", rect.h.toFixed(2));
+        sel.setAttribute("fill", "#1f4531");
+        sel.setAttribute("fill-opacity", "0.42");
+        sel.setAttribute("stroke", "#1f4531");
+        sel.setAttribute("stroke-width", String(2.8 * fontScale));
+        const title = document.createElementNS(ns, "title");
+        title.textContent = `Your field cell: ${this.plan.cell} (>=5x5 km)`;
+        sel.appendChild(title);
+        svg.appendChild(sel);
+
+        const hasAllowedWest = this.config.partners.some(
+          (p) => (p.id === "ada" || p.id === "tomas") && this.partnerState[p.id].decision === "allowed"
+        );
+        const lblOffsetX = hasAllowedWest && !this.mapFullRegion ? rect.w * 2.15 : rect.w + 5 * fontScale;
+        const lbl = document.createElementNS(ns, "text");
+        lbl.setAttribute("x", String(rect.x + lblOffsetX));
+        lbl.setAttribute("y", String(rect.y + rect.h * 0.65));
+        lbl.setAttribute("font-size", String(12 * fontScale));
+        lbl.setAttribute("font-family", "ui-monospace, monospace");
+        lbl.setAttribute("font-weight", "700");
+        lbl.setAttribute("fill", "#1a211b");
+        lbl.textContent = `Your field (${this.plan.cell})`;
+        svg.appendChild(lbl);
+      }
+
+      svg.addEventListener("click", (ev) => {
+        const box = svg.getBoundingClientRect();
+        const px = vb.x + ((ev.clientX - box.left) / box.width) * vb.w;
+        const py = vb.y + ((ev.clientY - box.top) / box.height) * vb.h;
+        const lon = REGION.west + (px / W) * (REGION.east - REGION.west);
+        const lat = REGION.north - (py / H) * (REGION.north - REGION.south);
+        if (inRegion(lat, lon)) {
+          this.setPlan({ cell: cellIdOf(lat, lon) });
+        }
+      });
+
+      container.replaceChildren(svg);
+    }
   }
 
   renderRibbon() {
@@ -628,11 +707,11 @@ export class FieldApp {
     if (weatherMeta) {
       if (this.weather) {
         const sun = this.weather.dailySunset?.[this.plan.date]?.slice(11, 16) || "n/a";
-        weatherMeta.textContent = `Open-Meteo · Sunset ${sun} (${this.weather.timezone}) · Fetched ${this.weather.fetchedAt.slice(11, 16)} UTC`;
+        weatherMeta.textContent = `Open-Meteo · Sunset ${sun} (${this.weather.timezone})`;
       } else if (this.weatherError) {
         weatherMeta.textContent = `Forecast unavailable: ${this.weatherError}`;
       } else {
-        weatherMeta.textContent = "Loading Open-Meteo forecast for cell center…";
+        weatherMeta.textContent = "Loading Open-Meteo forecast…";
       }
     }
 
@@ -643,25 +722,57 @@ export class FieldApp {
     }
 
     const sunsetHour = r.sunsetLocal ? r.sunsetLocal.slice(0, 2) : null;
-    const rows = r.timeline.map((slot) => {
+    const isCollapsible = (slot) =>
+      !slot.isDesired &&
+      !slot.common &&
+      !(sunsetHour && slot.localHour.startsWith(sunsetHour + ":")) &&
+      r.allResponded &&
+      r.weatherOk &&
+      this.config.partners.every((p) => {
+        const st = slot.beekeepers[p.id];
+        return st === "blocked" || st === "not_affected";
+      });
+
+    const rows = [];
+    let firstCommonEl = null;
+    let i = 0;
+    while (i < r.timeline.length) {
+      const slot = r.timeline[i];
+      if (isCollapsible(slot)) {
+        let j = i;
+        while (j + 1 < r.timeline.length && isCollapsible(r.timeline[j + 1])) j++;
+        if (j - i >= 2) {
+          const collapsed = document.createElement("div");
+          collapsed.className = "ribbon-row ribbon-collapsed";
+          const span = document.createElement("span");
+          span.textContent = `${r.timeline[i].localHour}–${r.timeline[j].localHour} closed (${j - i + 1} hours)`;
+          collapsed.appendChild(span);
+          rows.push(collapsed);
+          i = j + 1;
+          continue;
+        }
+      }
+
       const row = document.createElement("div");
       row.className = "ribbon-row";
       if (slot.isDesired) row.classList.add("is-desired");
       if (sunsetHour && slot.localHour.startsWith(sunsetHour + ":")) row.classList.add("is-sunset");
+      if (slot.common) {
+        row.classList.add("is-common");
+        if (!firstCommonEl) firstCommonEl = row;
+      }
 
       const hCell = document.createElement("span");
       hCell.className = "rb-hour";
-      hCell.textContent = slot.localHour;
-
+      hCell.textContent = slot.isDesired ? `${slot.localHour}*` : slot.localHour;
       row.appendChild(hCell);
 
       for (const p of this.config.partners) {
         const b = document.createElement("span");
         const st = slot.beekeepers[p.id] || "unknown";
         b.className = `rb-band band-${st}`;
-        const label =
+        b.textContent =
           st === "open" ? "OPEN" : st === "partial" ? "PART" : st === "blocked" ? "CLOSED" : st === "not_affected" ? "N/A" : "UNKNOWN";
-        b.textContent = label;
         row.appendChild(b);
       }
 
@@ -680,17 +791,27 @@ export class FieldApp {
         resCell.textContent = "UNCONF";
       } else if (slot.common) {
         resCell.className = "rb-result res-common";
-        resCell.textContent = "COMMON";
+        resCell.textContent = "WINDOW";
+      } else if (slot.isDesired) {
+        resCell.className = "rb-result res-desired-bad";
+        resCell.textContent = "NOT NOW";
       } else {
         resCell.className = "rb-result res-no";
         resCell.textContent = "—";
       }
 
       row.append(windCell, resCell);
-      return row;
-    });
+      rows.push(row);
+      i++;
+    }
 
     body.replaceChildren(...rows);
+    const desiredEl = body.querySelector(".is-desired");
+    if (desiredEl) {
+      body.scrollTop = Math.max(0, desiredEl.offsetTop - body.offsetTop - 8);
+    } else if (firstCommonEl) {
+      body.scrollTop = Math.max(0, firstCommonEl.offsetTop - body.offsetTop - 8);
+    }
   }
 
   renderCommonWindows() {
@@ -702,7 +823,7 @@ export class FieldApp {
     if (!r || !r.allResponded || !r.weatherOk) {
       const p = document.createElement("p");
       p.className = "meta";
-      p.textContent = "Approve all three beekeeper cards and wait for the weather forecast to unlock common windows.";
+      p.textContent = "Approve all three beekeeper cards and wait for weather to unlock common windows.";
       list.replaceChildren(p);
     } else if (r.commonWindows.length === 0) {
       const p = document.createElement("p");
@@ -717,7 +838,7 @@ export class FieldApp {
         time.textContent = `${w.startLocal}–${w.endLocal}`;
         const sub = document.createElement("span");
         sub.className = "meta";
-        sub.textContent = `${w.durationMin} min available on ${r.date}`;
+        sub.textContent = `${w.durationMin} min on ${r.date}`;
         const sendRow = document.createElement("div");
         sendRow.className = "partner-btns";
         for (const p of this.config.partners) {
@@ -747,7 +868,7 @@ export class FieldApp {
         ...this.receipts.map((rc) => {
           const div = document.createElement("div");
           div.className = "receipt-item";
-          div.textContent = `${rc.partnerName}: notice code ${rc.code} returned (Demo: saved in this browser. No message was sent to a person.)`;
+          div.textContent = `${rc.partnerName}: notice code ${rc.code} (Demo: saved in this browser. No message was sent to a person.)`;
           return div;
         })
       );
@@ -755,14 +876,12 @@ export class FieldApp {
   }
 
   openNoticeWindow(partner, win) {
-    const start = win.startLocal;
-    const end = win.endLocal;
     const url = new URL("./index.html", partner.origin);
     url.searchParams.set("leave_notice", "1");
     url.searchParams.set("cell", this.plan.cell);
     url.searchParams.set("date", this.plan.date);
-    url.searchParams.set("start", start);
-    url.searchParams.set("end", end);
+    url.searchParams.set("start", win.startLocal);
+    url.searchParams.set("end", win.endLocal);
     url.searchParams.set("durationMin", String(this.plan.durationMin));
     url.searchParams.set("requestId", this.plan.requestId);
     window.open(url.toString(), `bys_notice_${partner.id}`, "width=540,height=560");
@@ -785,11 +904,9 @@ export class FieldApp {
   }
 
   async runCheckWithoutAi() {
-    // Scroll to consent cards and focus the first card's Allow button so user can approve each explicitly
     document.querySelector("#consent-area")?.scrollIntoView({ behavior: "smooth", block: "start" });
     this.recomputeAndRender();
-    const firstAllow = document.querySelector("#partner-cards .btn-allow");
-    firstAllow?.focus();
+    document.querySelector("#partner-cards .btn-allow")?.focus();
   }
 
   async generateBeeSiteZip(formEl) {
@@ -805,7 +922,7 @@ export class FieldApp {
     const note = formEl.querySelector("#gen-note").value;
 
     try {
-      if (statusEl) statusEl.textContent = "Packaging runtime files locally (no coordinates leave your browser)…";
+      if (statusEl) statusEl.textContent = "Packaging runtime files locally…";
       let runtimeFiles = [];
       try {
         const listRes = await fetch("./runtime-manifest.json");
@@ -860,6 +977,10 @@ export class FieldApp {
     const q = (s) => document.querySelector(s);
     q("#btn-check-no-ai")?.addEventListener("click", () => this.runCheckWithoutAi());
     q("#btn-recheck-weather")?.addEventListener("click", () => this.loadWeather());
+    q("#btn-toggle-map-zoom")?.addEventListener("click", () => {
+      this.mapFullRegion = !this.mapFullRegion;
+      this.renderGridMap();
+    });
     q("#btn-cell-west")?.addEventListener("click", () => this.setPlan({ cell: this.config.defaultCell }));
     q("#btn-cell-east")?.addEventListener("click", () => this.setPlan({ cell: this.config.eastCell }));
 
@@ -885,7 +1006,7 @@ export class FieldApp {
         return;
       }
       const cid = cellIdOf(lat, lon);
-      q("#local-gps").value = ""; // forget exact point immediately!
+      q("#local-gps").value = "";
       this.setPlan({ cell: cid });
       if (msg) msg.textContent = `Converted locally to coarse cell ${cid} and cleared.`;
     });

@@ -1,0 +1,77 @@
+{
+  "url": "https://before-you-spray.vercel.app/",
+  "model": "openai/gpt-oss-120b",
+  "gapSec": 0,
+  "timestamp": "2026-12-28T20:58:00.140Z",
+  "results": [
+    {
+      "id": "all_agreed",
+      "title": "All three agree (cell 21:32, tomorrow 14:00, 60 min)",
+      "outcome": "fail",
+      "timedOut": false,
+      "modelCalls": 8,
+      "maxRequestChars": 10353,
+      "activeDurationSec": 17.6,
+      "wait429Sec": 4,
+      "totalDurationSec": 21.6,
+      "partnerAuthLeak": false,
+      "pageTag": "AWAITING CONSENT",
+      "pageHeadline": "Approve or decline each beekeeper card to check windows.",
+      "finalText": "🔗 Contact Tomas's Clover & Hive on your behalf?\ntomas-bees.vercel.app · est. ~188 tokens\n“requestId R-DPY51AI8 cell 21:32 date 2026-12-29 start 14:00 durationMin 60”\n✓ Allowed",
+      "callLog": [
+        {
+          "id": 1,
+          "status": 200,
+          "inChars": 7878,
+          "toolNames": [
+            "website_get_plan"
+          ]
+        },
+        {
+          "id": 2,
+          "status": 200,
+          "inChars": 8902,
+          "toolNames": [
+            "ada_bees"
+          ]
+        },
+        {
+          "id": 3,
+          "status": 200,
+          "inChars": 5785,
+          "toolNames": [
+            "website_check_window"
+          ]
+        },
+        {
+          "id": 4,
+          "status": 200,
+          "inChars": 6590,
+          "toolNames": []
+        },
+        {
+          "id": 5,
+          "status": 200,
+          "inChars": 9624,
+          "toolNames": [
+            "tomas_bees"
+          ]
+        },
+        {
+          "id": 6,
+          "status": 200,
+          "inChars": 5830,
+          "toolNames": [
+            "website_check_window"
+          ]
+        },
+        {
+          "id": 7,
+          "status": 200,
+          "inChars": 6638,
+          "toolNames": []
+        }
+      ]
+    }
+  ]
+}

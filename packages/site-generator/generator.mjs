@@ -64,7 +64,7 @@ export function buildBeekeeperSiteFiles({
   const cells = noticeCells(numLat, numLon);
 
   const safeName = String(apiaryName || "My Apiary").trim().slice(0, 64) || "My Apiary";
-  const slug = slugify(safeName);
+  const slug = slugify(safeName).replace(/_bees$/, "");
   const networkName = `${slug}_bees`;
   const frontAgent = `${slug}_assistant`;
 
@@ -360,6 +360,7 @@ export function registerActions(actions) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(safeName)} — Spray Notice Site</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -448,6 +449,7 @@ if (typeof window !== "undefined") start();
 
   const files = [
     { path: "index.html", content: indexHtml },
+    { path: "favicon.svg", content: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="${accentHex}"/><polygon points="16,5 25,10.5 25,21.5 16,27 7,21.5 7,10.5" fill="none" stroke="#fffdf7" stroke-width="2.2"/><circle cx="16" cy="16" r="3" fill="#fffdf7"/></svg>\n` },
     { path: "styles.css", content: stylesCss },
     { path: "site.js", content: siteJs },
     { path: "site-actions.js", content: siteActionsJs },

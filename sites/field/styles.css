@@ -33,18 +33,36 @@ body {
   padding: 18px 18px 48px;
 }
 
-.masthead {
+.masthead-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr;
+  gap: 20px;
+  align-items: center;
   border-bottom: 3px solid var(--green);
-  padding-bottom: 18px;
-  margin-bottom: 18px;
+  padding-bottom: 16px;
+  margin-bottom: 14px;
 }
 
-.masthead-top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  align-items: center;
+.hero-map-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 8px;
+}
+
+.hero-map-head {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.svg-hero-map {
+  max-height: 195px;
+}
+
+@media (max-width: 860px) {
+  .masthead-grid { grid-template-columns: 1fr; }
 }
 
 .eyebrow {
@@ -244,6 +262,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   border-color: var(--green);
 }
 
+.status-banner.status-reschedule {
+  background: #fdf4de;
+  border-color: var(--honey);
+}
+
 .status-banner.status-no_window {
   background: var(--alert-bg);
   border-color: var(--alert);
@@ -429,6 +452,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .ribbon-row.is-sunset {
   border-top: 2px dashed var(--honey);
+}
+
+.ribbon-row.is-common {
+  background: #e1f1e4;
+}
+
+.ribbon-row.ribbon-collapsed {
+  grid-template-columns: 1fr;
+  background: var(--paper-alt);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 5px 8px;
+  text-align: center;
+  border-bottom: 1px dashed var(--border);
+}
+
+.res-desired-bad {
+  background: var(--alert-bg);
+  color: var(--alert);
+  border: 1px solid var(--alert);
 }
 
 .rb-hour { font-family: var(--mono); font-weight: 700; }

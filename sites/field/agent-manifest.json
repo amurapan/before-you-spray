@@ -78,7 +78,6 @@
     "agentTools": [
       "get_plan",
       "set_plan",
-      "record_answer",
       "find_windows"
     ]
   }
