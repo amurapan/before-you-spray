@@ -60,7 +60,9 @@ test("no common time, then Ada's published exception solves it", async () => {
   assert.equal(app.useException("ada", "closed_hives").ok, false, "five days' notice is not possible");
   const solved = app.useException("ada", "before_dawn");
   assert.equal(solved.ok, true);
-  assert.equal(solved.bestWindow, "04:00-05:44");
+  assert.match(solved.works, /04:00-05:44$/);
+  assert.match(solved.otherExceptions[0].why, /120 hours/);
+  assert.equal(app.lastResult.nearestWindow.startLocal, "04:00");
 });
 
 test("an exception that breaks the farmer's own limit is refused and rolled back", async () => {

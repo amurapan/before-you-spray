@@ -16,10 +16,9 @@ mkdirSync(SHOTS, { recursive: true });
 
 const chat = await openChat({ viewport: size, contextOptions: { recordVideo: { dir, size } }, beforeAllow: onCard });
 const { page, context, browser, stats, say } = chat;
-const t0 = chat.page.video() ? Date.now() : 0;
 const cuts = []; // [from, to, caption] in page-video seconds, kept in the final cut
 const steps = [];
-let videoStart = 0;
+const videoStart = chat.startedAt; // the recording begins when the page is created
 
 async function dress(p, zoom = ZOOM) {
   await p.evaluate(([bar, z]) => {
@@ -61,7 +60,6 @@ async function onCard(p) {
 
 await page.evaluate(() => document.querySelector("#agent-app details")?.removeAttribute("open"));
 await dress(page);
-videoStart = t0;
 
 const box = (name, rule, color) => `<div style="border:3px solid ${color};border-radius:6px;padding:16px 22px;background:#fffdf7;min-width:235px"><b style="font:700 27px Georgia,serif;color:${color}">${name}</b><div style="font-size:18px;margin-top:4px">${rule}</div></div>`;
 await slide(page, `<div style="font:700 52px/1.15 Georgia,serif;color:#1f4531;max-width:1050px">Spray while bees are flying,<br>and you can kill them.</div>`);
@@ -84,7 +82,7 @@ await page.waitForTimeout(1200);
 cuts.push({ from, to: now(), text: "I say it in my own words." });
 const a = await say(first);
 steps.push({ who: "farmer", text: first });
-for (const c of a.cards) steps.push({ who: "card", text: c.replace(/\n+/g, "\n") });
+for (const c of a.cards) steps.push({ who: "card", text: c.split("\n").filter((l) => l.trim() && !/^(Allow|Always allow|Decline)$/.test(l) && !/tokens/.test(l)).join("\n") });
 steps.push({ who: "assistant", text: a.reply }, { who: "page", text: a.banner });
 await top(page, 262);
 await page.locator("#ns-msgs").evaluate((el) => { el.scrollTop = el.scrollHeight; });
@@ -98,11 +96,11 @@ await page.locator("#ns-input").pressSequentially(second, { delay: 60 });
 cuts.push({ from, to: now(), text: "I let the assistant ask Ada for an exception." });
 const b = await say(second);
 steps.push({ who: "farmer", text: second });
-for (const c of b.cards) steps.push({ who: "card", text: c.replace(/\n+/g, "\n") });
+for (const c of b.cards) steps.push({ who: "card", text: c.split("\n").filter((l) => l.trim() && !/^(Allow|Always allow|Decline)$/.test(l) && !/tokens/.test(l)).join("\n") });
 steps.push({ who: "assistant", text: b.reply }, { who: "page", text: b.banner });
 await top(page, 262);
 await page.locator("#ns-msgs").evaluate((el) => { el.scrollTop = el.scrollHeight; });
-await hold(page, "Ada offers two. One needs five days. The other: before sunrise, while the bees are inside.", 8);
+await hold(page, "Ada offers two. One needs five days. The other is before sunrise.", 8);
 await hold(page, "The assistant picks the one that fits my day. Code checks it against Ada's own rules.", 7);
 await page.screenshot({ path: `${SHOTS}/03-time-found.png` });
 
@@ -127,7 +125,7 @@ await page.waitForTimeout(1200);
 await dress(page, 1.45);
 await hold(page, "This is Ada's own site. Nine squares, no pin.", 5);
 await page.screenshot({ path: `${SHOTS}/04-ada-site.png` });
-await hold(page, "Her code runs in my browser, so a hidden pin could be read. That is why it is not there at all.", 8.5);
+await hold(page, "I could read anything on her site. So the exact spot is not there at all.", 8.5);
 await page.goto(adaUrl, { waitUntil: "load" });
 await page.getByRole("button", { name: "Save notice" }).waitFor();
 await dress(page, 1.6);
@@ -141,7 +139,7 @@ await page.screenshot({ path: `${SHOTS}/05-notice.png` });
 await page.goto(`${home.split("#")[0]}?make=1`, { waitUntil: "load" });
 await page.waitForTimeout(1500);
 await dress(page);
-await page.locator("#make-site").evaluate((el) => window.scrollTo(0, el.offsetTop - 30));
+await page.locator("#make-site").evaluate((el) => { document.body.style.paddingBottom = "900px"; el.scrollIntoView({ block: "start" }); });
 await hold(page, "Any beekeeper can make a site like this here. The spot never leaves the page.", 6);
 await slide(page, `<div style="font:700 74px Georgia,serif;color:#1f4531">Before You Spray</div><div style="font:600 31px Georgia,serif;color:#9a6212">Ask the beekeepers. Without asking where the bees are.</div><div style="font-size:20px">before-you-spray.vercel.app</div><div style="font-size:16px">Fictional beekeepers, real forecast. The product label and local law come first.</div>`);
 await hold(page, "Before You Spray. Ask the beekeepers, without asking where the bees are.", 6);
@@ -151,11 +149,7 @@ await context.close();
 await browser.close();
 const src = await video.path();
 const total = cuts.reduce((s, c) => s + c.to - c.from, 0);
-// The recording starts a moment after the context opens; measure it from its real length.
-const len = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src]).toString());
-const shift = len - now0(cuts);
-function now0(list) { return list.at(-1).to + 0.15; }
-const filter = cuts.map((c, i) => `[0:v]trim=${(c.from + shift).toFixed(2)}:${(c.to + shift).toFixed(2)},setpts=PTS-STARTPTS[v${i}]`).join(";") + `;${cuts.map((_, i) => `[v${i}]`).join("")}concat=n=${cuts.length}:v=1[v]`;
+const filter = cuts.map((c, i) => `[0:v]trim=${c.from.toFixed(2)}:${c.to.toFixed(2)},setpts=PTS-STARTPTS[v${i}]`).join(";") + `;${cuts.map((_, i) => `[v${i}]`).join("")}concat=n=${cuts.length}:v=1[v]`;
 execFileSync("ffmpeg", ["-v", "error", "-y", "-i", src, "-filter_complex", filter, "-map", "[v]", "-r", "30", "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", OUT]);
 let at = 0;
 const merged = [];
@@ -168,5 +162,5 @@ for (const c of cuts) {
 const ts = (x) => new Date(Math.round(x * 1000)).toISOString().slice(11, 23).replace(".", ",");
 writeFileSync(`${SHOTS}/captions.srt`, merged.map((c, i) => `${i + 1}\n${ts(c.from)} --> ${ts(c.to - 0.05)}\n${c.text}\n`).join("\n"));
 rmSync(dir, { recursive: true, force: true });
-console.log(JSON.stringify({ ok, seconds: total.toFixed(1), shift: shift.toFixed(2), first: { calls: a.calls, workingSec: a.workingSec }, second: { calls: b.calls, workingSec: b.workingSec }, keyLeaks: stats.keyLeaks }, null, 1));
+console.log(JSON.stringify({ ok, seconds: total.toFixed(1), first: { calls: a.calls, workingSec: a.workingSec }, second: { calls: b.calls, workingSec: b.workingSec }, keyLeaks: stats.keyLeaks }, null, 1));
 for (const m of merged) console.log(m.from.toFixed(1), m.text);

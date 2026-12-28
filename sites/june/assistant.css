@@ -198,7 +198,7 @@
 }
 
 /* Hide "Contacting..." spinner while consent card waits for user decision */
-#agent-app:has(.ns-consent:not(.ns-resolved)) #ns-status {
+#agent-app:has(.ns-consent-actions) #ns-status {
   display: none !important;
 }
 
@@ -347,3 +347,8 @@ dialog.assistant-review button.assistant-decline {
 }
 
 #agent-app .ns-agents > div, #agent-app .ns-agentlist { min-width: 0; }
+
+/* Once answered, a permission card shrinks to its question and the exact text that was sent */
+#agent-app .ns-consent:has(.ns-consent-done) { border-width: 1px; padding: 6px 12px; gap: 2px; background: var(--ns-bg); font-size: 0.86rem; }
+#agent-app .ns-consent:has(.ns-consent-done) * { margin-top: 0; margin-bottom: 0; }
+#agent-app .ns-consent:has(.ns-consent-done) .ns-consent-sub { display: none; }

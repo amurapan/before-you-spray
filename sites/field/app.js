@@ -392,7 +392,20 @@ export class FieldApp {
       this.recomputeAndRender();
       return { ok: false, reason: `"${x.label}" does not solve it: ${why}.` };
     }
-    return { ok: true, exception: x.label, ...this.compactVerdict(r) };
+    const { cell, date, durationMin, requestId } = this.plan;
+    const others = st.terms.exceptions
+      .filter((e) => e.id !== x.id)
+      .map((e) => {
+        const a = evaluateException({ exceptionId: e.id, terms: st.terms, weather: this.weather, cell, date, durationMin, requestId });
+        return { exception: e.label, why: a.status === "windows" ? "also possible" : a.reason };
+      });
+    return {
+      ok: true,
+      works: `${prettyDate(date)}, ${r.nearestWindow.startLocal}-${r.nearestWindow.endLocal}`,
+      exception: `${p.shortName}: ${x.label}`,
+      otherExceptions: others,
+      nextStep: "Tell the farmer works, exception and otherExceptions in plain words. Add no other reasons.",
+    };
   }
 
   nextStepAfterPlan() {

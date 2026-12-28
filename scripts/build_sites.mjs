@@ -983,7 +983,7 @@ When the farmer agrees to ask for an exception:
 1. Call website_set_plan with nothing, then ask only that beekeeper with exactly the exceptionText it returns.
 2. Pick the one exception that fits everything the farmer told you, and call website_use_exception with its id.
 3. If none fits, do not call it. Say why each one fails and suggest another day.
-Final reply: under 60 words, plain sentences, no tables. Start with the result, such as "Friday 04:00-05:40 works." Then whose exception it is and what it asks of the farmer. Then one sentence on why the other exception did not fit. End with "The product label and local law come first."
+Final reply: under 60 words, plain sentences, no tables. Start with the result, such as "Friday 04:00-05:40 works." Then whose exception it is and what it asks of the farmer. Then one sentence on why the other exception did not fit. Give only reasons that a tool result states. End with "The product label and local law come first."
 {partner_rules}
 """,
       "tools": ${JSON.stringify([

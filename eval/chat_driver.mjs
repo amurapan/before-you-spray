@@ -16,6 +16,7 @@ export async function openChat({
   const browser = await chromium.launch({ executablePath: process.env.CHROME || "/run/current-system/sw/bin/google-chrome-stable" });
   const context = await browser.newContext({ viewport, ...contextOptions });
   const page = await context.newPage();
+  const startedAt = Date.now();
   const stats = { model, calls: 0, waitedSec: 0, tokens: 0, tools: [], keyLeaks: 0, providerErrors: [] };
   await page.addInitScript(() => {
     window.__skew = 0;
@@ -93,5 +94,5 @@ export async function openChat({
       banner: (await page.locator("#overall-banner").innerText()).replace(/\s+/g, " "),
     };
   }
-  return { page, context, browser, stats, say };
+  return { page, context, browser, stats, say, startedAt };
 }

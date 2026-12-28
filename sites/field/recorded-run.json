@@ -8,19 +8,19 @@
     },
     {
       "who": "card",
-      "text": "🔗 Contact Ada's Apiary on your behalf?\nada-bees.vercel.app · est. ~190 tokens\n“R-PJJ4A9WP cell P27, 2026-12-31, start 14:00, 60 min. Does this fit your rule?”\nAllow\nAlways allow\nDecline"
+      "text": "🔗 Contact Ada's Apiary on your behalf?\nada-bees.vercel.app · est. ~190 tokens\n“R-WE6K36AS cell P27, 2026-12-31, start 14:00, 60 min. Does this fit your rule?”\nAllow\nAlways allow\nDecline"
     },
     {
       "who": "card",
-      "text": "🔗 Contact Tomas's Clover & Hive on your behalf?\ntomas-bees.vercel.app · est. ~190 tokens\n“R-PJJ4A9WP cell P27, 2026-12-31, start 14:00, 60 min. Does this fit your rule?”\nAllow\nAlways allow\nDecline"
+      "text": "🔗 Contact Tomas's Clover & Hive on your behalf?\ntomas-bees.vercel.app · est. ~190 tokens\n“R-WE6K36AS cell P27, 2026-12-31, start 14:00, 60 min. Does this fit your rule?”\nAllow\nAlways allow\nDecline"
     },
     {
       "who": "card",
-      "text": "🔗 Contact June's Ridge Apiaries on your behalf?\njune-bees.vercel.app · est. ~190 tokens\n“R-PJJ4A9WP cell P27, 2026-12-31, start 14:00, 60 min. Does this fit your rule?”\nAllow\nAlways allow\nDecline"
+      "text": "🔗 Contact June's Ridge Apiaries on your behalf?\njune-bees.vercel.app · est. ~190 tokens\n“R-WE6K36AS cell P27, 2026-12-31, start 14:00, 60 min. Does this fit your rule?”\nAllow\nAlways allow\nDecline"
     },
     {
       "who": "assistant",
-      "text": "No common time on Thursday 31 Dec. Tomas has no issue, and June's hives are outside the notice zone. Ada's rule requires spraying after 20:33 (30 min past sunset), but your sprayer returns at 20:00, so no window works.\n\nAda can offer an exception — shall I ask her?"
+      "text": "No common time Thursday. Ada's rule (after 20:33, sunset +30 min) clashes with your 8 pm finish—the sprayer leaves before her window opens. Tomas and June are fine. May I ask Ada for an exception?"
     },
     {
       "who": "page",
@@ -32,11 +32,11 @@
     },
     {
       "who": "card",
-      "text": "🔗 Contact Ada's Apiary on your behalf?\nada-bees.vercel.app · est. ~184 tokens\n“R-PJJ4A9WP cell P27, 2026-12-31, 60 min. Can you make an exception?”\nAllow\nAlways allow\nDecline"
+      "text": "🔗 Contact Ada's Apiary on your behalf?\nada-bees.vercel.app · est. ~184 tokens\n“R-WE6K36AS cell P27, 2026-12-31, 60 min. Can you make an exception?”\nAllow\nAlways allow\nDecline"
     },
     {
       "who": "assistant",
-      "text": "Your 2 pm slot doesn't fit Ada's exception. Her \"before dawn\" window is 04:00–05:43 Thursday, within your sprayer deadline. Ada can't do any other hour on that date — her \"closed hives\" option needs 5 days' notice and can't be closed in time. If 04:00 doesn't work, another day is your best bet. The product label and local law come first."
+      "text": "Thursday 04:00–05:43 works. It uses Ada's exception: spray before sunrise while bees are inside, with 48 hours' notice. Your original 2 pm start is after sunset, so her window only opens at dawn. The product label and local law come first."
     },
     {
       "who": "page",
