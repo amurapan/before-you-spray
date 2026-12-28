@@ -13,9 +13,9 @@
   },
   "max_steps": 12,
   "link_labels": {
-    "http://localhost:18081/ada_bees": "Ada's Apiary",
-    "http://[::1]:18083/tomas_bees": "Tomas's Clover & Hive",
-    "http://127.0.0.1:18084/june_bees": "June's Ridge Apiaries"
+    "https://ada-bees.vercel.app/ada_bees": "Ada's Apiary",
+    "https://tomas-bees.vercel.app/tomas_bees": "Tomas's Clover & Hive",
+    "https://june-bees.vercel.app/june_bees": "June's Ridge Apiaries"
 },
   "commondefs": {
     "replacement_strings": {
@@ -63,7 +63,7 @@ When the farmer agrees to ask for an exception:
 Final reply: under 70 words, plain sentences, no tables. Say the time, what the beekeeper asks in return, and why other exceptions did not fit. End with "The product label and local law come first."
 {partner_rules}
 """,
-      "tools": ["website_set_plan","website_find_windows","website_use_exception","http://localhost:18081/ada_bees","http://[::1]:18083/tomas_bees","http://127.0.0.1:18084/june_bees"]
+      "tools": ["website_set_plan","website_find_windows","website_use_exception","https://ada-bees.vercel.app/ada_bees","https://tomas-bees.vercel.app/tomas_bees","https://june-bees.vercel.app/june_bees"]
     }
   ]
 }

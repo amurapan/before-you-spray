@@ -4,6 +4,6 @@ export const BEEKEEPER_CONFIG = {
   "networkName": "tomas_bees",
   "codePrefix": "TOM",
   "accentHex": "#264e3d",
-  "farmerOrigin": "http://127.0.0.1:18080",
+  "farmerOrigin": "https://before-you-spray.vercel.app",
   "termsUrl": "./terms.json"
 };

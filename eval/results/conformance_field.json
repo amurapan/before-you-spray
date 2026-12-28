@@ -1,7 +1,7 @@
 {
   "url": "https://before-you-spray.vercel.app/",
   "check_version": "1.0.0",
-  "checked_at": "2026-12-28T21:10:50.397Z",
+  "checked_at": "2026-12-28T22:01:57.615Z",
   "result": "PASS",
   "retry": false,
   "summary": "Result: PASS. The files and the page meet the Stage 1 criteria. The check skipped the real model request (no key was set), so it didn't confirm that a real model accepts the page's requests.",
@@ -201,7 +201,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "1 agent: before_you_spray_assistant. 3 tools: website_get_plan, website_set_plan, website_find_windows."
+          "message": "1 agent: before_you_spray_assistant. 3 tools: website_set_plan, website_find_windows, website_use_exception."
         },
         {
           "status": "info",
@@ -254,7 +254,7 @@
         },
         {
           "status": "info",
-          "message": "Lists site actions by name: website_get_plan, website_set_plan, website_find_windows. The spec does not say how a network names a site action, so Stage 1 accepts these names."
+          "message": "Lists site actions by name: website_set_plan, website_find_windows, website_use_exception. The spec does not say how a network names a site action, so Stage 1 accepts these names."
         }
       ]
     },
@@ -284,7 +284,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "site actions named by agents: website_get_plan, website_set_plan, website_find_windows; site actions in the manifest's actions.agentTools: get_plan, set_plan, find_windows."
+          "message": "site actions named by agents: website_set_plan, website_find_windows, website_use_exception; site actions in the manifest's actions.agentTools: set_plan, find_windows, use_exception."
         }
       ]
     },
@@ -486,7 +486,7 @@
       {
         "try": 1,
         "outcome": "finished",
-        "ms": 11067
+        "ms": 12210
       }
     ],
     "real_request": {

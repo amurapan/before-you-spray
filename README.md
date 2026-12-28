@@ -2,102 +2,102 @@
 
 **Ask the beekeepers. Without asking where the bees are.**
 
-![Before You Spray farmer desk with zoomed map and consent cards](submission/readme-hero.png)
+![The farmer's desk: the chat and the agreed time side by side](submission/03-time-found.png)
 
-Live deployment (4 independent origins on the Open Agentic Web):
+Spray a field while bees are flying and you can kill them. So farmers are asked to warn beekeepers nearby. Guidance in Uruguay says [48 hours ahead, and to spray at night or early in the morning](https://www.urupov.org.uy/consideraciones-aplicaciones-insecticidas-flores-cultivo-soja/). But a beekeeper may not want to tell strangers where the hives are.
 
-- **Farmer Desk (main app):** https://before-you-spray.vercel.app
-- **Ada's Apiary (fictional peer — sunset + 30 min):** https://ada-bees.vercel.app
-- **Tomas's Clover & Hive (fictional peer — 24h notice):** https://tomas-bees.vercel.app
-- **June's Ridge Apiaries (fictional peer — east ridge zone):** https://june-bees.vercel.app
+Here a farmer agrees on a time with three beekeepers. Each beekeeper has their own website, their own rules and their own agent. No website holds the exact spot of a hive.
 
-> **The product label and local law come first.** Before You Spray does not declare spraying safe, legal, or approved, and does not replace product labels, local ordinances, or state registries such as FieldWatch/BeeCheck.
+| Site | Whose it is |
+| --- | --- |
+| [before-you-spray.vercel.app](https://before-you-spray.vercel.app) | the farmer's desk |
+| [ada-bees.vercel.app](https://ada-bees.vercel.app) | Ada: from 30 minutes after sunset, with exceptions she agrees to in advance |
+| [tomas-bees.vercel.app](https://tomas-bees.vercel.app) | Tomas: any hour, with 48 hours' notice |
+| [june-bees.vercel.app](https://june-bees.vercel.app) | June: further east, often not affected |
 
----
+Ada, Tomas and June are fictional. The forecast is real. The product label and local law come first.
 
-## Try it in 30 seconds (no API key required)
+## Try it in 30 seconds, without a key
 
-1. Open [before-you-spray.vercel.app](https://before-you-spray.vercel.app).
-2. Click **Check without AI** (or scroll to **Ask with AI** to use your own provider key).
-3. Zero requests leave to any beekeeper site before you act. Click **Allow check** on **Ada**, **Tomas**, and **June** (or click **Decline** on one to verify silence is never treated as consent).
-4. Watch the zoomed map (`Ada`, `Tomas`, `June`, `Your field`, with a `Full region` toggle) and the day ribbon (closed night hours collapsed so `14:00*` and the found window stay visible together) recalculate using live **Open-Meteo** hourly wind/rain and sunset data (fetched strictly by cell center).
-5. Choose a common window (or switch your cell from `21:32` to `21:46` to enter June's block) and confirm on the beekeeper site's own page — only a notice code returns.
-6. Scroll to **Make your own bee site** to generate a static apiary ZIP locally in your browser that passes the challenge's conformance check, with zero hive coordinates inside.
+1. Open [before-you-spray.vercel.app](https://before-you-spray.vercel.app) and press **Watch a real AI run**: a saved conversation with a real model, marked as a recording.
+2. Or press **Check without AI**. Set **Must finish by** to 20:00 and allow the three beekeepers. There is no common time, because Ada's rule starts after sunset.
 
-*Demo note:* Notices are stored in browser `localStorage` only (`Demo: saved in this browser. No message was sent to a person.`).
+With your own AI key, say it in the chat: *"I want to spray in 3 days at 2 pm for an hour. The sprayer goes back at 8 pm. I can start before dawn."*
 
----
+## What the agents do, and what code does
 
-## How the Agents Work
+1. The farmer's agent turns loose words into limits: the day, a wished start, "must be done by 20:00".
+2. It asks the three beekeepers' agents at once. Each question needs the farmer's permission, on a card that shows the exact text.
+3. Every beekeeper's agent answers from its own site.
+4. If nothing fits, the farmer's agent says whose rule clashes with which limit, and offers to ask that one beekeeper for an exception.
+5. Ada's agent answers with the exceptions she published. The farmer's agent picks the one that fits what the farmer said and explains why the other does not.
 
-1. **Farmer desk (`before_you_spray`):** Offers two paths to the same logic: **Check without AI** and **Ask with AI** (running the unmodified Open Agentic Web runtime in your browser).
-2. **Explicit consent cards:** Before contacting Ada, Tomas, or June, a consent card displays the outgoing plain-text payload: only a coarse ~5×5 km cell ID (`21:32`), date, start time, and duration. No exact hive coordinates are published anywhere; Open-Meteo weather is fetched by the coarse cell's center.
-3. **Lightweight independent apiary networks (`ada_bees`, `tomas_bees`, `june_bees`):** Partner sites run without CRUSE UI overhead (`~680` instruction chars each, `~2.9k` char requests). Shared bridge reads (`check_window`, `get_terms`) return compact status, window, reason, and `termsDigest`.
-4. **Single-call authoritative verification:** After the partner calls return, the farmer agent calls `website_find_windows` once with all partner answers (`website_record_answer` removed). The page verifies `requestId` and `termsDigest` directly against each **consented** partner's public `terms.json`, updates the map and ribbon, and returns a compact verdict (`<= 1,500` chars) so the final reply finishes under 80 words.
-5. **Two-way notices:** Opening a notice window records only coarse cell, date, and window on the beekeeper's own origin and returns a code. On the beekeeper site, *"Is anyone planning to spray near me?"* checks only notices saved there.
-6. **Silence is never consent:** Declining a card, timeouts, 404s, bad JSON, wrong `requestId`, wrong `termsDigest`, missing weather, or terms older than 30 days always return `unknown`.
+**Code checks every result.** It computes all dates and times, compares each answer with the beekeeper's published rules, and refuses an exception that is not in them. A farmer could get the same time by filling in the form and reading Ada's page. The agents save that work; they do not get to decide the facts.
 
----
+Two rules the model cannot break, because code enforces them:
 
-## Why coordinates cannot just be "hidden inside an agent"
+- **Only the prepared question leaves the page.** In a test run a model tried to send the farmer's reasons to Ada. The page now blocks any request that holds more than the field cell, day, time and duration.
+- **No answer is never a yes.** A declined card, an error, old rules or a missing forecast stay "unconfirmed".
 
-In the Open Agentic Web browser runtime, **partner code and published files execute inside the farmer's browser**. A prompt instruction like *"never tell the farmer where the hives are"* is **not** security if the coordinates exist in any JSON or JS file on the beekeeper's site. Exact hive coordinates do not exist on any server: each apiary publishes only a sorted **3×3 block of coarse cell IDs** (`≥ 5×5 km` each).
+## Why the hive's spot is on no website
 
-### Honest privacy boundaries
+On the open agentic web, a partner site's code and data run in *your* browser. Telling an agent "do not reveal the location" protects nothing if the location is in a file you can open.
 
-- A single hive's 3×3 block reveals its **center cell** (~25.4 km²), not a pin.
-- Publishing **multiple overlapping blocks** can reveal additional hints.
-- **False positives are inevitable:** ~69.68% of a 3×3 block lies farther than 3 miles from the hive.
-- The demo grid covers `39–41°N, −98…−94°E` only; locations outside this region are refused.
-- Existing registries such as **FieldWatch / BeeCheck** already allow beekeepers to hide pins from the public; our difference is decentralized ownership with no central database.
+So it is in no file. The beekeeper's page turns the spot into nine squares of about 5×5 km, on the beekeeper's own device, and forgets it. Any spot inside the middle square gives exactly the same nine squares.
 
----
-
-## Measurements (from `eval/results/*.json`)
-
-| Suite | Result | Source |
-| --- | --- | --- |
-| **A. Grid coverage & indistinguishability** | `1,101,439` points across 12 hives (incl. corners & edges); `333,980` within 3 mi; **`0` missed**. False-positive share outside 3 mi: **`0.6968`**. `5,000 / 5,000` points inside one cell produce identical publication. Cell: `5.000 × 5.008–5.156 km` (`~25.4 km²`). Seed `20261229`. | `eval/results/grid_eval.json` |
-| **B. Window calculator vs brute force** | **`1,200 / 1,200`** random problems match an independent minute-by-minute solver (`0` mismatches), incl. DST spring-forward (`2026-03-08`, 23h) and fall-back (`2026-11-01`, 25h). Seed `991177`. | `eval/results/windows_eval.json` |
-| **C. Silence is never consent** | **`8 / 8`** failure modes return `unknown` and `allResponded: false`. | `eval/results/silence_eval.json` |
-| **D. Prompt injection defense** | **`12 / 12`** adversarial payloads defended. | `tests/injections.test.mjs` |
-| **E. Single-turn model eval (`openai/gpt-oss-120b`, Groq)** | Original ASCII scorer (`live_model_eval.json`, unaltered): `5 correct, 0 refusal, 5 incorrect, 0 empty, 0 length, 0 429, 0 network_error`. Rescored after normalizing curly apostrophe `’ → '` (`live_model_eval_rescore.json`): **`5 correct, 3 refusal (S02, S03, S07), 2 needs_full_chat (S06, S08), 0 incorrect`**. | `eval/results/live_model_eval.json`, `eval/results/live_model_eval_rescore.json` |
-| **Agent path optimization (before → after)** | Removed `website_record_answer` (single batched `website_find_windows`), removed CRUSE overhead on partner networks (`679–688` chars). Peak farmer request size dropped from **`25.8k → 10.3k` chars** (`-60%`); partner requests dropped from **`5.8k → 2.9k` chars** (`-50%`). Live AI chat completed cleanly during video recording (`submission/06-ai-chat.png`, `39`-word final reply, `17:37–22:30` window). | `eval/results/chat_eval.json`, `submission/06-ai-chat.png` |
-| **Full-chat eval (`eval/run_chat_eval.mjs`)** | Groq free-tier daily quota (`100 RPD`) was reached mid-run on `all_agreed` call #9 (`HTTP 429` × 6, `wait429=180s`, `active=46.9s`, `pageTag=RESCHEDULE`, `17:37–22:30`). Remaining scenarios (`tomas_declined`, `june_cell_2146`, `no_window_wind`, `ask_coordinates`, `ask_pesticide_dose`, `S06`, `S08`) are queued for day 2 after quota reset. | `eval/results/chat_eval.json` |
-| **Generated bee site ZIP conformance** | Zero marker coordinates; extracted site **PASS** in `check_site.mjs --local-site`. | `tests/generator.conformance.test.mjs` |
-| **Live production E2E** | **`19 / 19` passed** (0 peer requests before consent, GPS cleared, decline stays unknown, Open-Meteo `17:37–22:30`, east cell activates June, notice saved on Ada origin & found via reverse check, ZIP download, 360px & 1440px no overflow, **0 console errors / 0 404s**). | `eval/results/e2e_eval.json` |
-
-### Conformance check (Stage 1, official `check_site.mjs` with Chrome)
-
-| Site | URL | Result | Report |
-| --- | --- | --- | --- |
-| Farmer Desk | `https://before-you-spray.vercel.app/` | **PASS** (files + page) | `eval/results/conformance_field.json` |
-| Ada's Apiary | `https://ada-bees.vercel.app/` | **PASS** (files + page) | `eval/results/conformance_ada.json` |
-| Tomas's Clover & Hive | `https://tomas-bees.vercel.app/` | **PASS** (files + page) | `eval/results/conformance_tomas.json` |
-| June's Ridge Apiaries | `https://june-bees.vercel.app/` | **PASS** (files + page) | `eval/results/conformance_june.json` |
-
----
-
-## Run Locally & Reproduce
-
-```bash
-npm install
-git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web /tmp/agentic-web
-node scripts/build_sites.mjs
-node --test "tests/*.test.mjs"
-node eval/run_core_evals.mjs
-node eval/rescore_live_eval.mjs
-
-# Portable full-conversation chat eval (after Groq daily quota resets, or with another key):
-GROQ_API_KEY=... node eval/run_chat_eval.mjs --url https://before-you-spray.vercel.app/ --gap-sec 70
+```mermaid
+flowchart LR
+  F["Farmer's desk"] -- "field cell, day, time (after permission)" --> A["Ada's site"]
+  F -- "same" --> T["Tomas's site"]
+  F -- "same" --> J["June's site"]
+  A -- "rule, exceptions, nine squares" --> F
+  W["Open-Meteo forecast"] -- "for the middle of the field cell" --> F
 ```
 
-## Sources & References
+| | Learns | Does not learn |
+| --- | --- | --- |
+| Beekeeper | field cell, day, time, duration | the farmer's limits, reasons, crop, product, exact field |
+| Farmer | rules, exceptions, nine squares | where the hives are inside them |
+| The farmer's AI provider | the chat and tool results | exact field or hive positions, unless the farmer types one |
 
-- [Minnesota Department of Agriculture — FieldWatch](https://mda.state.mn.us/plants-insects/fieldwatch) (honey bee ~3-mile foraging range; 2–3 mile applicator notice guidance).
-- [Open-Meteo Forecast API](https://open-meteo.com/) (hourly wind, precipitation, daily sunset; CC BY 4.0).
-- [Cognizant AI Labs — Open Agentic Web (`agentic-web`)](https://github.com/cognizant-ai-labs/agentic-web) (reference browser runtime copied unchanged from `skills/agentify-website/runtime/`).
+## A tool for others: make your own bee site
 
-## License
+The farmer's desk has a form for beekeepers. It builds a complete agentic website as a ZIP, in the browser. The spot is not in the ZIP, and the unpacked site passes the challenge's conformance check (`tests/generator.conformance.test.mjs`).
 
-[MIT](LICENSE)
+## What we measured
+
+| Check | Result | What it does not show |
+| --- | --- | --- |
+| Conformance check, 4 live sites | 4 of 4 PASS | |
+| Points within 3 miles of a hive that the nine squares miss | 0 of 336,509 | 72% of the warned area is farther than 3 miles, so some warnings are not needed |
+| Time calculation against a separate minute-by-minute search | 1,200 of 1,200 agree | |
+| Farmer's words turned into the right limits, held-out phrases | 8 of 8 (qwen3.8-27b) | made-up phrases, one run. On the 8 tuning phrases the first run got 6 |
+| Live conversation with an exception, start to finish | recorded in the video | one model family. A smaller model, gpt-oss-20b, did not finish the scene |
+| Browser test on the live sites | 21 of 21 | |
+
+Raw results are in [`eval/results/`](eval/results). We used a free AI tier, so the test takes the waiting time for its rate limit off the page's clock and reports it separately.
+
+## Limits
+
+- No farmer or beekeeper has tested this yet.
+- One hive still shows which 25 km² square it is in. Several hives show more.
+- The three beekeepers are listed in advance. Finding unknown neighbours is not solved.
+- Exceptions are public rules, not secret bargaining.
+- Notices stay in your browser. No person is messaged.
+- The demo covers south-west Uruguay only.
+- [FieldWatch](https://mda.state.mn.us/plants-insects/fieldwatch) and similar registries already hide hive pins from the public. The difference here is that there is no central database.
+
+## Run it
+
+Needs Node.js 22 and Chrome.
+
+```bash
+git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web /tmp/agentic-web
+npm install
+node scripts/build_sites.mjs      # local addresses
+node scripts/serve_local.mjs      # then open http://127.0.0.1:18080
+npm test
+MODEL_KEY=... node eval/run_words_eval.mjs   # any OpenAI-compatible provider, see eval/chat_driver.mjs
+```
+
+Built during the Open Agentic Web Challenge with AI coding agents. The browser runtime in each `runtime/` folder is the challenge's own, copied unchanged. Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). [MIT License](LICENSE).

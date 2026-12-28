@@ -1,7 +1,7 @@
 {
   "url": "https://june-bees.vercel.app/",
   "check_version": "1.0.0",
-  "checked_at": "2026-12-28T21:12:01.751Z",
+  "checked_at": "2026-12-28T22:01:57.606Z",
   "result": "PASS",
   "retry": false,
   "summary": "Result: PASS. The files and the page meet the Stage 1 criteria. The check skipped the real model request (no key was set), so it didn't confirm that a real model accepts the page's requests.",
@@ -201,7 +201,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "1 agent: june_bees_assistant. 4 tools: website_get_terms, website_check_window, website_get_notices, website_leave_notice."
+          "message": "1 agent: june_bees_assistant. 5 tools: website_get_terms, website_check_window, website_ask_exception, website_get_notices, website_leave_notice."
         },
         {
           "status": "info",
@@ -250,11 +250,11 @@
       "findings": [
         {
           "status": "pass",
-          "message": "Every tool is found: 0 agent calls, 0 coded tools, 0 toolbox tools, 0 partner networks, 0 named links, 0 MCP servers, 4 site actions by name."
+          "message": "Every tool is found: 0 agent calls, 0 coded tools, 0 toolbox tools, 0 partner networks, 0 named links, 0 MCP servers, 5 site actions by name."
         },
         {
           "status": "info",
-          "message": "Lists site actions by name: website_get_terms, website_check_window, website_get_notices, website_leave_notice. The spec does not say how a network names a site action, so Stage 1 accepts these names."
+          "message": "Lists site actions by name: website_get_terms, website_check_window, website_ask_exception, website_get_notices, website_leave_notice. The spec does not say how a network names a site action, so Stage 1 accepts these names."
         }
       ]
     },
@@ -284,7 +284,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "site actions named by agents: website_get_terms, website_check_window, website_get_notices, website_leave_notice; site actions in the manifest's actions.agentTools: get_terms, check_window, get_notices, leave_notice."
+          "message": "site actions named by agents: website_get_terms, website_check_window, website_ask_exception, website_get_notices, website_leave_notice; site actions in the manifest's actions.agentTools: get_terms, check_window, ask_exception, get_notices, leave_notice."
         }
       ]
     },
@@ -359,7 +359,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "The page made 6 model requests for api.otari.ai with the instructions of june_bees_assistant, and it ran the tool the check asked for. The check's script stood in for the model."
+          "message": "The page made 7 model requests for api.otari.ai with the instructions of june_bees_assistant, and it ran the tool the check asked for. The check's script stood in for the model."
         },
         {
           "status": "info",
@@ -490,7 +490,7 @@
       {
         "try": 1,
         "outcome": "finished",
-        "ms": 9744
+        "ms": 10191
       }
     ],
     "real_request": {

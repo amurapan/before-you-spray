@@ -292,11 +292,11 @@ ${layoutCss}
   <div class="bk-shell">
     <nav class="bk-nav" aria-label="Primary">
       <div class="bk-nav-links">
-        <a href="./index.html">Terms &amp; Zone</a>
-        <a href="./notices.html">Notices (<span id="bk-notices-count">0</span>)</a>
+        <a href="./index.html">My rules</a>
+        <a href="./notices.html">Spray notices (<span id="bk-notices-count">0</span>)</a>
         <a href="#assistant">Assistant</a>
       </div>
-      <a href="${ORIGINS.field}">Farmer Desk (Before You Spray) ↗</a>
+      <a href="${ORIGINS.field}">Farmer's desk ↗</a>
     </nav>
 
     <header class="bk-header">
@@ -392,10 +392,10 @@ ${layoutCss}
   <div class="bk-shell">
     <nav class="bk-nav" aria-label="Primary">
       <div class="bk-nav-links">
-        <a href="./index.html">Terms &amp; Zone</a>
-        <a href="./notices.html" aria-current="page">Notices (<span id="bk-notices-count">0</span>)</a>
+        <a href="./index.html">My rules</a>
+        <a href="./notices.html" aria-current="page">Spray notices (<span id="bk-notices-count">0</span>)</a>
       </div>
-      <a href="${ORIGINS.field}">Farmer Desk (Before You Spray) ↗</a>
+      <a href="${ORIGINS.field}">Farmer's desk ↗</a>
     </nav>
     <header class="bk-header">
       ${emblemSvg(bk.emblem, p.primary)}
@@ -983,7 +983,7 @@ When the farmer agrees to ask for an exception:
 1. Call website_set_plan with nothing, then ask only that beekeeper with exactly the exceptionText it returns.
 2. Pick the one exception that fits everything the farmer told you, and call website_use_exception with its id.
 3. If none fits, do not call it. Say why each one fails and suggest another day.
-Final reply: under 70 words, plain sentences, no tables. Say the time, what the beekeeper asks in return, and why other exceptions did not fit. End with "The product label and local law come first."
+Final reply: under 60 words, plain sentences, no tables. Start with the result, such as "Friday 04:00-05:40 works." Then whose exception it is and what it asks of the farmer. Then one sentence on why the other exception did not fit. End with "The product label and local law come first."
 {partner_rules}
 """,
       "tools": ${JSON.stringify([

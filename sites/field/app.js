@@ -565,7 +565,7 @@ export class FieldApp {
       headline.textContent = `${r.desiredStartLocal}–${r.desiredEndLocal}, ${prettyDate(r.date)}`;
       detail.textContent = "It fits every beekeeper's rule and your weather limits.";
     } else if (r.overallStatus === "reschedule") {
-      banner.classList.add("status-reschedule");
+      banner.classList.add("status-ok");
       const used = this.config.partners.find((p) => this.partnerState[p.id].exceptionId);
       tag.textContent = "TIME FOUND";
       headline.textContent = `${r.nearestWindow.startLocal}–${r.nearestWindow.endLocal}, ${prettyDate(r.date)}`;
