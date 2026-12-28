@@ -1,0 +1,15 @@
+{
+  "name": "before-you-spray",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Before You Spray — decentralized farmer-beekeeper spray coordination on the Open Agentic Web",
+  "scripts": {
+    "build": "node scripts/build_sites.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "test:core": "node --test \"tests/core.*.test.mjs\""
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

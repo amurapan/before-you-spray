@@ -1,0 +1,10 @@
+.env
+node_modules/
+dist/
+test-results/
+.vercel/
+.key*/
+AGENTS.md
+AGY_TASK_RU.md
+HUMAN_STEPS_RU.md
+STATE.md
