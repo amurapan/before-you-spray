@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ada_bees",
+      "front_man": "ada_bees_assistant",
+      "aliases": [
+        "ada_bees",
+        "ada_bees_assistant"
+      ],
+      "url": "ada_bees"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

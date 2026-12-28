@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Notices — June's Ridge Apiaries</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bk-shell">
+    <nav class="bk-nav" aria-label="Primary">
+      <div class="bk-nav-links">
+        <a href="./index.html">Terms &amp; Zone</a>
+        <a href="./notices.html" aria-current="page">Notices (<span id="bk-notices-count">0</span>)</a>
+      </div>
+      <a href="https://before-you-spray.vercel.app">Farmer Desk (Before You Spray) ↗</a>
+    </nav>
+    <header class="bk-header">
+      <svg class="bk-emblem" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><path d="M6 48 L22 20 L34 36 L44 24 L58 48 Z" fill="#7a3b24" fill-opacity="0.18" stroke="#7a3b24" stroke-width="2.5" stroke-linejoin="round"/><line x1="6" y1="54" x2="58" y2="54" stroke="#7a3b24" stroke-width="2.5"/></svg>
+      <div>
+        <p class="bk-eyebrow">Spray Notice Ledger · June's Ridge Apiaries</p>
+        <h1>Incoming Notices</h1>
+        <p class="bk-tagline">Only coarse cell ID, date, time window, and reference code are stored. No field coordinates, crop, or chemical.</p>
+      </div>
+    </header>
+    <section class="bk-card">
+      <p class="bk-demo-note">Demo: saved in this browser. No message was sent to a person.</p>
+      <div class="bk-btn-row">
+        <button type="button" class="bk-btn-primary" id="bk-check-nearby">Is anyone planning to spray near me?</button>
+        <button type="button" class="bk-btn-secondary" id="bk-refresh-notices">Refresh</button>
+        <button type="button" class="bk-btn-secondary" id="bk-clear-notices">Clear local demo notices</button>
+      </div>
+      <p id="bk-nearby-result" aria-live="polite"></p>
+      <p id="bk-notices-empty" class="bk-meta">No spray notices saved in this browser yet.</p>
+      <div class="bk-table-wrap">
+        <table class="bk-table">
+          <thead>
+            <tr><th>Code</th><th>Cell</th><th>Date</th><th>Window</th><th>Duration</th><th>Saved</th></tr>
+          </thead>
+          <tbody id="bk-notices-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer class="bk-footer">
+      <p class="bk-disclaimer">The product label and local law come first.</p>
+    </footer>
+  </div>
+  <script type="module" src="./page.js"></script>
+</body>
+</html>

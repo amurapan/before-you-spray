@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "tomas_bees"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

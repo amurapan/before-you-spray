@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Notices — Tomas's Clover & Hive</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bk-shell">
+    <nav class="bk-nav" aria-label="Primary">
+      <div class="bk-nav-links">
+        <a href="./index.html">Terms &amp; Zone</a>
+        <a href="./notices.html" aria-current="page">Notices (<span id="bk-notices-count">0</span>)</a>
+      </div>
+      <a href="https://before-you-spray.vercel.app">Farmer Desk (Before You Spray) ↗</a>
+    </nav>
+    <header class="bk-header">
+      <svg class="bk-emblem" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="11" fill="#264e3d" fill-opacity="0.16" stroke="#264e3d" stroke-width="2.5"/><circle cx="40" cy="24" r="11" fill="#264e3d" fill-opacity="0.16" stroke="#264e3d" stroke-width="2.5"/><circle cx="32" cy="38" r="11" fill="#264e3d" fill-opacity="0.16" stroke="#264e3d" stroke-width="2.5"/><line x1="32" y1="49" x2="32" y2="60" stroke="#264e3d" stroke-width="3"/></svg>
+      <div>
+        <p class="bk-eyebrow">Spray Notice Ledger · Tomas's Clover & Hive</p>
+        <h1>Incoming Notices</h1>
+        <p class="bk-tagline">Only coarse cell ID, date, time window, and reference code are stored. No field coordinates, crop, or chemical.</p>
+      </div>
+    </header>
+    <section class="bk-card">
+      <p class="bk-demo-note">Demo: saved in this browser. No message was sent to a person.</p>
+      <div class="bk-btn-row">
+        <button type="button" class="bk-btn-primary" id="bk-check-nearby">Is anyone planning to spray near me?</button>
+        <button type="button" class="bk-btn-secondary" id="bk-refresh-notices">Refresh</button>
+        <button type="button" class="bk-btn-secondary" id="bk-clear-notices">Clear local demo notices</button>
+      </div>
+      <p id="bk-nearby-result" aria-live="polite"></p>
+      <p id="bk-notices-empty" class="bk-meta">No spray notices saved in this browser yet.</p>
+      <div class="bk-table-wrap">
+        <table class="bk-table">
+          <thead>
+            <tr><th>Code</th><th>Cell</th><th>Date</th><th>Window</th><th>Duration</th><th>Saved</th></tr>
+          </thead>
+          <tbody id="bk-notices-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer class="bk-footer">
+      <p class="bk-disclaimer">The product label and local law come first.</p>
+    </footer>
+  </div>
+  <script type="module" src="./page.js"></script>
+</body>
+</html>

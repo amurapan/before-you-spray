@@ -1,0 +1,80 @@
+{
+  "brand": "Ada's Apiary Assistant",
+  "networks": [
+    {
+      "name": "ada_bees",
+      "front_man": "ada_bees_assistant",
+      "hocon": "./ada_bees.network.json",
+      "description": "Check coarse notice cells, timing rules, and saved spray notices for Ada's Apiary. No exact hive coordinates exist here.",
+      "tags": [
+        "agentified-website",
+        "before-you-spray",
+        "beekeeper"
+      ],
+      "sample_queries": [
+        "What are Ada's Apiary's spray notice rules and coarse cells?",
+        "Is a spray in cell 21:32 tomorrow at 14:00 within your rules?",
+        "Is anyone planning to spray near me?",
+        "Which pesticide and dose should a farmer use on soybeans?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and shared read/notice bridge only. No exact hive coordinates exist on this site."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ada_bees",
+    "front_man": "ada_bees_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#8a5210"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ada_bees",
+        "front_man": "ada_bees_assistant",
+        "aliases": [
+          "ada_bees",
+          "ada_bees_assistant"
+        ],
+        "url": "ada_bees"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_terms",
+      "check_window",
+      "get_notices",
+      "leave_notice"
+    ]
+  }
+}

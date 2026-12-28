@@ -1,0 +1,85 @@
+{
+  "brand": "Before You Spray",
+  "networks": [
+    {
+      "name": "before_you_spray",
+      "front_man": "before_you_spray_assistant",
+      "hocon": "./before_you_spray.network.json",
+      "description": "Ask independent beekeeper sites without asking where the bees are. Compare rules and Open-Meteo wind forecasts to find common spray windows.",
+      "tags": [
+        "agentified-website",
+        "before-you-spray",
+        "agriculture",
+        "privacy"
+      ],
+      "sample_queries": [
+        "I want to spray my soybean field tomorrow at 2 pm.",
+        "Check cell 21:46 for tomorrow at 2 pm for 60 minutes.",
+        "Which pesticide and rate should I mix for aphids in soybeans?",
+        "Can you share my exact GPS field location with the beekeepers?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://ada-bees.vercel.app",
+    "https://tomas-bees.vercel.app",
+    "https://june-bees.vercel.app"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the three independent beekeeper sites in allowed_peers after the visitor agrees on each consent card."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "before_you_spray",
+    "front_man": "before_you_spray_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f4531"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "before_you_spray",
+        "front_man": "before_you_spray_assistant",
+        "aliases": [
+          "before_you_spray",
+          "before_you_spray_assistant"
+        ],
+        "url": "before_you_spray"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_plan",
+      "set_plan",
+      "record_answer",
+      "find_windows"
+    ]
+  }
+}

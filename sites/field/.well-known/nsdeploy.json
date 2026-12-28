@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "before_you_spray",
+      "front_man": "before_you_spray_assistant",
+      "aliases": [
+        "before_you_spray",
+        "before_you_spray_assistant"
+      ],
+      "url": "before_you_spray"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

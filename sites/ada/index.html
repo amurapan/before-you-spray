@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ada's Apiary — Spray Notice Journal</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./assistant.css" />
+  <link rel="agent-manifest" href="./agent-manifest.json" />
+</head>
+<body>
+  <div class="bk-shell">
+    <nav class="bk-nav" aria-label="Primary">
+      <div class="bk-nav-links">
+        <a href="./index.html">Terms &amp; Zone</a>
+        <a href="./notices.html">Notices (<span id="bk-notices-count">0</span>)</a>
+        <a href="#assistant">Assistant</a>
+      </div>
+      <a href="https://before-you-spray.vercel.app">Farmer Desk (Before You Spray) ↗</a>
+    </nav>
+
+    <header class="bk-header">
+      <svg class="bk-emblem" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="none" stroke="#8a5210" stroke-width="3"/><polygon points="32,16 46,24 46,40 32,48 18,40 18,24" fill="#8a5210" fill-opacity="0.18" stroke="#8a5210" stroke-width="2"/><circle cx="32" cy="32" r="4" fill="#8a5210"/></svg>
+      <div>
+        <p class="bk-eyebrow">Independent Agentic Apiary Site · Fictional Demo</p>
+        <h1>Ada's Apiary</h1>
+        <p class="bk-tagline">Wildflower honey & twilight pollination yards in the north draw.</p>
+      </div>
+    </header>
+
+    <div class="bk-grid-two">
+      <section class="bk-card" aria-labelledby="terms-h">
+        <h2 id="terms-h">Published Timing Rule</h2>
+        <p class="bk-rule-big" id="bk-rule-summary">after sunset + 30 min · 2 hours notice · until 22:30</p>
+        <p>Fictional apiary operated by Ada Kowalski along shelterbelt draws. Bees stay active past dusk on warm evenings, so we ask applicators to wait until 30 minutes after forecast sunset.</p>
+        <p class="bk-meta" id="bk-terms-meta">Digest td_e84a2ba0d38d13b2</p>
+        <p class="bk-meta">Privacy rule: only this 3×3 coarse cell block (≥5×5 km per cell) is published. Exact hive coordinates never exist on this site.</p>
+        <ul class="bk-cells" id="bk-cells-list" aria-label="Published coarse cell IDs">
+          <li>20:31</li><li>20:32</li><li>20:33</li><li>21:31</li><li>21:32</li><li>21:33</li><li>22:31</li><li>22:32</li><li>22:33</li>
+        </ul>
+        <div class="bk-btn-row">
+          <button type="button" class="bk-btn-secondary" id="bk-toggle-terms-json">Inspect terms.json</button>
+          <a class="bk-btn-secondary" href="./terms.json" style="text-decoration:none">Open raw terms.json</a>
+        </div>
+        <pre class="bk-json" id="bk-terms-json" hidden></pre>
+      </section>
+
+      <section class="bk-card" aria-labelledby="map-h">
+        <h2 id="map-h">Coarse Notice Block (No Hive Pin)</h2>
+        <div id="bk-grid-map"></div>
+        <p class="bk-meta">Region 39–41°N, −98…−94°E. Every location inside the center cell publishes the exact same 9-cell block.</p>
+      </section>
+    </div>
+
+    <section class="bk-card" aria-labelledby="nearby-h">
+      <h2 id="nearby-h">Recent Notices Saved in This Browser</h2>
+      <p class="bk-demo-note">Demo: saved in this browser. No message was sent to a person.</p>
+      <div class="bk-btn-row">
+        <button type="button" class="bk-btn-primary" id="bk-check-nearby">Is anyone planning to spray near me?</button>
+        <a class="bk-btn-secondary" href="./notices.html" style="text-decoration:none">Open full Notices page</a>
+      </div>
+      <p id="bk-nearby-result" aria-live="polite"></p>
+      <p id="bk-notices-empty" class="bk-meta">No spray notices saved in this browser yet.</p>
+      <div class="bk-table-wrap">
+        <table class="bk-table">
+          <thead>
+            <tr><th>Code</th><th>Cell</th><th>Date</th><th>Window</th><th>Duration</th><th>Saved</th></tr>
+          </thead>
+          <tbody id="bk-notices-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="bk-card" id="assistant" aria-labelledby="assistant-h">
+      <h2 id="assistant-h">Ask Ada's Apiary</h2>
+      <p id="assistant-status">Loading assistant…</p>
+      <p class="bk-meta">Use your own AI provider key below to chat. Messages and tool results are sent to your chosen provider. Ask "Is anyone planning to spray near me?" or check your cell and date.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <footer class="bk-footer">
+      <p class="bk-disclaimer">The product label and local law come first.</p>
+      <p>Fictional apiary for the Open Agentic Web Challenge. Network URL: <code>https://ada-bees.vercel.app/ada_bees</code></p>
+    </footer>
+  </div>
+  <script type="module" src="./page.js"></script>
+  <script type="module" src="./site.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "apiaryName": "Ada's Apiary",
+  "cells": [
+    "20:31",
+    "20:32",
+    "20:33",
+    "21:31",
+    "21:32",
+    "21:33",
+    "22:31",
+    "22:32",
+    "22:33"
+  ],
+  "minNoticeHours": 2,
+  "earliestAfterSunsetMin": 30,
+  "latestLocal": "22:30",
+  "closedDates": [],
+  "updated": "2026-12-28T20:16:16.811Z",
+  "timezone": "America/Chicago",
+  "note": "Evening flights taper off after sunset; 30-minute buffer requested."
+}
