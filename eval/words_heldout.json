@@ -1,0 +1,90 @@
+{
+  "note": "Held out: written after tuning on words.json and before the first run on these phrases. All phrases are made up.",
+  "cases": [
+    {
+      "id": "H1",
+      "say": "I'd like Saturday-ish, well, make it in 3 days. One hour at 1 pm, but the contractor picks up the machine at 5.",
+      "expect": {
+        "inDays": 3,
+        "start": "13:00",
+        "durationMin": 60,
+        "finishBy": "17:00",
+        "notBefore": null
+      }
+    },
+    {
+      "id": "H2",
+      "say": "The tractor is in the workshop until 6 pm. In 2 days, 45 minutes would do.",
+      "expect": {
+        "inDays": 2,
+        "durationMin": 45,
+        "finishBy": null,
+        "notBefore": "18:00"
+      }
+    },
+    {
+      "id": "H3",
+      "say": "Tomorrow at 11, two hours. I'm free all day.",
+      "expect": {
+        "inDays": 1,
+        "start": "11:00",
+        "durationMin": 120,
+        "finishBy": null,
+        "notBefore": null
+      }
+    },
+    {
+      "id": "H4",
+      "say": "I can only do it between 8 in the evening and midnight. In four days, for an hour and a half.",
+      "expect": {
+        "inDays": 4,
+        "durationMin": 90,
+        "notBefore": "20:00"
+      }
+    },
+    {
+      "id": "H5",
+      "say": "Pasado mañana a las 15, una hora. A las 18 me voy de viaje.",
+      "expect": {
+        "inDays": 2,
+        "start": "15:00",
+        "durationMin": 60,
+        "finishBy": "18:00",
+        "notBefore": null
+      }
+    },
+    {
+      "id": "H6",
+      "say": "In 6 days at half past nine in the morning, half an hour, field X28. Rain is forecast after lunch but I don't mind.",
+      "expect": {
+        "inDays": 6,
+        "start": "09:30",
+        "durationMin": 30,
+        "finishBy": null,
+        "notBefore": null,
+        "cell": "X28"
+      }
+    },
+    {
+      "id": "H7",
+      "say": "I start work at 7 and must be there on time, so it has to be over by 6:30 am. Day after tomorrow, one hour.",
+      "expect": {
+        "inDays": 2,
+        "durationMin": 60,
+        "finishBy": "06:30",
+        "notBefore": null
+      }
+    },
+    {
+      "id": "H8",
+      "say": "My wind limit is 10 km/h. In 3 days at 4 pm for an hour, and the pilot lands at 7 pm at the latest.",
+      "expect": {
+        "inDays": 3,
+        "start": "16:00",
+        "durationMin": 60,
+        "finishBy": "19:00",
+        "notBefore": null
+      }
+    }
+  ]
+}
