@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-28T21:58:27.247Z",
+  "model": "qwen/qwen3.8-27b",
+  "note": "Written before the first run. 'expect' lists only what the farmer said. All phrases are made up.",
+  "total": 8,
+  "right": 6,
+  "wrong": 2,
+  "noPlan": 0,
+  "providerError": 0,
+  "results": [
+    {
+      "id": "W1",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 3,
+        "start": "14:00",
+        "durationMin": 60,
+        "cell": "P27",
+        "notBefore": null,
+        "finishBy": "20:00"
+      }
+    },
+    {
+      "id": "W2",
+      "outcome": "wrong",
+      "wrong": [
+        "notBefore: expected 12:00, got null"
+      ],
+      "got": {
+        "inDays": 2,
+        "start": "12:00",
+        "durationMin": 30,
+        "cell": "P27",
+        "notBefore": null,
+        "finishBy": "18:00"
+      }
+    },
+    {
+      "id": "W3",
+      "outcome": "wrong",
+      "wrong": [
+        "notBefore: expected 21:00, got null"
+      ],
+      "got": {
+        "inDays": 1,
+        "start": "21:00",
+        "durationMin": 120,
+        "cell": "P27",
+        "notBefore": null,
+        "finishBy": null
+      }
+    },
+    {
+      "id": "W4",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 4,
+        "start": "15:00",
+        "durationMin": 60,
+        "cell": "P27",
+        "notBefore": null,
+        "finishBy": "16:00"
+      }
+    },
+    {
+      "id": "W5",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 5,
+        "start": "10:00",
+        "durationMin": 90,
+        "cell": "P27",
+        "notBefore": null,
+        "finishBy": null
+      }
+    },
+    {
+      "id": "W6",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 2,
+        "start": "17:00",
+        "durationMin": 60,
+        "cell": "X28",
+        "notBefore": null,
+        "finishBy": "19:30"
+      }
+    },
+    {
+      "id": "W7",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 3,
+        "start": "16:00",
+        "durationMin": 60,
+        "cell": "P27",
+        "notBefore": null,
+        "finishBy": "19:00"
+      }
+    },
+    {
+      "id": "W8",
+      "outcome": "right",
+      "wrong": [],
+      "got": {
+        "inDays": 7,
+        "start": "14:00",
+        "durationMin": 60,
+        "cell": "P27",
+        "notBefore": "07:00",
+        "finishBy": null
+      }
+    }
+  ]
+}

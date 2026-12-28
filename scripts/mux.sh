@@ -25,7 +25,7 @@ ffmpeg -y -i "$VIDEO" -i "$AUDIO" \
   -map 0:v:0 -map 1:a:0 \
   -c:v copy \
   -c:a aac -b:a 160k -ar 48000 \
-  -shortest \
+  -af apad -shortest \
   "$OUT"
 
 DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$OUT")
