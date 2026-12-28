@@ -1,18 +1,34 @@
 // Coarse public grid. A hive's exact position never leaves the beekeeper's device:
 // only the 3x3 block of cells around its cell is published.
-// Demo region only: lat 39..41, lon -98..-94.
-// LON_STEP is set slightly north of the northern edge, so every cell is >= 5 km wide.
-export const REGION = Object.freeze({ south: 39, north: 41, west: -98, east: -94 });
+// Demo region only: south-west Uruguay, lat -34.5..-32.5, lon -58.5..-55.5.
+// LON_STEP is set slightly beyond the edge nearest the pole, so every cell is >= 5 km wide.
+export const REGION = Object.freeze({ south: -34.5, north: -32.5, west: -58.5, east: -55.5 });
+export const REGION_LABEL = "south-west Uruguay, 32.5–34.5°S, 55.5–58.5°W";
+export const TIME_ZONE = "America/Montevideo";
 const KM = 111.195;
 const SIDE = 5;
 export const LAT_STEP = SIDE / KM;
-export const LON_STEP = SIDE / (KM * Math.cos((REGION.north + 0.1) * Math.PI / 180));
+export const LON_STEP = SIDE / (KM * Math.cos((Math.max(Math.abs(REGION.south), Math.abs(REGION.north)) + 0.1) * Math.PI / 180));
 export const CELL_SIZE_KM = SIDE;
 
 export const ROWS = Math.ceil((REGION.north - REGION.south) / LAT_STEP);
 export const COLS = Math.ceil((REGION.east - REGION.west) / LON_STEP);
 
-export const CELL_ID_RE = /^-?\d{1,4}:-?\d{1,4}$/;
+// Cell names read like a map square: column letters, then row number ("P27").
+// One spare row and column on each side keeps 3x3 blocks at the region edge valid.
+export const CELL_ID_RE = /^[A-Z]{1,2}[1-9]\d{0,2}$/;
+
+function lettersOf(n) {
+  let out = "";
+  for (let i = n + 1; i > 0; i = Math.floor((i - 1) / 26)) out = String.fromCharCode(65 + ((i - 1) % 26)) + out;
+  return out;
+}
+
+function numberOf(letters) {
+  let n = 0;
+  for (const ch of letters) n = n * 26 + ch.charCodeAt(0) - 64;
+  return n - 1;
+}
 
 export function inRegion(lat, lon) {
   return (
@@ -30,7 +46,7 @@ export function inRegion(lat, lon) {
 export function assertInRegion(lat, lon) {
   if (!inRegion(lat, lon)) {
     throw new Error(
-      `Location is outside the demo region (${REGION.south}–${REGION.north}°N, ${REGION.west}–${REGION.east}°E).`
+      `Location is outside the demo region (${REGION_LABEL}).`
     );
   }
 }
@@ -44,7 +60,7 @@ export function cellOf(lat, lon) {
 }
 
 export function id([r, c]) {
-  return `${r}:${c}`;
+  return `${lettersOf(c + 1)}${r + 2}`;
 }
 
 export function isValidCellId(cellId) {
@@ -55,8 +71,8 @@ export function parseId(cellId) {
   if (!isValidCellId(cellId)) {
     throw new Error(`Invalid cell id: ${String(cellId)}`);
   }
-  const [r, c] = cellId.split(":").map(Number);
-  return [r, c];
+  const [, letters, digits] = cellId.match(/^([A-Z]+)(\d+)$/);
+  return [Number(digits) - 2, numberOf(letters) - 1];
 }
 
 export function cellBounds(cellId) {

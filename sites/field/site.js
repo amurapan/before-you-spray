@@ -2,7 +2,7 @@ import { App } from "./app.js";
 
 export class AssistantMount {
   static GREETING =
-    "Tell me when and roughly which cell you plan to spray—for example, \"I want to spray my soybean field tomorrow at 2 pm.\" I'll ask Ada, Tomas, and June only after you approve each consent card, and never share exact coordinates, crop, or chemical.";
+    "Tell me the day, the time you would like, and anything that limits you, such as when the sprayer must be back. I will ask Ada, Tomas and June, and I need your OK before each one.";
 
   static DIALOGS = {};
 
@@ -24,8 +24,8 @@ export class AssistantMount {
         (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       if (status) {
         status.textContent = needsKey
-          ? "Assistant needs your AI provider key (or use Check without AI above)."
-          : "Assistant connected to Before You Spray.";
+          ? "The chat needs your own AI key, under AI model settings. No key? Watch a real AI run, or check without AI."
+          : "The chat runs in your browser with your own AI key.";
       }
       if (!needsKey) {
         const first = document.querySelector("#ns-msgs .ns-msg.bot");
@@ -34,7 +34,7 @@ export class AssistantMount {
       return booted.engine;
     } catch (error) {
       if (status) {
-        status.textContent = "The assistant could not load. You can still use Check without AI above.";
+        status.textContent = "The assistant could not load. You can still check without AI.";
       }
       console.error("Assistant startup failed", error);
       return null;
@@ -42,6 +42,18 @@ export class AssistantMount {
   }
 
   static async consent(info) {
+    const page = App.page;
+    // Only the text this page prepared may leave it. If the model wrote anything else, such as the
+    // farmer's reasons or a position, nothing is sent and no card is shown.
+    if (info?.kind !== "network" || !page?.isPreparedText(info.requestText)) {
+      page?.noteBlockedRequest(info?.peerOrigin);
+      // The runtime hands this message to the model, so it can try again with the right text.
+      throw new Error("Not sent, and the farmer did not decline. Call website_set_plan for askText and exceptionText, then send exactly one of them.");
+    }
+    if (page.isAlwaysAllowed(info.peerOrigin)) {
+      page.markConsent(info.peerOrigin, "allow");
+      return "allow";
+    }
     const answer = AssistantMount.defaultConsent(info);
     AssistantMount.focusConsentCard();
     const decision = await answer;
@@ -52,7 +64,8 @@ export class AssistantMount {
     if (document.activeElement === document.body || document.activeElement === null) {
       document.querySelector("#ns-input")?.focus();
     }
-    return decision;
+    // "always" is remembered by the page, not the runtime, so the text check above still runs every time.
+    return decision === "always" ? "allow" : decision;
   }
 
   static focusConsentCard() {

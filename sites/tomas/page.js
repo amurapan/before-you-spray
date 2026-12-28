@@ -16,6 +16,8 @@ async function bootPage() {
       end: params.get("end") || undefined,
       durationMin: Number(params.get("durationMin") || 60),
       requestId: params.get("requestId") || "",
+      // The label comes from this site's own terms, so a link cannot make up an exception.
+      exceptionLabel: App.page.terms?.exceptions.find((x) => x.id === params.get("exception"))?.label || "",
     };
     const checked = validateNoticeInput(payload);
     if (!checked.ok) {
@@ -34,16 +36,16 @@ async function bootPage() {
     const card = document.createElement("section");
     card.className = "bk-card";
     const h1 = document.createElement("h1");
-    h1.textContent = "Confirm Spray Notice on " + BEEKEEPER_CONFIG.name;
+    h1.textContent = "Leave this notice for " + BEEKEEPER_CONFIG.name + "?";
     const desc = document.createElement("p");
-    desc.textContent = "Only the coarse cell, date, and time window below will be saved in this browser on " + BEEKEEPER_CONFIG.name + ". No exact coordinates, crop, or chemical are recorded.";
+    desc.textContent = "This is everything " + BEEKEEPER_CONFIG.name + " will see.";
     const dl = document.createElement("dl");
     dl.className = "bk-summary-dl";
     for (const [k, v] of [
-      ["Coarse Cell", n.cell + " (≥5×5 km)"],
+      ["Field cell", n.cell + " (about 5×5 km)"],
       ["Date", n.date],
       ["Window", n.start + "–" + n.end + " (" + n.durationMin + " min)"],
-      ["Destination", BEEKEEPER_CONFIG.name],
+      ["Agreed under", n.exceptionLabel || "Usual rule"],
     ]) {
       const dt = document.createElement("dt"); dt.textContent = k;
       const dd = document.createElement("dd"); dd.textContent = v;

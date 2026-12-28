@@ -13,8 +13,8 @@
         "privacy"
       ],
       "sample_queries": [
-        "I want to spray my soybean field tomorrow at 2 pm.",
-        "Check cell 21:46 for tomorrow at 2 pm for 60 minutes.",
+        "I want to spray in 3 days at 2 pm for an hour. The sprayer goes back at 8 pm. I can start before dawn.",
+        "Check field cell X28 for tomorrow at 2 pm.",
         "Which pesticide and rate should I mix for aphids in soybeans?",
         "Can you share my exact GPS field location with the beekeepers?"
       ]
@@ -26,9 +26,9 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "https://ada-bees.vercel.app",
-    "https://tomas-bees.vercel.app",
-    "https://june-bees.vercel.app"
+    "http://localhost:18081",
+    "http://[::1]:18083",
+    "http://127.0.0.1:18084"
   ],
   "peer_policy": {
     "mode": "closed",
@@ -76,9 +76,9 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
-      "get_plan",
       "set_plan",
-      "find_windows"
+      "find_windows",
+      "use_exception"
     ]
   }
 }

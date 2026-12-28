@@ -20,7 +20,7 @@ export function registerActions(actions) {
       additionalProperties: false,
       required: ["cell", "date"],
       properties: {
-        cell: { type: "string", description: "Coarse grid cell ID (row:col)." },
+        cell: { type: "string", description: "Coarse grid cell ID (such as P27)." },
         date: { type: "string", format: "date", description: "Date (YYYY-MM-DD)." },
         start: { type: "string", description: "Desired start time HH:MM local." },
         durationMin: { type: "integer", minimum: 15, maximum: 720, description: "Duration in minutes." },
@@ -30,6 +30,26 @@ export function registerActions(actions) {
     execute: async (args) => {
       if (!App.page) throw new Error("Page not ready.");
       return App.page.checkWindow(args);
+    },
+  });
+  actions.register({
+    name: "ask_exception",
+    description: "Read which exceptions June's Ridge Apiaries agreed to in advance are possible for a cell and date. Changes nothing.",
+    effect: "read",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["cell", "date"],
+      properties: {
+        cell: { type: "string", description: "Coarse grid cell (such as P27)." },
+        date: { type: "string", format: "date", description: "Date (YYYY-MM-DD)." },
+        durationMin: { type: "integer", minimum: 15, maximum: 720, description: "Minutes." },
+        requestId: { type: "string", maxLength: 64, description: "Correlation ID." },
+      },
+    },
+    execute: async (args) => {
+      if (!App.page) throw new Error("Page not ready.");
+      return App.page.askException(args);
     },
   });
   actions.register({

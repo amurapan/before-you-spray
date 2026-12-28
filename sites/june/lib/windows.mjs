@@ -2,7 +2,7 @@
 // Handles IANA timezones and DST transitions (spring-forward gaps & fall-back folds).
 // All dates, hours, and statuses come strictly from this code.
 
-import { isValidCellId } from "./grid.mjs";
+import { TIME_ZONE, isValidCellId } from "./grid.mjs";
 import {
   MAX_TERMS_AGE_DAYS,
   computeAnswerId,
@@ -216,19 +216,13 @@ function formatInterval(iv, timeZone) {
  * Build a short human summary of a beekeeper's rule.
  */
 export function summarizeRule(terms) {
-  const parts = [];
-  if (terms.earliestAfterSunsetMin !== null && terms.earliestAfterSunsetMin !== undefined) {
-    if (terms.earliestAfterSunsetMin === 0) parts.push("after sunset");
-    else if (terms.earliestAfterSunsetMin > 0) parts.push(`after sunset + ${terms.earliestAfterSunsetMin} min`);
-    else parts.push(`${Math.abs(terms.earliestAfterSunsetMin)} min before sunset`);
-  }
-  if (terms.minNoticeHours > 0) {
-    parts.push(`${terms.minNoticeHours}h notice`);
-  }
-  if (terms.latestLocal) {
-    parts.push(`until ${terms.latestLocal}`);
-  }
-  return parts.length > 0 ? parts.join(", ") : "open hours with notice";
+  const m = terms.earliestAfterSunsetMin;
+  let when = "Any hour";
+  if (m === 0) when = "After sunset";
+  else if (m > 0) when = `From ${m} minutes after sunset`;
+  else if (m < 0) when = `From ${-m} minutes before sunset`;
+  if (terms.latestLocal) when += ` until ${terms.latestLocal}`;
+  return terms.minNoticeHours > 0 ? `${when}, with ${terms.minNoticeHours} hours' notice` : when;
 }
 
 /**
@@ -321,7 +315,7 @@ export function evaluateBeekeeper({
     };
   }
 
-  const timeZone = weather?.timezone || t.timezone || "America/Chicago";
+  const timeZone = weather?.timezone || t.timezone || TIME_ZONE;
   if (t.closedDates.includes(date)) {
     return {
       status: "no_window",
@@ -339,12 +333,15 @@ export function evaluateBeekeeper({
   let startUtc = day.startUtc;
   let endUtc = day.endUtc;
   const constraints = [];
+  let noticeOk = null;
 
   if (t.minNoticeHours > 0) {
     const noticeUtc = nowMs + t.minNoticeHours * HOUR_MS;
     if (noticeUtc > startUtc) {
       startUtc = noticeUtc;
-      constraints.push(`needs ${t.minNoticeHours}h notice (from ${formatLocalDateTime(noticeUtc, timeZone)})`);
+      constraints.push(`needs ${t.minNoticeHours} hours' notice, so from ${formatLocalTime(noticeUtc, timeZone)} on ${formatLocalDate(noticeUtc, timeZone)}`);
+    } else {
+      noticeOk = `you are giving more than ${t.minNoticeHours} hours' notice`;
     }
   }
 
@@ -380,7 +377,7 @@ export function evaluateBeekeeper({
     const latestUtc = localToUtcMs(date, t.latestLocal, timeZone, true);
     if (latestUtc < endUtc) {
       endUtc = latestUtc;
-      constraints.push(`latest ${t.latestLocal}`);
+      constraints.push(`until ${t.latestLocal}`);
     }
   }
 
@@ -407,7 +404,7 @@ export function evaluateBeekeeper({
   const iv = { startUtc, endUtc };
   return {
     status: "windows",
-    reason: constraints.length > 0 ? constraints.join("; ") : "Available within day bounds.",
+    reason: constraints.length > 0 ? constraints.join("; ") : noticeOk || "open all day",
     windows: [formatInterval(iv, timeZone)],
     requestId,
     answerId,
@@ -418,13 +415,68 @@ export function evaluateBeekeeper({
 }
 
 /**
+ * Evaluate one exception a beekeeper published in advance. Anything not in the terms is refused.
+ */
+export function evaluateException({ exceptionId, cell, date, durationMin = 60, terms, weather, nowMs = Date.now(), requestId = null }) {
+  const base = evaluateBeekeeper({ cell, date, durationMin, terms, weather, nowMs, requestId });
+  if (base.status === "unknown" || base.status === "not_affected") return base;
+  const t = validateTerms(terms).terms;
+  const x = t.exceptions.find((e) => e.id === exceptionId);
+  const no = (reason) => ({ ...base, status: "no_window", windows: [], reason, exceptionId });
+  if (!x) return { ...no("This exception is not in the published terms."), exceptionId: null };
+  if (t.closedDates.includes(date)) return base;
+
+  const timeZone = weather?.timezone || t.timezone || TIME_ZONE;
+  const day = localDayBoundsUtc(date, timeZone);
+  const noticeUtc = nowMs + x.minNoticeHours * HOUR_MS;
+  let startUtc = Math.max(day.startUtc, noticeUtc);
+  let endUtc = day.endUtc;
+  if (x.kind === "before_sunrise") {
+    const sunriseUtc = weather?.dailySunrise?.[date] ? parseForecastLocalIso(weather.dailySunrise[date], timeZone) : NaN;
+    if (!Number.isFinite(sunriseUtc)) {
+      return { ...no(`No sunrise forecast available for ${date}.`), status: "unknown" };
+    }
+    startUtc = Math.max(startUtc, localToUtcMs(date, x.from, timeZone));
+    endUtc = sunriseUtc;
+  }
+  startUtc = Math.ceil(startUtc / MINUTE_MS) * MINUTE_MS;
+  endUtc = Math.floor(endUtc / MINUTE_MS) * MINUTE_MS;
+  if (endUtc - startUtc < durationMin * MINUTE_MS) {
+    return no(
+      noticeUtc > day.startUtc
+        ? `needs ${x.minNoticeHours} hours' notice, so not before ${formatLocalDateTime(noticeUtc, timeZone).replace("T", " ")}`
+        : `no ${durationMin}-minute window on ${date}`
+    );
+  }
+  return {
+    ...base,
+    status: "windows",
+    exceptionId: x.id,
+    exceptionLabel: x.label,
+    reason: x.label,
+    windows: [formatInterval({ startUtc, endUtc }, timeZone)],
+  };
+}
+
+/**
+ * Answer "can you make an exception?" for one date: every published exception, open or not.
+ */
+export function listExceptions({ terms, ...query }) {
+  return (validateTerms(terms).terms?.exceptions || []).map((x) => {
+    const a = evaluateException({ ...query, terms, exceptionId: x.id });
+    const w = a.windows?.[0];
+    return { id: x.id, label: x.label, window: w ? `${w.startLocal}-${w.endLocal}` : null, ...(w ? {} : { notPossible: a.reason }) };
+  });
+}
+
+/**
  * Compute suitable weather UTC intervals on `date` from normalized Open-Meteo hourly data.
  */
 export function weatherSuitableIntervals({ date, weather, thresholds }) {
   if (!weather || !Array.isArray(weather.hourly) || weather.hourly.length === 0) {
     return { ok: false, reason: "No weather forecast loaded.", intervals: [], hours: [] };
   }
-  const timeZone = weather.timezone || "America/Chicago";
+  const timeZone = weather.timezone || TIME_ZONE;
   const day = localDayBoundsUtc(date, timeZone);
 
   const maxWindKmh = Number(thresholds?.maxWindKmh ?? 15);
@@ -505,8 +557,9 @@ export function computeCommonWindows({
   weather,
   thresholds = { maxWindKmh: 15, maxPrecipMm: 0.1, maxPrecipProb: 30 },
   beekeepers = [],
+  limits = {},
 }) {
-  const timeZone = weather?.timezone || "America/Chicago";
+  const timeZone = weather?.timezone || TIME_ZONE;
   const day = localDayBoundsUtc(date, timeZone);
   const desiredStartUtc = localToUtcMs(date, desiredStartLocal, timeZone);
   const desiredEndUtc = desiredStartUtc + durationMin * MINUTE_MS;
@@ -531,10 +584,14 @@ export function computeCommonWindows({
     bkIntersection = [];
   }
 
-  // Intersect with weather
-  const combinedRaw = weatherCheck.ok
-    ? intersectIntervals(bkIntersection, weatherCheck.intervals)
-    : [];
+  // The farmer's own limits: earliest start and latest finish. They stay on the page.
+  const limitInterval = {
+    startUtc: limits.notBefore ? localToUtcMs(date, limits.notBefore, timeZone) : day.startUtc,
+    endUtc: limits.finishBy ? localToUtcMs(date, limits.finishBy, timeZone) : day.endUtc,
+  };
+  const own = limitInterval.startUtc < limitInterval.endUtc ? [limitInterval] : [];
+  const workable = weatherCheck.ok ? intersectIntervals(own, weatherCheck.intervals) : [];
+  const combinedRaw = intersectIntervals(bkIntersection, workable);
 
   const commonIntervals = combinedRaw.filter(
     (iv) => iv.endUtc - iv.startUtc >= durationMin * MINUTE_MS
@@ -544,6 +601,8 @@ export function computeCommonWindows({
   const desiredFitsWeather =
     weatherCheck.ok &&
     weatherCheck.intervals.some((iv) => iv.startUtc <= desiredStartUtc && iv.endUtc >= desiredEndUtc);
+
+  const desiredFitsLimits = own.some((iv) => iv.startUtc <= desiredStartUtc && iv.endUtc >= desiredEndUtc);
 
   const desiredFitsBeekeepers =
     unknownBeekeepers.length === 0 &&
@@ -578,6 +637,22 @@ export function computeCommonWindows({
     }
   }
 
+  // Who stands in the way: a beekeeper without whom the others, the weather and the farmer would agree.
+  const fits = (list) => list.some((iv) => iv.endUtc - iv.startUtc >= durationMin * MINUTE_MS);
+  const blockers = fits(combinedRaw)
+    ? []
+    : beekeepers
+        .filter((b) => b.answer?.status === "windows" || b.answer?.status === "no_window")
+        .filter((b) => {
+          let rest = workable;
+          for (const o of beekeepers) {
+            if (o.id === b.id || o.answer?.status === "not_affected") continue;
+            rest = intersectIntervals(rest, o.answer?.status === "windows" ? o.answer.windows : []);
+          }
+          return fits(rest);
+        })
+        .map((b) => b.id);
+
   let overallStatus;
   let allResponded = unknownBeekeepers.length === 0;
   let summary;
@@ -590,17 +665,17 @@ export function computeCommonWindows({
     summary = `Unknown: ${weatherCheck.reason}`;
   } else if (noWindowBeekeepers.length > 0) {
     overallStatus = "no_window";
-    summary = `No safe window in this forecast (${noWindowBeekeepers.map((b) => b.name).join(", ")} has no window on ${date}).`;
-  } else if (desiredFitsWeather && desiredFitsBeekeepers) {
+    summary = `No common window on ${date}: ${noWindowBeekeepers.map((b) => b.name).join(", ")} cannot offer one.`;
+  } else if (desiredFitsWeather && desiredFitsBeekeepers && desiredFitsLimits) {
     overallStatus = "ok";
     summary = `${desiredStartLocal}–${formatLocalTime(desiredEndUtc, timeZone)} fits all responded rules and the weather forecast.`;
   } else if (commonIntervals.length > 0) {
     overallStatus = "reschedule";
     const first = formatInterval(commonIntervals[0], timeZone);
-    summary = `${desiredStartLocal} does not fit. Earliest common window: ${first.startLocal}–${first.endLocal}.`;
+    summary = `${desiredStartLocal} does not fit. First common window: ${first.startLocal}–${first.endLocal}.`;
   } else {
     overallStatus = "no_window";
-    summary = `No safe window in this forecast.`;
+    summary = `No common window on ${date}.`;
   }
 
   // Only expose common windows if ALL beekeepers responded and weather is available
@@ -641,6 +716,7 @@ export function computeCommonWindows({
       weatherReasons: h.reasons || [],
       beekeepers: bkStates,
       common: commonCovered,
+      withinLimits: limitInterval.startUtc < h.endUtc && limitInterval.endUtc > h.startUtc,
       isDesired: h.endUtc > desiredStartUtc && h.startUtc < desiredEndUtc,
     });
   }
@@ -664,6 +740,8 @@ export function computeCommonWindows({
     desiredConflicts,
     commonWindows: publicCommon,
     nearestWindow,
+    blockers: allResponded && weatherCheck.ok ? blockers : [],
+    limits: { notBefore: limits.notBefore || null, finishBy: limits.finishBy || null },
     counts: {
       unknown: unknownBeekeepers.length,
       noWindow: noWindowBeekeepers.length,

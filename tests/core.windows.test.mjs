@@ -52,7 +52,7 @@ function makeHourlyWeather(date, timeZone, hoursData, sunsetLocal = "20:00") {
         sunrise: [`${date}T06:30`],
       },
     },
-    "10:10",
+    "K12",
     "2026-12-28T12:00:00Z"
   );
 }
@@ -76,7 +76,7 @@ function bruteForceMinuteWindows({ date, timeZone, durationMin, weather, thresho
     // Beekeeper rules check for minute [t, t+1min)
     let ok = true;
     for (const tm of termsList) {
-      if (!tm.cells.includes("10:10")) continue;
+      if (!tm.cells.includes("K12")) continue;
       if (tm.closedDates.includes(date)) { ok = false; break; }
       if (tm.minNoticeHours > 0 && t < nowMs + tm.minNoticeHours * HOUR_MS) { ok = false; break; }
       if (tm.earliestAfterSunsetMin !== null) {
@@ -117,7 +117,7 @@ test("DST spring-forward (2026-03-08 America/Chicago) has 23-hour day", () => {
   assert.equal((day.endUtc - day.startUtc) / HOUR_MS, 23);
   const w = makeHourlyWeather("2026-03-08", "America/Chicago", {}, "18:55");
   const terms = {
-    cells: ["10:10"],
+    cells: ["K12"],
     minNoticeHours: 0,
     earliestAfterSunsetMin: 30,
     latestLocal: "22:00",
@@ -125,7 +125,7 @@ test("DST spring-forward (2026-03-08 America/Chicago) has 23-hour day", () => {
     updated: "2026-03-07T12:00:00Z",
   };
   const ans = evaluateBeekeeper({
-    cell: "10:10",
+    cell: "K12",
     date: "2026-03-08",
     durationMin: 60,
     terms,
@@ -142,7 +142,7 @@ test("DST fall-back (2026-11-01 America/Chicago) has 25-hour day", () => {
   assert.equal((day.endUtc - day.startUtc) / HOUR_MS, 25);
   // Ensure 25 hourly slots are built when no forecast
   const res = computeCommonWindows({
-    cell: "10:10",
+    cell: "K12",
     date: "2026-11-01",
     desiredStartLocal: "14:00",
     durationMin: 60,
@@ -189,7 +189,7 @@ test("1000 random window problems match independent minute-by-minute brute force
       const useSunset = rng() < 0.5;
       const useLatest = rng() < 0.5;
       termsList.push({
-        cells: affected ? ["10:10"] : ["99:99"],
+        cells: affected ? ["K12"] : ["ZZ99"],
         minNoticeHours: [0, 6, 12, 24][Math.floor(rng() * 4)],
         earliestAfterSunsetMin: useSunset ? Math.floor(rng() * 90) - 15 : null,
         latestLocal: useLatest ? `${19 + Math.floor(rng() * 5)}:00` : null,
@@ -202,7 +202,7 @@ test("1000 random window problems match independent minute-by-minute brute force
       id: `bk${idx}`,
       name: `BK ${idx}`,
       answer: evaluateBeekeeper({
-        cell: "10:10",
+        cell: "K12",
         date,
         durationMin,
         terms: tm,
@@ -212,7 +212,7 @@ test("1000 random window problems match independent minute-by-minute brute force
     }));
 
     const res = computeCommonWindows({
-      cell: "10:10",
+      cell: "K12",
       date,
       desiredStartLocal: "14:00",
       durationMin,

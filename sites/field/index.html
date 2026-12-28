@@ -3,80 +3,115 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Before You Spray — Ask the beekeepers without asking where the bees are</title>
+  <title>Before You Spray: ask the beekeepers, not where the bees are</title>
+  <meta name="description" content="A farmer agrees on a spray time with three independent beekeeper websites. Nobody has to say where the hives are." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="icon" href="./favicon.ico" />
-  <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./assistant.css" />
+  <link rel="stylesheet" href="./styles.css" />
   <link rel="agent-manifest" href="./agent-manifest.json" />
 </head>
 <body>
   <div class="shell">
-    <header class="masthead-grid">
-      <div class="masthead-copy">
-        <p class="permanent-rule">The product label and local law come first.</p>
+    <header class="masthead">
+      <div>
         <h1>Before You Spray</h1>
         <p class="slogan">Ask the beekeepers. Without asking where the bees are.</p>
-        <p class="lead">
-          Check three independent beekeeper sites and live wind forecasts before you spray. Only a ~5×5 km cell, date, and time leave this page.
-        </p>
-        <div class="hero-actions">
-          <button type="button" class="btn-primary" id="btn-check-no-ai">Check without AI</button>
-          <a class="btn-secondary" href="#assistant">Ask with AI</a>
-          <a class="btn-secondary" href="#make-site">Make your own bee site</a>
-        </div>
-        <p class="fictional-note">Ada, Tomas, and June are fictional apiaries on separate websites. Weather is live from Open-Meteo.</p>
+        <p class="lead">Spray while bees are flying and you can kill them. Three beekeepers near this field each have their own website and their own rules. This desk helps you agree on a time with all of them.</p>
       </div>
-      <div class="hero-map-card">
-        <div class="hero-map-head">
-          <span>Your field &amp; nearby zones (≥5 km grid)</span>
-        </div>
-        <div id="hero-map-container"></div>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#assistant">Ask with AI</a>
+        <button type="button" class="btn-secondary" id="btn-watch-run">Watch a real AI run</button>
+        <button type="button" class="btn-secondary" id="btn-check-no-ai">Check without AI</button>
       </div>
     </header>
 
-    <section class="controls-bar" aria-label="Spray plan parameters">
-      <div class="field-group">
-        <label for="plan-cell">Field cell (≥5×5 km)</label>
-        <div class="inline-row">
-          <input id="plan-cell" type="text" value="21:32" pattern="-?\d+:-?\d+" />
-          <button type="button" class="btn-chip" id="btn-cell-west" title="Covers Ada and Tomas; June not affected">21:32</button>
-          <button type="button" class="btn-chip" id="btn-cell-east" title="Covers June">21:46</button>
+    <div class="desk">
+      <section class="panel chat-panel" id="assistant" aria-labelledby="assistant-h">
+        <h2 id="assistant-h">Tell it in your own words</h2>
+        <p class="try">Try: “I want to spray in 3 days at 2 pm for an hour. The sprayer goes back at 8 pm. I can start before dawn.”</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+          <div data-ns-slot="settings"></div>
         </div>
+        <p id="assistant-status" class="meta">Loading assistant…</p>
+      </section>
+
+      <div class="result-col">
+        <section class="status-banner" id="overall-banner" aria-live="polite">
+          <span class="status-tag" id="overall-tag">NOT ASKED YET</span>
+          <strong id="overall-headline">Nobody has been asked yet</strong>
+          <p id="overall-detail"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="ribbon-h">
+          <div class="section-head">
+            <h2 id="ribbon-h">The day, hour by hour</h2>
+            <span class="meta" id="weather-meta">Loading forecast…</span>
+          </div>
+          <div class="ribbon-header-row" id="ribbon-header-row">
+            <span>Hour</span><span>Ada</span><span>Tomas</span><span>June</span><span>Wind</span><span>Result</span>
+          </div>
+          <div class="ribbon-body" id="ribbon-body" role="region" tabindex="0" aria-label="Spray times hour by hour"></div>
+        </section>
+
+        <section class="panel" id="send-notice-section" aria-labelledby="notice-h">
+          <h2 id="notice-h">Leave a notice</h2>
+          <div id="common-windows-list" class="windows-list"></div>
+          <div id="sent-receipts" class="receipts-list" aria-live="polite"></div>
+        </section>
       </div>
-      <div class="field-group">
-        <label for="plan-date">Spray date</label>
-        <input id="plan-date" type="date" />
+    </div>
+
+    <section class="panel" id="who-sees-what" aria-labelledby="map-h">
+      <div class="section-head">
+        <h2 id="map-h">What you can see of the hives: this, and nothing more</h2>
+        <button type="button" class="btn-chip" id="btn-toggle-map-zoom">Full region</button>
       </div>
-      <div class="field-group">
-        <label for="plan-start">Desired start</label>
-        <input id="plan-start" type="time" value="14:00" />
-      </div>
-      <div class="field-group">
-        <label for="plan-duration">Duration (min)</label>
-        <select id="plan-duration">
-          <option value="30">30 min</option>
-          <option value="60" selected>60 min</option>
-          <option value="90">90 min</option>
-          <option value="120">120 min</option>
-        </select>
-      </div>
-      <div class="field-group">
-        <label for="thr-wind">Max wind km/h <small>(example, use your label)</small></label>
-        <input id="thr-wind" type="number" min="1" max="60" step="1" value="15" />
-      </div>
-      <div class="field-group">
-        <label for="thr-rain">Max rain mm/h <small>(example, use your label)</small></label>
-        <input id="thr-rain" type="number" min="0" max="10" step="0.1" value="0.1" />
+      <div class="map-row">
+        <div id="grid-map-container"></div>
+        <div class="map-copy">
+          <p>Each beekeeper publishes nine squares of about 5×5 km. The hives are somewhere inside.</p>
+          <p>A partner site's code runs in your browser, so anything on that site could be read. That is why the exact spot is on no site at all.</p>
+          <p>The beekeepers learn only your field cell, the day and the time. Not your limits, crop, product or name.</p>
+        </div>
       </div>
     </section>
 
+    <section class="consent-area" id="consent-area" aria-labelledby="check-h">
+      <h2 id="check-h">Check without AI</h2>
+      <p class="meta">Fill in the form and allow each beekeeper yourself. Same rules, same forecast, same calculation.</p>
+      <div class="controls-bar">
+        <div class="field-group">
+          <label for="plan-cell">Field cell (about 5×5 km)</label>
+          <div class="inline-row">
+            <input id="plan-cell" type="text" value="P27" />
+            <button type="button" class="btn-chip" id="btn-cell-west" title="Near Ada and Tomas">P27</button>
+            <button type="button" class="btn-chip" id="btn-cell-east" title="Near June">X28</button>
+          </div>
+        </div>
+        <div class="field-group"><label for="plan-date">Day</label><input id="plan-date" type="date" /></div>
+        <div class="field-group"><label for="plan-start">Wished start</label><input id="plan-start" type="time" value="14:00" /></div>
+        <div class="field-group">
+          <label for="plan-duration">How long</label>
+          <select id="plan-duration">
+            <option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option>
+          </select>
+        </div>
+        <div class="field-group"><label for="plan-not-before">Cannot start before</label><input id="plan-not-before" type="time" /></div>
+        <div class="field-group"><label for="plan-finish-by">Must finish by</label><input id="plan-finish-by" type="time" /></div>
+        <div class="field-group"><label for="thr-wind">Most wind, km/h <small>(example, use your label)</small></label><input id="thr-wind" type="number" min="1" max="60" step="1" value="15" /></div>
+        <div class="field-group"><label for="thr-rain">Most rain, mm/h <small>(example, use your label)</small></label><input id="thr-rain" type="number" min="0" max="10" step="0.1" value="0.1" /></div>
+      </div>
+      <div class="partner-cards" id="partner-cards"></div>
     <details class="local-only-drawer">
-      <summary>Private field notes (stays strictly on this page)</summary>
+      <summary>Private notes (stay on this page)</summary>
       <div class="local-grid">
         <div class="field-group">
           <label for="local-field-name">Field label (local only)</label>
-          <input id="local-field-name" type="text" placeholder="North Soybean 40" />
+          <input id="local-field-name" type="text" placeholder="North field" />
         </div>
         <div class="field-group">
           <label for="local-crop">Crop (local only)</label>
@@ -87,107 +122,37 @@
           <input id="local-product" type="text" placeholder="See label" />
         </div>
         <div class="field-group">
-          <label for="local-gps">Optional field GPS (converted to cell &amp; cleared)</label>
+          <label for="local-gps">Field position (turned into a cell, then cleared)</label>
           <div class="inline-row">
-            <input id="local-gps" type="text" placeholder="39.95, -96.05" />
+            <input id="local-gps" type="text" placeholder="latitude, longitude" />
             <button type="button" class="btn-chip" id="btn-convert-gps">Set cell</button>
           </div>
           <span class="hint" id="local-gps-msg" aria-live="polite"></span>
         </div>
       </div>
     </details>
-
-    <section class="status-banner" id="overall-banner" aria-live="polite">
-      <div class="banner-text">
-        <span class="status-tag" id="overall-tag">AWAITING CONSENT</span>
-        <strong id="overall-headline">Click "Check without AI" or "Ask with AI" to review consent cards.</strong>
-        <p id="overall-detail" class="meta">No requests sent to beekeepers yet. Silence is never consent.</p>
-      </div>
-      <div class="banner-actions">
-        <button type="button" class="btn-primary" id="btn-recheck-weather">Refresh forecast</button>
-      </div>
-    </section>
-
-    <section class="consent-area" id="consent-area" aria-label="Consent cards and partner answers">
-      <div class="section-head">
-        <h2>1. Consent &amp; Beekeeper Responses</h2>
-        <span class="meta">Sends cell, date, start, and duration only</span>
-      </div>
-      <div class="partner-cards" id="partner-cards"></div>
-    </section>
-
-    <section class="workspace-grid" aria-label="Coarse grid map and 24-hour spray timeline">
-      <div class="panel map-panel">
-        <div class="section-head">
-          <h2>2. Notice Zones &amp; Your Field</h2>
-          <button type="button" class="btn-chip" id="btn-toggle-map-zoom">Full region</button>
-        </div>
-        <div id="grid-map-container"></div>
-        <p class="meta">Click any cell to move your field. Single hive blocks reveal an ~25 km² center cell — not a pin.</p>
-        <div class="outgoing-preview">
-          <strong>Exact JSON sent on check:</strong>
-          <pre id="outgoing-payload-pre"></pre>
-        </div>
-      </div>
-
-      <div class="panel ribbon-panel">
-        <div class="section-head">
-          <h2>3. Day Coordination Ribbon</h2>
-          <span class="meta" id="weather-meta">Weather: loading…</span>
-        </div>
-        <div class="ribbon-header-row" id="ribbon-header-row">
-          <span>Hour</span>
-          <span>Ada</span>
-          <span>Tomas</span>
-          <span>June</span>
-          <span>Wind</span>
-          <span>Result</span>
-        </div>
-        <div class="ribbon-body" id="ribbon-body" role="region" aria-label="Hourly spray coordination timeline"></div>
-        <p class="meta attribution" id="weather-attribution">* = desired start time. Weather: Open-Meteo.com (CC BY 4.0), fetched by cell center only.</p>
-      </div>
-    </section>
-
-    <section class="panel notices-panel" id="send-notice-section" aria-labelledby="notice-h">
-      <h2 id="notice-h">4. Choose a Common Window &amp; Send Notice</h2>
-      <p class="meta">Demo: saved in this browser. No message was sent to a person. Only the notice code returns here.</p>
-      <div id="common-windows-list" class="windows-list"></div>
-      <div id="sent-receipts" class="receipts-list" aria-live="polite"></div>
-    </section>
-
-    <section class="panel" id="assistant" aria-labelledby="assistant-h">
-      <div class="section-head">
-        <h2 id="assistant-h">5. Ask with AI</h2>
-        <span class="meta">Try: "I want to spray cell 21:32 tomorrow at 2 pm."</span>
-      </div>
-      <p id="assistant-status" class="meta">Loading assistant…</p>
-      <p class="meta">Runs in your browser with your own AI provider key. Each beekeeper site is contacted only after you allow its consent card.</p>
-      <div id="agent-app">
-        <div data-ns-slot="header"></div>
-        <div data-ns-slot="chat"></div>
-        <div data-ns-slot="agents"></div>
-        <div data-ns-slot="settings"></div>
-      </div>
+      <details class="local-only-drawer">
+        <summary>Technical details</summary>
+        <p class="meta">Exactly this goes to each beekeeper you allow. Forecast: Open-Meteo.com (CC BY 4.0), asked for by the middle of the cell. <button type="button" class="btn-chip" id="btn-recheck-weather">Refresh forecast</button></p>
+        <pre class="code-preview" id="outgoing-payload-pre"></pre>
+      </details>
     </section>
 
     <section class="panel" id="make-site" aria-labelledby="gen-h">
-      <div class="section-head">
-        <h2 id="gen-h">Make Your Own Bee Site</h2>
-        <span class="meta">Local ZIP generator · Coordinates never enter the archive</span>
-      </div>
-      <p class="meta">Your browser converts the private point (39–41°N, −98…−94°E) into a 3×3 coarse cell block and forgets the point immediately.</p>
+      <h2 id="gen-h">Are you a beekeeper? Make your own site</h2>
+      <p class="meta">Pick your spot. This page turns it into nine squares and forgets it, then gives you a ready website as a ZIP. The spot is not in the ZIP.</p>
       <form id="gen-form" class="gen-grid">
         <div class="field-group">
           <label for="gen-name">Apiary name</label>
-          <input id="gen-name" type="text" required maxlength="60" value="Prairie Creek Bees" />
+          <input id="gen-name" type="text" required maxlength="60" value="Arroyo Grande Bees" />
         </div>
         <div class="field-group">
-          <label for="gen-lat">Private latitude (39..41)</label>
-          <input id="gen-lat" type="number" step="0.0001" min="39" max="41" required value="39.8824" />
+          <label for="gen-lat">Private latitude (never leaves this page)</label>
+          <input id="gen-lat" type="number" step="0.0001" min="-34.5" max="-32.5" required value="-33.6124" />
         </div>
         <div class="field-group">
-          <label for="gen-lon">Private longitude (-98..-94)</label>
-          <input id="gen-lon" type="number" step="0.0001" min="-98" max="-94" required value="-95.7341" />
+          <label for="gen-lon">Private longitude (never leaves this page)</label>
+          <input id="gen-lon" type="number" step="0.0001" min="-58.5" max="-55.5" required value="-57.0341" />
         </div>
         <div class="field-group">
           <label for="gen-notice">Min notice (hours)</label>
@@ -215,13 +180,19 @@
 
     <footer class="footer">
       <p class="permanent-rule">The product label and local law come first.</p>
+      <p>Demo in south-west Uruguay with a real forecast. Ada, Tomas and June are fictional. Notices stay in your browser and reach no person.</p>
       <p>
-        Not a safety or legal guarantee. Does not replace FieldWatch/BeeCheck or any state registry.
-        Reference: <a href="https://mda.state.mn.us/plants-insects/fieldwatch" target="_blank" rel="noopener noreferrer">Minnesota Dept. of Agriculture — FieldWatch</a> (2–3 mile notice guidance).
+        <a href="https://www.urupov.org.uy/consideraciones-aplicaciones-insecticidas-flores-cultivo-soja/" target="_blank" rel="noopener noreferrer">Uruguayan guidance</a>: tell nearby beekeepers 48 hours ahead, and spray at night or early in the morning.
+        Registries such as <a href="https://mda.state.mn.us/plants-insects/fieldwatch" target="_blank" rel="noopener noreferrer">FieldWatch</a> keep hive locations in one central database. Here each beekeeper keeps their own.
       </p>
-      <p class="meta">MIT License · Open Agentic Web Challenge</p>
     </footer>
   </div>
+
+  <dialog id="run-dialog" aria-labelledby="run-h">
+    <div class="run-head"><h2 id="run-h">A real AI run, recorded</h2><button type="button" class="btn-chip" id="btn-close-run">Close</button></div>
+    <p class="meta" id="run-meta"></p>
+    <div id="run-steps"></div>
+  </dialog>
 
   <script type="module" src="./app.js"></script>
   <script type="module" src="./site.js"></script>

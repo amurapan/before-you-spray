@@ -1,7 +1,7 @@
 // Open-Meteo hourly forecast fetcher.
 // Requests weather strictly by CELL CENTER — never by the farmer's exact field coordinates.
 
-import { cellCenter } from "./grid.mjs";
+import { TIME_ZONE, cellCenter } from "./grid.mjs";
 import { parseForecastLocalIso } from "./windows.mjs";
 
 export const WEATHER_ATTRIBUTION = "Weather data by Open-Meteo.com (CC BY 4.0)";
@@ -10,7 +10,7 @@ export const OPEN_METEO_ENDPOINT = "https://api.open-meteo.com/v1/forecast";
 /**
  * Fetch hourly wind/rain and daily sunset from Open-Meteo for the center of a grid cell.
  */
-export async function fetchCellForecast(cellId, { fetchImpl = globalThis.fetch, forecastDays = 7 } = {}) {
+export async function fetchCellForecast(cellId, { fetchImpl = globalThis.fetch, forecastDays = 10 } = {}) {
   if (typeof fetchImpl !== "function") {
     throw new Error("No fetch implementation available.");
   }
@@ -39,7 +39,7 @@ export function normalizeOpenMeteo(data, cellId, fetchedAt = new Date().toISOStr
   if (!data || !data.hourly || !Array.isArray(data.hourly.time)) {
     throw new Error("Invalid Open-Meteo response: missing hourly.time.");
   }
-  const timezone = typeof data.timezone === "string" && data.timezone ? data.timezone : "America/Chicago";
+  const timezone = typeof data.timezone === "string" && data.timezone ? data.timezone : TIME_ZONE;
   const times = data.hourly.time;
   const winds = data.hourly.wind_speed_10m || [];
   const precips = data.hourly.precipitation || [];

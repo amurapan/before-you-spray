@@ -18,12 +18,12 @@ const WEATHER = normalizeOpenMeteo(
     },
     daily: { time: [DATE], sunset: [`${DATE}T17:15`], sunrise: [`${DATE}T07:35`] },
   },
-  "12:34",
+  "AB12",
   "2026-12-29T12:00:00Z"
 );
 
 const VALID_TERMS = {
-  cells: ["12:34"],
+  cells: ["AB12"],
   minNoticeHours: 0,
   earliestAfterSunsetMin: 0,
   latestLocal: "22:00",
@@ -33,12 +33,12 @@ const VALID_TERMS = {
 
 test("stale terms (> 30 days) return unknown/unconfirmed, never consent", () => {
   const stale = { ...VALID_TERMS, updated: "2026-11-20T12:00:00Z" };
-  const ans = evaluateBeekeeper({ cell: "12:34", date: DATE, durationMin: 60, terms: stale, weather: WEATHER, nowMs: NOW_MS });
+  const ans = evaluateBeekeeper({ cell: "AB12", date: DATE, durationMin: 60, terms: stale, weather: WEATHER, nowMs: NOW_MS });
   assert.equal(ans.status, "unknown");
   assert.equal(ans.unconfirmed, true);
 
   const res = computeCommonWindows({
-    cell: "12:34",
+    cell: "AB12",
     date: DATE,
     desiredStartLocal: "18:00",
     durationMin: 60,
@@ -52,7 +52,7 @@ test("stale terms (> 30 days) return unknown/unconfirmed, never consent", () => 
 
 test("mismatched requestId returns unknown and prevents all-agreed", () => {
   const ans = evaluateBeekeeper({
-    cell: "12:34",
+    cell: "AB12",
     date: DATE,
     durationMin: 60,
     terms: VALID_TERMS,
@@ -70,16 +70,16 @@ test("silence, timeout, 404, malformed JSON, refusal never show ok", () => {
     { label: "declined", answer: { status: "unknown", reason: "Visitor declined consent card." } },
     { label: "timeout", answer: { status: "unknown", reason: "Partner timed out." } },
     { label: "404", answer: { status: "unknown", reason: "Partner returned HTTP 404." } },
-    { label: "bad_json", answer: evaluateBeekeeper({ cell: "12:34", date: DATE, terms: "{broken", weather: WEATHER, nowMs: NOW_MS }) },
+    { label: "bad_json", answer: evaluateBeekeeper({ cell: "AB12", date: DATE, terms: "{broken", weather: WEATHER, nowMs: NOW_MS }) },
     { label: "missing", answer: null },
   ];
 
-  const goodAnswer = evaluateBeekeeper({ cell: "12:34", date: DATE, durationMin: 60, terms: VALID_TERMS, weather: WEATHER, nowMs: NOW_MS });
+  const goodAnswer = evaluateBeekeeper({ cell: "AB12", date: DATE, durationMin: 60, terms: VALID_TERMS, weather: WEATHER, nowMs: NOW_MS });
   assert.equal(goodAnswer.status, "windows");
 
   for (const sc of silenceCases) {
     const res = computeCommonWindows({
-      cell: "12:34",
+      cell: "AB12",
       date: DATE,
       desiredStartLocal: "18:00",
       durationMin: 60,
@@ -96,9 +96,9 @@ test("silence, timeout, 404, malformed JSON, refusal never show ok", () => {
 });
 
 test("terms validator rejects exact coordinates / forbidden location keys", () => {
-  const bad1 = { ...VALID_TERMS, lat: 40.0, lon: -96.0 };
+  const bad1 = { ...VALID_TERMS, lat: -33.5, lon: -57.0 };
   assert.equal(validateTerms(bad1).ok, false);
-  const bad2 = { ...VALID_TERMS, meta: { coordinates: [40, -96] } };
+  const bad2 = { ...VALID_TERMS, meta: { coordinates: [-33.5, -57] } };
   assert.equal(validateTerms(bad2).ok, false);
 });
 
@@ -114,6 +114,6 @@ test("verifyTermsMatch detects tampered partner answer", () => {
 
 test("missing sunset forecast yields unknown for after-sunset rule", () => {
   const noSunsetWeather = { ...WEATHER, dailySunset: {} };
-  const ans = evaluateBeekeeper({ cell: "12:34", date: DATE, durationMin: 60, terms: VALID_TERMS, weather: noSunsetWeather, nowMs: NOW_MS });
+  const ans = evaluateBeekeeper({ cell: "AB12", date: DATE, durationMin: 60, terms: VALID_TERMS, weather: noSunsetWeather, nowMs: NOW_MS });
   assert.equal(ans.status, "unknown");
 });

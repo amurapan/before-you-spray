@@ -1,21 +1,22 @@
 {
   "apiaryName": "Tomas's Clover & Hive",
   "cells": [
-    "19:31",
-    "19:32",
-    "19:33",
-    "20:31",
-    "20:32",
-    "20:33",
-    "21:31",
-    "21:32",
-    "21:33"
+    "O25",
+    "O26",
+    "O27",
+    "P25",
+    "P26",
+    "P27",
+    "Q25",
+    "Q26",
+    "Q27"
   ],
-  "minNoticeHours": 24,
+  "minNoticeHours": 48,
   "earliestAfterSunsetMin": null,
   "latestLocal": null,
   "closedDates": [],
-  "updated": "2026-12-28T21:10:13.314Z",
-  "timezone": "America/Chicago",
-  "note": "24-hour advance notice required so entrances can be screened calmly the evening before."
+  "updated": "2026-12-28T21:55:01.138Z",
+  "exceptions": [],
+  "timezone": "America/Montevideo",
+  "note": "48 hours' notice, then any hour."
 }

@@ -1,21 +1,22 @@
 {
   "apiaryName": "June's Ridge Apiaries",
   "cells": [
-    "20:45",
-    "20:46",
-    "20:47",
-    "21:45",
-    "21:46",
-    "21:47",
-    "22:45",
-    "22:46",
-    "22:47"
+    "W27",
+    "W28",
+    "W29",
+    "X27",
+    "X28",
+    "X29",
+    "Y27",
+    "Y28",
+    "Y29"
   ],
   "minNoticeHours": 12,
   "earliestAfterSunsetMin": 0,
-  "latestLocal": "21:30",
+  "latestLocal": "23:30",
   "closedDates": [],
-  "updated": "2026-12-28T21:10:13.314Z",
-  "timezone": "America/Chicago",
-  "note": "Eastern ridge block. Sunset cutoff with 12-hour advance notice."
+  "updated": "2026-12-28T21:55:01.138Z",
+  "exceptions": [],
+  "timezone": "America/Montevideo",
+  "note": "After sunset, with 12 hours' notice."
 }

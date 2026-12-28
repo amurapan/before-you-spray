@@ -13,7 +13,7 @@
       ],
       "sample_queries": [
         "What are Tomas's Clover & Hive's spray notice rules and coarse cells?",
-        "Is a spray in cell 21:32 tomorrow at 14:00 within your rules?",
+        "Is a spray in cell P27 tomorrow at 14:00 within your rules?",
         "Is anyone planning to spray near me?",
         "Which pesticide and dose should a farmer use on soybeans?"
       ]
@@ -73,6 +73,7 @@
     "agentTools": [
       "get_terms",
       "check_window",
+      "ask_exception",
       "get_notices",
       "leave_notice"
     ]

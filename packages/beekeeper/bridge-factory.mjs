@@ -3,7 +3,7 @@
 // leave_notice is strictly restricted to the exact farmer origin and opens a confirmation window.
 
 import { validateTerms, computeTermsDigest } from "./terms.mjs";
-import { evaluateBeekeeper } from "./windows.mjs";
+import { evaluateBeekeeper, listExceptions } from "./windows.mjs";
 import { fetchCellForecast } from "./weather.mjs";
 import { isValidCellId } from "./grid.mjs";
 import { createLeaveNoticeDefinition } from "./write-window-factory.mjs";
@@ -64,7 +64,7 @@ export function registerBeekeeperBridge(actions, config) {
       additionalProperties: false,
       required: ["cell", "date"],
       properties: {
-        cell: { type: "string", description: "Coarse grid cell ID (row:col)." },
+        cell: { type: "string", description: "Coarse grid cell ID (such as P27)." },
         date: { type: "string", format: "date", description: "Date (YYYY-MM-DD)." },
         start: { type: "string", description: "Start HH:MM local (optional)." },
         durationMin: { type: "integer", minimum: 15, maximum: 720, description: "Minutes (default 60)." },
@@ -93,11 +93,42 @@ export function registerBeekeeperBridge(actions, config) {
       return {
         apiaryId: config.id,
         status: ans.status,
-        window: w0 ? `${w0.startLocal}-${w0.endLocal}` : null,
+        window: w0 ? (w0.durationMin >= 1440 ? "any hour" : `${w0.startLocal}-${w0.endLocal}`) : null,
         reason: ans.reason,
         requestId: ans.requestId,
         updated: ans.updated,
         termsDigest: ans.termsDigest,
+      };
+    },
+  });
+
+  actions.register({
+    name: "ask_exception",
+    description: `Ask whether ${config.name} can make an exception on a date. Returns only the exceptions ${config.name} agreed to in advance, each with its window on that date or why it is not possible.`,
+    effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["cell", "date"],
+      properties: {
+        cell: { type: "string", description: "Coarse grid cell (such as P27)." },
+        date: { type: "string", format: "date", description: "Date (YYYY-MM-DD)." },
+        durationMin: { type: "integer", minimum: 15, maximum: 720, description: "Minutes (default 60)." },
+        requestId: { type: "string", maxLength: 64, description: "Request ID." },
+      },
+    },
+    execute: async (args) => {
+      const terms = await loadTerms();
+      const weather = await fetchCellForecast(args.cell).catch(() => null);
+      return {
+        apiaryId: config.id,
+        requestId: args.requestId || null,
+        exceptions: listExceptions({
+          terms, weather, cell: args.cell, date: args.date, durationMin: Number(args.durationMin) || 60,
+        }),
+        termsDigest: computeTermsDigest(terms),
       };
     },
   });

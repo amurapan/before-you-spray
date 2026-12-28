@@ -18,44 +18,46 @@
         <a href="./notices.html">Notices (<span id="bk-notices-count">0</span>)</a>
         <a href="#assistant">Assistant</a>
       </div>
-      <a href="https://before-you-spray.vercel.app">Farmer Desk (Before You Spray) ↗</a>
+      <a href="http://127.0.0.1:18080">Farmer Desk (Before You Spray) ↗</a>
     </nav>
 
     <header class="bk-header">
       <svg class="bk-emblem" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="11" fill="#264e3d" fill-opacity="0.16" stroke="#264e3d" stroke-width="2.5"/><circle cx="40" cy="24" r="11" fill="#264e3d" fill-opacity="0.16" stroke="#264e3d" stroke-width="2.5"/><circle cx="32" cy="38" r="11" fill="#264e3d" fill-opacity="0.16" stroke="#264e3d" stroke-width="2.5"/><line x1="32" y1="49" x2="32" y2="60" stroke="#264e3d" stroke-width="3"/></svg>
       <div>
-        <p class="bk-eyebrow">Independent Agentic Apiary Site · Fictional Demo</p>
+        <p class="bk-owner">You are on Tomas's own website</p>
         <h1>Tomas's Clover & Hive</h1>
-        <p class="bk-tagline">Pasture-edge colonies requiring 24 hours notice to screen entrances.</p>
+        <p class="bk-tagline">Clover pasture honey. I need two days to get ready.</p>
       </div>
     </header>
 
     <div class="bk-grid-two">
       <section class="bk-card" aria-labelledby="terms-h">
-        <h2 id="terms-h">Published Timing Rule</h2>
-        <p class="bk-rule-big" id="bk-rule-summary">24 hours notice</p>
-        <p>Fictional apiary run by Tomas Novak near rotated clover pastures. Unlike twilight-only yards, Tomas needs a full 24 hours advance notice to close entrances before daytime applications.</p>
-        <p class="bk-meta" id="bk-terms-meta">Digest td_ccdc882573d3e661</p>
-        <p class="bk-meta">Privacy rule: only this 3×3 coarse cell block (≥5×5 km per cell) is published. Exact hive coordinates never exist on this site.</p>
+        <h2 id="terms-h">My usual rule</h2>
+        <p class="bk-rule-big" id="bk-rule-summary">Any hour, with 48 hours' notice</p>
+        <p>Fictional apiary run by Tomas Novak. He needs 48 hours' notice to prepare his colonies, then any hour is fine.</p>
+        
+        <h3>Fields that must ask me</h3>
+        <p>Any field in these nine squares, each about 5×5 km. My hives are somewhere inside. The exact spot is not on this website.</p>
         <ul class="bk-cells" id="bk-cells-list" aria-label="Published coarse cell IDs">
-          <li>19:31</li><li>19:32</li><li>19:33</li><li>20:31</li><li>20:32</li><li>20:33</li><li>21:31</li><li>21:32</li><li>21:33</li>
+          <li>O25</li><li>O26</li><li>O27</li><li>P25</li><li>P26</li><li>P27</li><li>Q25</li><li>Q26</li><li>Q27</li>
         </ul>
         <div class="bk-btn-row">
-          <button type="button" class="bk-btn-secondary" id="bk-toggle-terms-json">Inspect terms.json</button>
-          <a class="bk-btn-secondary" href="./terms.json" style="text-decoration:none">Open raw terms.json</a>
+          <button type="button" class="bk-btn-secondary" id="bk-toggle-terms-json">Show everything this site publishes</button>
+          <a class="bk-btn-secondary" href="./terms.json" style="text-decoration:none">Open the file</a>
         </div>
         <pre class="bk-json" id="bk-terms-json" hidden></pre>
+        <p class="bk-meta" id="bk-terms-meta">Digest td_e8d00806e3195d71</p>
       </section>
 
       <section class="bk-card" aria-labelledby="map-h">
-        <h2 id="map-h">Coarse Notice Block (No Hive Pin)</h2>
+        <h2 id="map-h">My notice zone. No pin.</h2>
         <div id="bk-grid-map"></div>
-        <p class="bk-meta">Region 39–41°N, −98…−94°E. Every location inside the center cell publishes the exact same 9-cell block.</p>
+        <p class="bk-meta">Any spot inside the middle square gives exactly the same nine squares.</p>
       </section>
     </div>
 
     <section class="bk-card" aria-labelledby="nearby-h">
-      <h2 id="nearby-h">Recent Notices Saved in This Browser</h2>
+      <h2 id="nearby-h">Spray notices for me</h2>
       <p class="bk-demo-note">Demo: saved in this browser. No message was sent to a person.</p>
       <div class="bk-btn-row">
         <button type="button" class="bk-btn-primary" id="bk-check-nearby">Is anyone planning to spray near me?</button>
@@ -66,7 +68,7 @@
       <div class="bk-table-wrap">
         <table class="bk-table">
           <thead>
-            <tr><th>Code</th><th>Cell</th><th>Date</th><th>Window</th><th>Duration</th><th>Saved</th></tr>
+            <tr><th>Code</th><th>Field cell</th><th>Date</th><th>Time</th><th>Agreed under</th></tr>
           </thead>
           <tbody id="bk-notices-body"></tbody>
         </table>
@@ -87,7 +89,7 @@
 
     <footer class="bk-footer">
       <p class="bk-disclaimer">The product label and local law come first.</p>
-      <p>Fictional apiary for the Open Agentic Web Challenge. Network URL: <code>https://tomas-bees.vercel.app/tomas_bees</code></p>
+      <p>Fictional apiary for the Open Agentic Web Challenge. Network URL: <code>http://[::1]:18083/tomas_bees</code></p>
     </footer>
   </div>
   <script type="module" src="./page.js"></script>

@@ -29,6 +29,8 @@ export const FORBIDDEN_LOCATION_KEYS = new Set([
 ]);
 
 const HHMM_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const EXCEPTION_ID_RE = /^[a-z][a-z0-9_-]{1,30}$/;
+const EXCEPTION_KINDS = new Set(["before_sunrise", "any_time"]);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -64,6 +66,42 @@ export function isValidIsoDate(s) {
 
 export function isValidTimeHHMM(s) {
   return typeof s === "string" && HHMM_RE.test(s);
+}
+
+/**
+ * Exceptions a beekeeper has agreed to in advance. They are public, like every other rule.
+ * before_sunrise: from `from` until sunrise. any_time: the whole day. Both need their own notice.
+ */
+function validateExceptions(list, errors) {
+  if (list === undefined || list === null) return [];
+  if (!Array.isArray(list) || list.length > 4) {
+    errors.push("exceptions must be an array of at most 4 items.");
+    return [];
+  }
+  const out = [];
+  const seen = new Set();
+  for (const x of list) {
+    const ok =
+      x && typeof x === "object" &&
+      EXCEPTION_ID_RE.test(String(x.id)) && !seen.has(x.id) &&
+      EXCEPTION_KINDS.has(x.kind) &&
+      typeof x.label === "string" && x.label.trim() !== "" &&
+      typeof x.minNoticeHours === "number" && x.minNoticeHours >= 0 && x.minNoticeHours <= 720 &&
+      (x.kind !== "before_sunrise" || isValidTimeHHMM(x.from));
+    if (!ok) {
+      errors.push(`Invalid exception: ${String(x?.id)}.`);
+      continue;
+    }
+    seen.add(x.id);
+    out.push({
+      id: x.id,
+      kind: x.kind,
+      label: x.label.slice(0, 140),
+      from: x.kind === "before_sunrise" ? x.from : null,
+      minNoticeHours: x.minNoticeHours,
+    });
+  }
+  return out;
 }
 
 /**
@@ -133,6 +171,8 @@ export function validateTerms(raw) {
     errors.push("updated must be a valid ISO timestamp string.");
   }
 
+  const exceptions = validateExceptions(raw.exceptions, errors);
+
   if (errors.length > 0) {
     return { ok: false, errors };
   }
@@ -145,6 +185,7 @@ export function validateTerms(raw) {
     latestLocal: raw.latestLocal === undefined ? null : raw.latestLocal,
     closedDates: Array.from(new Set(raw.closedDates)).sort(),
     updated: raw.updated,
+    exceptions,
   };
   if (typeof raw.apiaryName === "string") normalized.apiaryName = raw.apiaryName.slice(0, 80);
   if (typeof raw.note === "string") normalized.note = raw.note.slice(0, 280);
@@ -184,6 +225,9 @@ export function canonicalTermsString(terms) {
     minNoticeHours: terms.minNoticeHours,
     updated: terms.updated,
   };
+  if (Array.isArray(terms.exceptions) && terms.exceptions.length > 0) {
+    clean.exceptions = terms.exceptions.map((x) => [x.id, x.kind, x.label, x.from ?? null, x.minNoticeHours]);
+  }
   return JSON.stringify(clean);
 }
 

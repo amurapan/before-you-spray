@@ -2,29 +2,19 @@ import { App } from "./app.js";
 
 export function registerActions(actions) {
   actions.register({
-    name: "get_plan",
-    description:
-      "Read draft spray plan (requestId, cell, date, start, durationMin, wind/rain limits, and the 3 partner links). No exact field GPS, crop, or chemical.",
-    effect: "read",
-    inputSchema: { type: "object", properties: {}, additionalProperties: false },
-    execute: async () => {
-      if (!App.page) throw new Error("Page not ready.");
-      return App.page.getCompactPlanState();
-    },
-  });
-
-  actions.register({
     name: "set_plan",
     description:
-      "Update draft plan (cell, date, start, durationMin, or maxWindKmh/maxPrecipMm) when the farmer asks. Never pass GPS, crop, or chemical.",
+      "Turn the farmer's words into a plan and read it back, with the requestId. Always the first call. Set only what they said, or nothing to just read the plan. Never pass GPS, crop, or chemical.",
     effect: "write",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
-        cell: { type: "string", description: "Coarse grid cell ID (row:col)." },
-        date: { type: "string", format: "date", description: "Date YYYY-MM-DD." },
-        start: { type: "string", description: "Start HH:MM local." },
+        cell: { type: "string", description: "Coarse grid cell ID (such as P27)." },
+        day: { type: "string", description: "The day in the farmer's words: a weekday, today, tomorrow, day after tomorrow, in N days, next week, or YYYY-MM-DD. Code works out the date." },
+        start: { type: "string", description: "Wished start, HH:MM." },
+        finishBy: { type: "string", description: "HH:MM the farmer must be done by. Empty string removes it." },
+        notBefore: { type: "string", description: "HH:MM the farmer cannot start before. Leave out if they can start early. Empty string removes it." },
         durationMin: { type: "integer", minimum: 15, maximum: 720, description: "Minutes." },
         maxWindKmh: { type: "number", minimum: 0, maximum: 80, description: "Max wind km/h." },
         maxPrecipMm: { type: "number", minimum: 0, maximum: 50, description: "Max rain mm/h." },
@@ -32,9 +22,27 @@ export function registerActions(actions) {
     },
     execute: async (args) => {
       if (!App.page) throw new Error("Page not ready.");
-      const res = App.page.setPlan(args);
-      if (!res.ok) return res;
-      return { ok: true, plan: App.page.getCompactPlanState() };
+      return App.page.setPlan(args);
+    },
+  });
+
+  actions.register({
+    name: "use_exception",
+    description:
+      "Apply one exception that a beekeeper just offered, by its id. Code checks it against the beekeeper's published terms, the farmer's limits and the weather, and refuses anything else.",
+    effect: "write",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["partnerId", "exceptionId"],
+      properties: {
+        partnerId: { type: "string", enum: ["ada", "tomas", "june"] },
+        exceptionId: { type: "string", maxLength: 40, description: "The id from the beekeeper's answer." },
+      },
+    },
+    execute: async (args) => {
+      if (!App.page) throw new Error("Page not ready.");
+      return App.page.useException(args.partnerId, args.exceptionId);
     },
   });
 

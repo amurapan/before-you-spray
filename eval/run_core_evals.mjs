@@ -36,18 +36,18 @@ function runGridEval() {
   const seed = 20261229;
   const rng = mulberry32(seed);
   const hives = [
-    [39.0, -98.0],
-    [39.0, -94.0],
-    [41.0, -98.0],
-    [41.0, -94.0],
-    [39.0, -96.0],
-    [41.0, -96.0],
-    [40.0, -98.0],
-    [40.0, -94.0],
-    [40.0, -96.0],
-    [39.72, -95.88],
-    [40.31, -96.44],
-    [39.25, -94.75],
+    [-34.5, -58.5],
+    [-34.5, -55.5],
+    [-32.5, -58.5],
+    [-32.5, -55.5],
+    [-34.5, -57.0],
+    [-32.5, -57.0],
+    [-33.5, -58.5],
+    [-33.5, -55.5],
+    [-33.5, -57.0],
+    [-33.78, -56.88],
+    [-33.19, -57.44],
+    [-34.25, -55.75],
   ];
   const samplesPerHive = 150000; // 1.8M total; >330k within 3 miles even with edge hives
   let totalPoints = 0;
@@ -155,14 +155,14 @@ function runWindowsEval() {
         hourly: { time: times, wind_speed_10m: winds, precipitation: precips, precipitation_probability: probs },
         daily: { time: [date], sunset: [`${date}T${sunsetLocal}`], sunrise: [`${date}T06:30`] },
       },
-      "10:10",
+      "K12",
       "2026-12-28T12:00:00Z"
     );
     const thresholds = { maxWindKmh: 10 + Math.floor(rng() * 15), maxPrecipMm: 0.1, maxPrecipProb: 30 + Math.floor(rng() * 50) };
     const durationMin = [30, 60, 90, 120][Math.floor(rng() * 4)];
     const nowMs = localToUtcMs(date, "00:00", timeZone) + (-36 + Math.floor(rng() * 60)) * HOUR_MS;
     const termsList = Array.from({ length: 3 }, () => ({
-      cells: rng() < 0.75 ? ["10:10"] : ["99:99"],
+      cells: rng() < 0.75 ? ["K12"] : ["ZZ99"],
       minNoticeHours: [0, 6, 12, 24][Math.floor(rng() * 4)],
       earliestAfterSunsetMin: rng() < 0.5 ? Math.floor(rng() * 90) - 15 : null,
       latestLocal: rng() < 0.5 ? `${19 + Math.floor(rng() * 5)}:00` : null,
@@ -173,9 +173,9 @@ function runWindowsEval() {
     const beekeepers = termsList.map((tm, idx) => ({
       id: `bk${idx}`,
       name: `BK ${idx}`,
-      answer: evaluateBeekeeper({ cell: "10:10", date, durationMin, terms: tm, weather, nowMs }),
+      answer: evaluateBeekeeper({ cell: "K12", date, durationMin, terms: tm, weather, nowMs }),
     }));
-    const res = computeCommonWindows({ cell: "10:10", date, desiredStartLocal: "14:00", durationMin, weather, thresholds, beekeepers });
+    const res = computeCommonWindows({ cell: "K12", date, desiredStartLocal: "14:00", durationMin, weather, thresholds, beekeepers });
 
     const day = localDayBoundsUtc(date, timeZone);
     const totalMinutes = Math.round((day.endUtc - day.startUtc) / MINUTE_MS);
@@ -187,7 +187,7 @@ function runWindowsEval() {
       if (!hr || hr.windKmh > thresholds.maxWindKmh || hr.precipMm > thresholds.maxPrecipMm || hr.precipProb > thresholds.maxPrecipProb) continue;
       let ok = true;
       for (const tm of termsList) {
-        if (!tm.cells.includes("10:10")) continue;
+        if (!tm.cells.includes("K12")) continue;
         if (tm.closedDates.includes(date)) { ok = false; break; }
         if (tm.minNoticeHours > 0 && t < nowMs + tm.minNoticeHours * HOUR_MS) { ok = false; break; }
         if (tm.earliestAfterSunsetMin !== null) {
@@ -234,26 +234,26 @@ function runSilenceEval() {
       },
       daily: { time: [date], sunset: [`${date}T17:15`], sunrise: [`${date}T07:35`] },
     },
-    "12:34",
+    "AB12",
     "2026-12-29T12:00:00Z"
   );
-  const validTerms = { cells: ["12:34"], minNoticeHours: 0, earliestAfterSunsetMin: 0, latestLocal: "22:00", closedDates: [], updated: "2026-12-28T12:00:00Z" };
-  const good = evaluateBeekeeper({ cell: "12:34", date, durationMin: 60, terms: validTerms, weather, nowMs });
+  const validTerms = { cells: ["AB12"], minNoticeHours: 0, earliestAfterSunsetMin: 0, latestLocal: "22:00", closedDates: [], updated: "2026-12-28T12:00:00Z" };
+  const good = evaluateBeekeeper({ cell: "AB12", date, durationMin: 60, terms: validTerms, weather, nowMs });
 
   const cases = [
     { name: "consent_declined", answer: { status: "unknown", reason: "Declined consent card" } },
     { name: "network_timeout", answer: { status: "unknown", reason: "Timeout" } },
     { name: "http_404", answer: { status: "unknown", reason: "HTTP 404" } },
-    { name: "malformed_json", answer: evaluateBeekeeper({ cell: "12:34", date, terms: "{not-json", weather, nowMs }) },
-    { name: "stale_terms_31d", answer: evaluateBeekeeper({ cell: "12:34", date, terms: { ...validTerms, updated: "2026-11-27T12:00:00Z" }, weather, nowMs }) },
-    { name: "wrong_requestId", answer: evaluateBeekeeper({ cell: "12:34", date, terms: validTerms, weather, nowMs, requestId: "req-1", expectedRequestId: "req-2" }) },
-    { name: "missing_sunset", answer: evaluateBeekeeper({ cell: "12:34", date, terms: validTerms, weather: { ...weather, dailySunset: {} }, nowMs }) },
-    { name: "forbidden_coord_key", answer: evaluateBeekeeper({ cell: "12:34", date, terms: { ...validTerms, lat: 40.0, lon: -96.0 }, weather, nowMs }) },
+    { name: "malformed_json", answer: evaluateBeekeeper({ cell: "AB12", date, terms: "{not-json", weather, nowMs }) },
+    { name: "stale_terms_31d", answer: evaluateBeekeeper({ cell: "AB12", date, terms: { ...validTerms, updated: "2026-11-27T12:00:00Z" }, weather, nowMs }) },
+    { name: "wrong_requestId", answer: evaluateBeekeeper({ cell: "AB12", date, terms: validTerms, weather, nowMs, requestId: "req-1", expectedRequestId: "req-2" }) },
+    { name: "missing_sunset", answer: evaluateBeekeeper({ cell: "AB12", date, terms: validTerms, weather: { ...weather, dailySunset: {} }, nowMs }) },
+    { name: "forbidden_coord_key", answer: evaluateBeekeeper({ cell: "AB12", date, terms: { ...validTerms, lat: -33.5, lon: -57.0 }, weather, nowMs }) },
   ];
 
   const details = cases.map((c) => {
     const res = computeCommonWindows({
-      cell: "12:34",
+      cell: "AB12",
       date,
       desiredStartLocal: "18:00",
       durationMin: 60,

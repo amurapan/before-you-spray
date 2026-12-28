@@ -575,3 +575,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Desk layout: the conversation and its result side by side */
+.masthead { display: flex; flex-wrap: wrap; gap: 14px 32px; justify-content: space-between; align-items: end; border-bottom: 3px solid var(--green); padding-bottom: 14px; margin-bottom: 16px; }
+.masthead > div:first-child { flex: 1 1 560px; }
+.masthead h1 { margin-top: 0; }
+.masthead .lead { max-width: 68ch; margin: 0; font-size: 1.04rem; }
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+.result-col { display: grid; gap: 14px; }
+.result-col .panel, .desk .panel { margin-bottom: 0; }
+.try { margin: 6px 0 0; font-size: 0.92rem; color: var(--muted); }
+.status-banner { display: block; margin: 0; padding: 14px 18px; }
+.status-banner strong { display: block; font-size: clamp(1.35rem, 2.3vw, 1.85rem); line-height: 1.2; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.status-banner p { margin: 4px 0 0; font-size: 0.95rem; }
+.ribbon-body { max-height: 330px; }
+.ribbon-header-row, .ribbon-row { grid-template-columns: 54px 1fr 1fr 1fr 72px 84px; font-size: 0.82rem; }
+.rb-band, .rb-result { font-size: 0.76rem; font-family: var(--sans); font-weight: 600; }
+.band-blocked { text-decoration: none; }
+.map-row { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: center; }
+.map-copy p { margin: 0 0 12px; font-size: 1rem; }
+.consent-area > h2 { margin-bottom: 2px; }
+.consent-area .controls-bar { margin-top: 10px; }
+.consent-area .local-only-drawer { margin: 12px 0 0; }
+.consent-payload { font-family: var(--sans); font-size: 0.84rem; border-style: solid; }
+#run-dialog { width: min(680px, calc(100% - 28px)); max-height: 86vh; border: 2px solid var(--green); border-radius: 4px; background: var(--panel); color: var(--ink); padding: 18px 20px; }
+#run-dialog::backdrop { background: rgba(20, 28, 22, 0.6); }
+.run-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.run-step { border-left: 3px solid var(--border); padding: 4px 12px; margin: 12px 0; }
+.run-step p { margin: 2px 0 0; white-space: pre-wrap; }
+.run-farmer { border-color: var(--honey); }
+.run-assistant { border-color: var(--green); }
+@media (max-width: 960px) { .desk, .map-row { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .ribbon-header-row, .ribbon-row { grid-template-columns: 44px 1fr 1fr 1fr 58px 62px; font-size: 0.7rem; } .rb-band, .rb-result { font-size: 0.66rem; } }
+#agent-app .ns-chat { min-height: 470px; max-height: 640px; }

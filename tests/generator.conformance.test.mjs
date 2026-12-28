@@ -23,8 +23,8 @@ function collectRuntimeFiles(dir, prefix = "runtime") {
 }
 
 test("generated bee site ZIP contains zero coordinates, extracts cleanly, and PASSES conformance", async () => {
-  const MARKER_LAT = 39.842173;
-  const MARKER_LON = -95.619482;
+  const MARKER_LAT = -33.842173;
+  const MARKER_LON = -56.619482;
   const runtimeFiles = collectRuntimeFiles(RUNTIME_DIR);
 
   const built = buildBeekeeperSiteZip({
@@ -54,7 +54,7 @@ test("generated bee site ZIP contains zero coordinates, extracts cleanly, and PA
     ]);
 
     // Verify ZERO occurrences of marker coordinate in any extracted file
-    const needles = ["39.842173", "-95.619482", "39.8421", "39.8422", "-95.6194", "-95.6195", "842173", "619482"];
+    const needles = ["-33.842173", "-56.619482", "-33.8421", "-33.8422", "-56.6194", "-56.6195", "842173", "619482"];
     const scanDir = (d) => {
       for (const name of readdirSync(d)) {
         const full = path.join(d, name);

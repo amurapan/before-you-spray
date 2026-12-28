@@ -2,9 +2,9 @@
 // Never receives, computes, or stores exact hive coordinates.
 // All notices are stored locally in this browser (localStorage).
 
-import { REGION, ROWS, COLS, cellToRect, isValidCellId } from "./grid.mjs";
+import { ROWS, COLS, cellToRect, isValidCellId } from "./grid.mjs";
 import { validateTerms, computeTermsDigest, isTermsStale, termsAgeDays } from "./terms.mjs";
-import { evaluateBeekeeper, summarizeRule } from "./windows.mjs";
+import { evaluateBeekeeper, listExceptions, summarizeRule } from "./windows.mjs";
 import { loadNotices, saveNotice, clearNotices, queryNearbyNotices } from "./notices.mjs";
 import { fetchCellForecast } from "./weather.mjs";
 
@@ -102,11 +102,22 @@ export class BeekeeperApp {
     return {
       apiaryId: this.config.id,
       status: ans.status,
-      window: w0 ? `${w0.startLocal}-${w0.endLocal}` : null,
+      window: w0 ? (w0.durationMin >= 1440 ? "any hour" : `${w0.startLocal}-${w0.endLocal}`) : null,
       reason: ans.reason,
       requestId: ans.requestId,
       updated: ans.updated,
       termsDigest: ans.termsDigest,
+    };
+  }
+
+  async askException({ cell, date, durationMin = 60, requestId = null }) {
+    if (!this.termsValid) return { requestId, exceptions: [], reason: "Terms unavailable or invalid." };
+    const weather = await fetchCellForecast(cell).catch(() => null);
+    return {
+      apiaryId: this.config.id,
+      requestId,
+      exceptions: listExceptions({ terms: this.terms, weather, cell, date, durationMin: Number(durationMin) || 60 }),
+      termsDigest: this.termsDigest,
     };
   }
 
@@ -167,28 +178,34 @@ export class BeekeeperApp {
     const H = 300;
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    // Zoom to the notice zone; the squares keep their real grid.
+    const zone = this.terms.cells.map((c) => cellToRect(c, W, H));
+    const zx = Math.min(...zone.map((r) => r.x)) - 62;
+    const zy = Math.min(...zone.map((r) => r.y)) - 34;
+    svg.setAttribute("viewBox", `${zx} ${zy} 154 88`);
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", `Coarse 5km grid showing ${this.config.name} 3x3 notice block`);
     svg.classList.add("bk-svg-map");
 
     // Subtle background grid lines (every 4 cells)
-    for (let r = 0; r < ROWS; r += 4) {
+    for (let r = 0; r < ROWS; r += 1) {
       const y = (r / ROWS) * H;
       const line = document.createElementNS(ns, "line");
       line.setAttribute("x1", "0"); line.setAttribute("x2", String(W));
       line.setAttribute("y1", String(y)); line.setAttribute("y2", String(y));
       line.setAttribute("stroke", "currentColor");
-      line.setAttribute("stroke-opacity", "0.10");
+      line.setAttribute("stroke-opacity", "0.22");
+      line.setAttribute("stroke-width", "0.3");
       svg.appendChild(line);
     }
-    for (let c = 0; c < COLS; c += 4) {
+    for (let c = 0; c < COLS; c += 1) {
       const x = (c / COLS) * W;
       const line = document.createElementNS(ns, "line");
       line.setAttribute("x1", String(x)); line.setAttribute("x2", String(x));
       line.setAttribute("y1", "0"); line.setAttribute("y2", String(H));
       line.setAttribute("stroke", "currentColor");
-      line.setAttribute("stroke-opacity", "0.10");
+      line.setAttribute("stroke-opacity", "0.22");
+      line.setAttribute("stroke-width", "0.3");
       svg.appendChild(line);
     }
 
@@ -203,7 +220,7 @@ export class BeekeeperApp {
       rect.setAttribute("fill", this.config.accentHex || "#8a5a10");
       rect.setAttribute("fill-opacity", "0.62");
       rect.setAttribute("stroke", this.config.accentHex || "#8a5a10");
-      rect.setAttribute("stroke-width", "1");
+      rect.setAttribute("stroke-width", "0.5");
       const title = document.createElementNS(ns, "title");
       title.textContent = `Notice cell ${cid} (>=5x5 km)`;
       rect.appendChild(title);
@@ -222,20 +239,9 @@ export class BeekeeperApp {
       ring.setAttribute("height", Math.max(rectInfo.h, 6).toFixed(1));
       ring.setAttribute("fill", "none");
       ring.setAttribute("stroke", "#1b211c");
-      ring.setAttribute("stroke-width", "2.2");
+      ring.setAttribute("stroke-width", "1");
       svg.appendChild(ring);
     }
-
-    // Region label
-    const lbl = document.createElementNS(ns, "text");
-    lbl.setAttribute("x", "10");
-    lbl.setAttribute("y", String(H - 10));
-    lbl.setAttribute("font-size", "11");
-    lbl.setAttribute("font-family", "monospace");
-    lbl.setAttribute("fill", "currentColor");
-    lbl.setAttribute("fill-opacity", "0.65");
-    lbl.textContent = `Demo region ${REGION.south}–${REGION.north}°N, ${REGION.west}–${REGION.east}°E · 3×3 block only, no hive pin`;
-    svg.appendChild(lbl);
 
     container.replaceChildren(svg);
   }
@@ -254,7 +260,7 @@ export class BeekeeperApp {
     tbody.replaceChildren(
       ...notices.map((n) => {
         const tr = document.createElement("tr");
-        for (const val of [n.code, n.cell, n.date, `${n.start}–${n.end}`, `${n.durationMin} min`, n.savedAt?.slice(0, 16).replace("T", " ") || ""]) {
+        for (const val of [n.code, n.cell, n.date, `${n.start}–${n.end}`, n.exceptionLabel || "Usual rule"]) {
           const td = document.createElement("td");
           td.textContent = String(val);
           tr.appendChild(td);

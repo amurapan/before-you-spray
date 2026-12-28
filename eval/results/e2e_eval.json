@@ -1,11 +1,11 @@
 {
   "urls": {
-    "field": "https://before-you-spray.vercel.app/",
-    "ada": "https://ada-bees.vercel.app/",
-    "tomas": "https://tomas-bees.vercel.app/",
-    "june": "https://june-bees.vercel.app/"
+    "field": "http://127.0.0.1:18080/",
+    "ada": "http://localhost:18081/",
+    "tomas": "http://[::1]:18083/",
+    "june": "http://127.0.0.1:18084/"
   },
-  "passed": 19,
+  "passed": 21,
   "failed": 0,
   "checks": [
     {
@@ -36,32 +36,37 @@
     {
       "name": "decline_stays_unknown",
       "ok": true,
-      "detail": "UNKNOWN / UNCONFIRMED"
+      "detail": "UNCONFIRMED"
     },
     {
       "name": "june_not_affected_west_cell",
       "ok": true,
-      "detail": "Not affected — cell is outside notice block."
+      "detail": "Not affected. Your field is outside this notice zone."
     },
     {
       "name": "still_unknown_with_one_declined",
       "ok": true,
-      "detail": "UNKNOWN / UNCONFIRMED"
+      "detail": "UNCONFIRMED"
     },
     {
       "name": "all_three_responded_banner_updates",
       "ok": true,
-      "detail": "RESCHEDULE: 14:00 does not fit. Earliest common window: 17:37–22:30."
+      "detail": "TIME FOUND: 20:33–23:30, Thursday 31 December"
+    },
+    {
+      "name": "own_limit_gives_no_common_time",
+      "ok": true,
+      "detail": "NO COMMON TIME No common time, Thursday 31 December You must finish by 20:00. Ada: after 20:33 (sunset + 30 min); until 23:30. Ada lists exceptions: ask with AI, or see Ada's site."
     },
     {
       "name": "tight_wind_recalculates_ribbon",
       "ok": true,
-      "detail": "banner=NO WINDOW"
+      "detail": "banner=NO COMMON TIME"
     },
     {
       "name": "east_cell_activates_june",
       "ok": true,
-      "detail": "Allowed: 17:07–21:30 (needs 12h notice (from 2026-12-29T03:11); after 17:07 (sunset); latest 21:30)"
+      "detail": "20:03–23:30: after 20:03 (sunset); until 23:30."
     },
     {
       "name": "generator_downloads_zip_without_coords",
@@ -72,6 +77,11 @@
       "name": "notice_saved_on_ada_origin",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "ledger_names_the_exception",
+      "ok": true,
+      "detail": "ADA-DFYMKG\tP27\t2027-01-02\t04:00–05:00\tBefore sunrise, while the bees are still inside, with 48 hours' notice"
     },
     {
       "name": "reverse_check_sees_saved_notice",
@@ -106,5 +116,5 @@
   ],
   "consoleErrors": [],
   "pageErrors": [],
-  "timestamp": "2026-12-28T21:11:18.543Z"
+  "timestamp": "2026-12-28T21:55:19.298Z"
 }

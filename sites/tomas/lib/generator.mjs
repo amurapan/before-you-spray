@@ -2,7 +2,7 @@
 // Converts private hive coordinates into a 3x3 public cell block and immediately discards
 // the coordinates. Returns a conformant static Open Agentic Web site ZIP archive.
 
-import { noticeCells, inRegion, REGION } from "./grid.mjs";
+import { noticeCells, inRegion, REGION_LABEL } from "./grid.mjs";
 import { validateTerms, computeTermsDigest } from "./terms.mjs";
 import { buildZip } from "./zip.mjs";
 
@@ -57,7 +57,7 @@ export function buildBeekeeperSiteFiles({
   const numLon = Number(lon);
   if (!inRegion(numLat, numLon)) {
     throw new Error(
-      `Location is outside the demo region (${REGION.south}–${REGION.north}°N, ${REGION.west}–${REGION.east}°E).`
+      `Location is outside the demo region (${REGION_LABEL}).`
     );
   }
   // Convert immediately and never reference numLat/numLon again!
@@ -84,7 +84,7 @@ export function buildBeekeeperSiteFiles({
           .map((d) => d.trim())
           .filter(Boolean),
     updated: nowIso,
-    timezone: "America/Chicago",
+    timezone: "America/Montevideo",
     note: String(note || "").trim().slice(0, 200),
   };
 
@@ -247,7 +247,7 @@ export function registerActions(actions) {
       additionalProperties: false,
       required: ["cell", "date"],
       properties: {
-        cell: { type: "string", description: "Coarse grid cell ID (row:col)." },
+        cell: { type: "string", description: "Coarse grid cell ID (such as P27)." },
         date: { type: "string", format: "date", description: "Date (YYYY-MM-DD)." },
         start: { type: "string", description: "Optional start time HH:MM." },
         durationMin: { type: "integer", minimum: 15, maximum: 720, description: "Optional duration in minutes." },
@@ -303,7 +303,7 @@ export function registerActions(actions) {
       additionalProperties: false,
       required: ["cell", "date"],
       properties: {
-        cell: { type: "string", description: "Coarse grid cell ID (row:col)." },
+        cell: { type: "string", description: "Coarse grid cell ID (such as P27)." },
         date: { type: "string", format: "date", description: "Date (YYYY-MM-DD)." },
         start: { type: "string", description: "Optional start time HH:MM." },
         durationMin: { type: "integer", minimum: 15, maximum: 720, description: "Optional duration in minutes." },

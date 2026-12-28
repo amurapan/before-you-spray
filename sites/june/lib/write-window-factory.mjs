@@ -17,7 +17,7 @@ export function createLeaveNoticeDefinition(config) {
       additionalProperties: false,
       required: ["cell", "date", "start", "durationMin"],
       properties: {
-        cell: { type: "string", description: "Coarse grid cell ID (row:col)." },
+        cell: { type: "string", description: "Coarse grid cell ID (such as P27)." },
         date: { type: "string", format: "date", description: "Spray date (YYYY-MM-DD)." },
         start: { type: "string", description: "Start time HH:MM local." },
         end: { type: "string", description: "End time HH:MM local (optional)." },
@@ -80,7 +80,7 @@ function showNoticeWindow({ config, notice, callerOrigin, resolve }) {
   const dl = document.createElement("dl");
   dl.className = "bk-summary-dl";
   const rows = [
-    ["Coarse Cell", `${notice.cell} (≥5×5 km)`],
+    ["Field cell", `${notice.cell} (about 5×5 km)`],
     ["Date", notice.date],
     ["Window", `${notice.start}–${notice.end} (${notice.durationMin} min)`],
     ["Destination", `${config.name} local ledger`],

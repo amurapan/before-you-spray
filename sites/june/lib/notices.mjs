@@ -38,7 +38,7 @@ export function validateNoticeInput(input) {
     return { ok: false, reason: `Exact location data is not allowed: ${forbidden.join(", ")}.` };
   }
   if (!isValidCellId(input.cell)) {
-    return { ok: false, reason: "Notice requires a valid coarse cell ID (row:col)." };
+    return { ok: false, reason: "Notice requires a valid coarse cell ID (such as P27)." };
   }
   if (!isValidIsoDate(input.date)) {
     return { ok: false, reason: "Notice requires a valid date (YYYY-MM-DD)." };
@@ -68,6 +68,7 @@ export function validateNoticeInput(input) {
       end,
       durationMin,
       requestId: typeof input.requestId === "string" ? input.requestId.slice(0, 64) : "",
+      exceptionLabel: typeof input.exceptionLabel === "string" ? input.exceptionLabel.slice(0, 140) : "",
     },
   };
 }
@@ -96,6 +97,7 @@ export function saveNotice(apiaryId, input, { storage = globalThis.localStorage,
     end: checked.notice.end,
     durationMin: checked.notice.durationMin,
     requestId: checked.notice.requestId,
+    exceptionLabel: checked.notice.exceptionLabel,
     savedAt: nowIso,
     demoOnly: true,
   };

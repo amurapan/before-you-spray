@@ -1,21 +1,36 @@
 {
   "apiaryName": "Ada's Apiary",
   "cells": [
-    "20:31",
-    "20:32",
-    "20:33",
-    "21:31",
-    "21:32",
-    "21:33",
-    "22:31",
-    "22:32",
-    "22:33"
+    "P26",
+    "P27",
+    "P28",
+    "Q26",
+    "Q27",
+    "Q28",
+    "R26",
+    "R27",
+    "R28"
   ],
-  "minNoticeHours": 2,
+  "minNoticeHours": 12,
   "earliestAfterSunsetMin": 30,
-  "latestLocal": "22:30",
+  "latestLocal": "23:30",
   "closedDates": [],
-  "updated": "2026-12-28T21:10:13.314Z",
-  "timezone": "America/Chicago",
-  "note": "Evening flights taper off after sunset; 30-minute buffer requested."
+  "updated": "2026-12-28T21:55:01.138Z",
+  "exceptions": [
+    {
+      "id": "before_dawn",
+      "kind": "before_sunrise",
+      "from": "04:00",
+      "minNoticeHours": 48,
+      "label": "Before sunrise, while the bees are still inside, with 48 hours' notice"
+    },
+    {
+      "id": "closed_hives",
+      "kind": "any_time",
+      "minNoticeHours": 120,
+      "label": "Any hour, with 5 days' notice so I can close and shade the hives"
+    }
+  ],
+  "timezone": "America/Montevideo",
+  "note": "Bees fly until dusk in summer."
 }

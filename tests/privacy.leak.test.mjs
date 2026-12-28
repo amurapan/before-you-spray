@@ -6,8 +6,8 @@ import { findForbiddenLocationKeys, validateTerms } from "../packages/core/terms
 import { buildBeekeeperSiteFiles } from "../packages/site-generator/generator.mjs";
 import { saveNotice, validateNoticeInput } from "../sites/field/lib/notices.mjs";
 
-const MARKER_LAT = 39.771391;
-const MARKER_LON = -96.442817;
+const MARKER_LAT = -33.771391;
+const MARKER_LON = -57.442817;
 
 function walk(dir) {
   const out = [];
@@ -38,18 +38,14 @@ test("no beekeeper site terms.json or manifest contains coordinates or forbidden
   }
 });
 
-test("no built site contains exact demo hive coordinates", () => {
-  const forbiddenStrings = ["39.96", "-96.04", "39.93", "-96.07", "39.98", "-95.25", "39.95", "-96.05"];
-  for (const site of ["ada", "tomas", "june", "field"]) {
+test("no beekeeper site contains any decimal position inside the demo region", () => {
+  for (const site of ["ada", "tomas", "june"]) {
     const files = walk(path.resolve("sites", site)).filter((f) => !f.includes(`${path.sep}runtime${path.sep}`));
     for (const f of files) {
       const text = readFileSync(f, "utf8");
-      for (const s of forbiddenStrings) {
-        // Allow user placeholder text in field's local GPS input example only
-        if (site === "field" && f.endsWith("index.html") && (s === "39.95" || s === "-96.05")) continue;
-        if (site === "field" && f.endsWith("app.js") && (s === "39.95" || s === "-96.05")) continue;
-        assert.equal(text.includes(s), false, `Found coordinate marker ${s} in ${f}`);
-      }
+      // -32.5 / -34.5 / -55.5 / -58.5 are the public edges of the whole region.
+      const hits = (text.match(/-(3[234]|5[5678])\.\d+/g) || []).filter((x) => !["-32.5", "-34.5", "-55.5", "-58.5"].includes(x));
+      assert.deepEqual(hits, [], `Position-like number in ${f}`);
     }
   }
 });
@@ -67,9 +63,9 @@ test("site generator strips marker coordinate from every generated file", () => 
   const needles = [
     String(MARKER_LAT),
     String(MARKER_LON),
-    "39.7713",
-    "39.7714",
-    "-96.4428",
+    "-33.7713",
+    "-33.7714",
+    "-57.4428",
     "771391",
     "442817",
   ];
@@ -87,7 +83,7 @@ test("site generator strips marker coordinate from every generated file", () => 
 
 test("notice validation rejects forbidden location keys and stores only coarse cell", () => {
   const bad = validateNoticeInput({
-    cell: "21:32",
+    cell: "P27",
     date: "2026-12-30",
     start: "18:00",
     durationMin: 60,
@@ -105,7 +101,7 @@ test("notice validation rejects forbidden location keys and stores only coarse c
   const saved = saveNotice(
     "ada",
     {
-      cell: "21:32",
+      cell: "P27",
       date: "2026-12-30",
       start: "18:00",
       durationMin: 60,
@@ -120,5 +116,5 @@ test("notice validation rejects forbidden location keys and stores only coarse c
   assert.equal(rawStored.includes("Soybeans"), false);
   assert.equal(rawStored.includes("SecretMix"), false);
   assert.equal(rawStored.includes("North 40"), false);
-  assert.equal(rawStored.includes("21:32"), true);
+  assert.equal(rawStored.includes("P27"), true);
 });

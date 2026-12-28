@@ -21,6 +21,7 @@ mkdirSync("eval/results", { recursive: true });
 
 async function run() {
   const browser = await chromium.launch({
+    timeout: 20000,
     executablePath: process.env.CHROME || "/run/current-system/sw/bin/google-chrome-stable",
     headless: true,
     args: ["--no-sandbox", "--disable-gpu"],
@@ -66,10 +67,10 @@ async function run() {
     record("desktop_no_horizontal_overflow", !deskOverflow);
 
     // Leak test on farmer private field notes
-    await page.locator(".local-only-drawer summary").click();
+    await page.locator(".local-only-drawer summary").first().click();
     await page.fill("#local-field-name", "SECRET_FIELD_MARKER_99");
     await page.fill("#local-crop", "SECRET_CROP_MARKER_88");
-    await page.fill("#local-gps", "39.9512, -96.0512");
+    await page.fill("#local-gps", "-33.3512, -57.7012");
     await page.click("#btn-convert-gps");
     const gpsCleared = await page.locator("#local-gps").inputValue();
     record("gps_cleared_after_local_conversion", gpsCleared === "");
@@ -79,15 +80,15 @@ async function run() {
       "private_notes_absent_from_outgoing_payload",
       !outgoingJson.includes("SECRET_FIELD_MARKER_99") &&
         !outgoingJson.includes("SECRET_CROP_MARKER_88") &&
-        !outgoingJson.includes("39.9512") &&
-        !outgoingJson.includes("-96.0512")
+        !outgoingJson.includes("33.3512") &&
+        !outgoingJson.includes("57.7012")
     );
 
     // Click Decline on Tomas first -> must remain UNKNOWN
     await page.locator('.partner-card[data-partner-id="tomas"] .btn-decline').click();
     await page.waitForTimeout(200);
     const afterDecline = await page.locator("#overall-tag").innerText();
-    record("decline_stays_unknown", /UNKNOWN/i.test(afterDecline), afterDecline);
+    record("decline_stays_unknown", /UNCONFIRMED/i.test(afterDecline), afterDecline);
 
     // Allow Ada, Tomas, June
     await page.locator('.partner-card[data-partner-id="ada"] .btn-allow').click();
@@ -98,14 +99,28 @@ async function run() {
 
     // Still unconfirmed while Tomas declined
     const stillUnknown = await page.locator("#overall-tag").innerText();
-    record("still_unknown_with_one_declined", /UNKNOWN/i.test(stillUnknown), stillUnknown);
+    record("still_unknown_with_one_declined", /UNCONFIRMED/i.test(stillUnknown), stillUnknown);
 
     // Now allow Tomas
     await page.locator('.partner-card[data-partner-id="tomas"] .btn-allow').click();
     await page.waitForTimeout(2000);
     const bannerTag = await page.locator("#overall-tag").innerText();
     const bannerHead = await page.locator("#overall-headline").innerText();
-    record("all_three_responded_banner_updates", !/AWAITING|UNKNOWN/i.test(bannerTag) || /No forecast/i.test(bannerHead), `${bannerTag}: ${bannerHead}`);
+    record("all_three_responded_banner_updates", /TIME FOUND|NO COMMON TIME/.test(bannerTag) || /No forecast/i.test(bannerHead), `${bannerTag}: ${bannerHead}`);
+
+    // The farmer's own limit clashes with Ada's rule: the form says so and points to her exceptions
+    const wind = await page.inputValue("#thr-wind");
+    await page.fill("#thr-wind", "60");
+    await page.fill("#thr-rain", "10");
+    await page.fill("#plan-finish-by", "20:00");
+    await page.locator("#plan-finish-by").blur();
+    await page.waitForTimeout(400);
+    const clash = await page.locator("#overall-banner").innerText();
+    record("own_limit_gives_no_common_time", /NO COMMON TIME/.test(clash) && /finish by 20:00/.test(clash), clash.replace(/\s+/g, " "));
+    await page.fill("#plan-finish-by", "");
+    await page.locator("#plan-finish-by").blur();
+    await page.fill("#thr-wind", wind);
+    await page.fill("#thr-rain", "0.1");
 
     // Test "no window" by setting wind threshold very low (0.5 km/h? input min 1) -> set date to test dynamic recalculation
     await page.fill("#thr-wind", "1");
@@ -115,7 +130,7 @@ async function run() {
     await page.fill("#thr-wind", "15");
     await page.waitForTimeout(300);
 
-    // Test switching to east cell 21:46 -> June becomes affected!
+    // Test switching to east cell X28 -> June becomes affected!
     await page.click("#btn-cell-east");
     await page.waitForTimeout(1200);
     const juneEast = await page.locator('.partner-card[data-partner-id="june"] .partner-answer').innerText();
@@ -125,8 +140,8 @@ async function run() {
 
     // Test generator UI
     await page.fill("#gen-name", "E2E Test Bees");
-    await page.fill("#gen-lat", "39.8824");
-    await page.fill("#gen-lon", "-95.7341");
+    await page.fill("#gen-lat", "-33.6124");
+    await page.fill("#gen-lon", "-57.0341");
     const [download] = await Promise.all([
       page.waitForEvent("download", { timeout: 20000 }),
       page.click("#btn-gen-zip"),
@@ -135,19 +150,22 @@ async function run() {
     const genPreview = await page.locator("#gen-preview").innerText();
     record(
       "generator_downloads_zip_without_coords",
-      zipName.endsWith(".zip") && !genPreview.includes("39.8824") && !genPreview.includes("-95.7341"),
+      zipName.endsWith(".zip") && !genPreview.includes("-33.6124") && !genPreview.includes("-57.0341"),
       zipName
     );
 
     // 2. Notice saving & reverse query on Ada's site
     const adaPage = await ctx.newPage();
-    await adaPage.goto(`${ADA_URL}index.html?leave_notice=1&cell=21:32&date=2026-12-30&start=18:00&end=19:00&durationMin=60&requestId=REQ-E2E`, {
+    await adaPage.goto(`${ADA_URL}index.html?leave_notice=1&cell=P27&date=2027-01-02&start=04:00&end=05:00&durationMin=60&requestId=REQ-E2E&exception=before_dawn`, {
       waitUntil: "networkidle",
     });
     await adaPage.click("button.bk-btn-primary");
     await adaPage.waitForFunction(() => document.body.innerText.includes("ADA-"), null, { timeout: 5000 });
     const savedText = await adaPage.locator("body").innerText();
     record("notice_saved_on_ada_origin", /ADA-[A-Z0-9]{6}/.test(savedText));
+    await adaPage.goto(`${ADA_URL}notices.html`, { waitUntil: "networkidle" });
+    const ledger = await adaPage.locator("#bk-notices-body").innerText();
+    record("ledger_names_the_exception", /Before sunrise/.test(ledger) && /2027-01-02/.test(ledger), ledger);
 
     await adaPage.goto(`${ADA_URL}notices.html`, { waitUntil: "networkidle" });
     await adaPage.click("#bk-check-nearby");

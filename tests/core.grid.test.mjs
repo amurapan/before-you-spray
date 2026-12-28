@@ -31,27 +31,27 @@ function mulberry32(seed) {
 
 test("grid cell dimensions are at least 5 km across demo region", () => {
   // Check at southern and northern edges
-  for (const lat of [REGION.south, 40, REGION.north]) {
+  for (const lat of [REGION.south, -33.5, REGION.north]) {
     const heightKm = LAT_STEP * 111.195;
     const widthKm = LON_STEP * 111.195 * Math.cos((lat * Math.PI) / 180);
     assert.ok(heightKm >= 4.999, `height ${heightKm} km < 5 km`);
     assert.ok(widthKm >= 5.0, `width ${widthKm} km < 5 km at lat ${lat}`);
   }
-  assert.ok(ROWS > 40 && COLS > 60);
+  assert.ok(ROWS > 40 && COLS > 50);
 });
 
 test("grid refuses coordinates outside demo region", () => {
-  assert.equal(inRegion(38.999, -96), false);
-  assert.equal(inRegion(41.001, -96), false);
-  assert.equal(inRegion(40, -98.001), false);
-  assert.equal(inRegion(40, -93.999), false);
-  assert.throws(() => noticeCells(38.5, -96), /outside the demo region/);
-  assert.throws(() => cellOf(41.5, -96), /outside the demo region/);
-  assert.throws(() => cellOf(40, -93.0), /outside the demo region/);
+  assert.equal(inRegion(-34.501, -57), false);
+  assert.equal(inRegion(-32.499, -57), false);
+  assert.equal(inRegion(-33, -58.501), false);
+  assert.equal(inRegion(-33, -55.499), false);
+  assert.throws(() => noticeCells(-35.5, -57), /outside the demo region/);
+  assert.throws(() => cellOf(-31.5, -57), /outside the demo region/);
+  assert.throws(() => cellOf(-33, -54.0), /outside the demo region/);
 });
 
 test("noticeCells always returns sorted unique 9-cell 3x3 block", () => {
-  const block = noticeCells(39.75, -96.25);
+  const block = noticeCells(-33.75, -57.25);
   assert.equal(block.length, 9);
   assert.equal(new Set(block).size, 9);
   assert.deepEqual(block, [...block].sort());
@@ -75,16 +75,16 @@ test("300000+ random points within 3 miles of hives have zero misses", () => {
   const rng = mulberry32(424242);
   // Test interior and all 4 region edges/corners
   const hives = [
-    [39.0, -98.0],
-    [39.0, -94.0],
-    [41.0, -98.0],
-    [41.0, -94.0],
-    [39.0, -96.0],
-    [41.0, -96.0],
-    [40.0, -98.0],
-    [40.0, -94.0],
-    [40.0, -96.0],
-    [39.55, -95.42],
+    [-34.5, -58.5],
+    [-34.5, -55.5],
+    [-32.5, -58.5],
+    [-32.5, -55.5],
+    [-34.5, -57.0],
+    [-32.5, -57.0],
+    [-33.5, -58.5],
+    [-33.5, -55.5],
+    [-33.5, -57.0],
+    [-33.95, -56.42],
   ];
   const samplesPerHive = 100000;
   let within3Miles = 0;
@@ -112,8 +112,8 @@ test("300000+ random points within 3 miles of hives have zero misses", () => {
 });
 
 test("cellCenter is strictly inside cellBounds and parseId round-trips", () => {
-  const cid = "15:27";
-  assert.deepEqual(parseId(cid), [15, 27]);
+  const cid = "P27";
+  assert.deepEqual(parseId(cid), [25, 14]);
   const b = cellBounds(cid);
   const c = cellCenter(cid);
   assert.ok(c.lat > b.south && c.lat < b.north);

@@ -3,9 +3,9 @@
 // Outgoing payload: coarse cell ID (~5x5 km), date, start, duration. Weather uses cell center only.
 
 import { FIELD_CONFIG } from "./config.js";
-import { REGION, ROWS, COLS, cellIdOf, cellToRect, inRegion, isValidCellId, parseId } from "./lib/grid.mjs";
+import { REGION, REGION_LABEL, ROWS, COLS, cellIdOf, cellToRect, inRegion, isValidCellId, parseId } from "./lib/grid.mjs";
 import { computeTermsDigest, isValidIsoDate, isValidTimeHHMM, validateTerms, verifyTermsMatch } from "./lib/terms.mjs";
-import { addDays, computeCommonWindows, evaluateBeekeeper, formatLocalDate } from "./lib/windows.mjs";
+import { addDays, computeCommonWindows, evaluateBeekeeper, evaluateException, formatLocalDate } from "./lib/windows.mjs";
 import { fetchCellForecast } from "./lib/weather.mjs";
 import { buildBeekeeperSiteZip } from "./lib/generator.mjs";
 
@@ -14,18 +14,41 @@ function makeRequestId() {
   return `R-${Date.now().toString(36).slice(-4).toUpperCase()}${rnd}`;
 }
 
+const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+
+/** Turn "friday", "tomorrow" or "in 3 days" into a date. The model never does calendar math. */
+export function resolveDay(text, today) {
+  const t = String(text).trim().toLowerCase();
+  if (isValidIsoDate(t)) return t;
+  if (t === "today") return today;
+  if (t === "tomorrow") return addDays(today, 1);
+  if (t === "day after tomorrow") return addDays(today, 2);
+  if (t === "next week") return addDays(today, 7);
+  const n = t.match(/^in (\d{1,2}) days?$/);
+  if (n) return addDays(today, Number(n[1]));
+  const wd = WEEKDAYS.indexOf(t.replace(/^(next|this|on) /, ""));
+  if (wd < 0) return null;
+  const ahead = (wd - new Date(`${today}T00:00:00Z`).getUTCDay() + 7) % 7 || 7;
+  return addDays(today, ahead);
+}
+
+export function prettyDate(iso) {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+}
+
 export class FieldApp {
   static page = null;
 
   constructor(config) {
     this.config = config;
-    const tomorrow = addDays(formatLocalDate(Date.now(), config.timezone), 1);
+    const firstDay = addDays(formatLocalDate(Date.now(), config.timezone), 3);
     this.plan = {
       requestId: makeRequestId(),
       cell: config.defaultCell,
-      date: tomorrow,
+      date: firstDay,
       start: "14:00",
       durationMin: 60,
+      limits: { notBefore: null, finishBy: null },
       thresholds: {
         maxWindKmh: 15,
         maxPrecipMm: 0.1,
@@ -40,6 +63,8 @@ export class FieldApp {
       this.partnerState[p.id] = {
         decision: "awaiting",
         consentedInTurn: false,
+        askedException: false,
+        exceptionId: null,
         terms: null,
         answer: null,
         lastError: null,
@@ -70,6 +95,8 @@ export class FieldApp {
     setVal("#plan-date", this.plan.date);
     setVal("#plan-start", this.plan.start);
     setVal("#plan-duration", this.plan.durationMin);
+    setVal("#plan-not-before", this.plan.limits.notBefore || "");
+    setVal("#plan-finish-by", this.plan.limits.finishBy || "");
     setVal("#thr-wind", this.plan.thresholds.maxWindKmh);
     setVal("#thr-rain", this.plan.thresholds.maxPrecipMm);
   }
@@ -96,23 +123,69 @@ export class FieldApp {
     };
   }
 
+  /** The exact words a beekeeper gets. Code writes them, so the farmer's reasons and limits never slip in. */
+  askText() {
+    const p = this.plan;
+    return `${p.requestId} cell ${p.cell}, ${p.date}, start ${p.start}, ${p.durationMin} min. Does this fit your rule?`;
+  }
+
+  exceptionText() {
+    const p = this.plan;
+    return `${p.requestId} cell ${p.cell}, ${p.date}, ${p.durationMin} min. Can you make an exception?`;
+  }
+
+  /**
+   * True only if a request holds nothing but this plan's id, cell, date, start and duration plus
+   * plain question words. Any other word or number, such as a reason, a limit or a position, fails.
+   */
+  isPreparedText(text) {
+    const p = this.plan;
+    let rest = String(text).slice(0, 400);
+    for (const known of [p.requestId, p.date, p.start, p.cell, `${p.durationMin} min`]) rest = rest.split(known).join(" ");
+    const plain = new Set("a an at can cell check date does duration exception fit fits for id is make minutes on please request requestid rule rules start the this time you your".split(" "));
+    return (rest.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).every((word) => plain.has(word));
+  }
+
+  partnerByHost(host) {
+    return this.config.partners.find((p) => new URL(p.origin).host === host);
+  }
+
+  isAlwaysAllowed(host) {
+    const p = this.partnerByHost(host);
+    return Boolean(p && this.partnerState[p.id].always);
+  }
+
+  noteBlockedRequest(host) {
+    this.blockedRequests = (this.blockedRequests || 0) + 1;
+    console.info(`Blocked a request to ${host}: it was not the prepared text.`);
+  }
+
+  evaluate(st) {
+    const q = {
+      cell: this.plan.cell,
+      date: this.plan.date,
+      durationMin: this.plan.durationMin,
+      terms: st.terms,
+      weather: this.weather,
+      requestId: this.plan.requestId,
+    };
+    return st.exceptionId ? evaluateException({ ...q, exceptionId: st.exceptionId }) : evaluateBeekeeper(q);
+  }
+
   getCompactPlanState() {
     return {
+      today: prettyDate(formatLocalDate(Date.now(), this.config.timezone)),
       requestId: this.plan.requestId,
       cell: this.plan.cell,
       date: this.plan.date,
+      weekday: prettyDate(this.plan.date),
       start: this.plan.start,
       durationMin: this.plan.durationMin,
+      notBefore: this.plan.limits.notBefore,
+      finishBy: this.plan.limits.finishBy,
       maxWindKmh: this.plan.thresholds.maxWindKmh,
       maxPrecipMm: this.plan.thresholds.maxPrecipMm,
-      weatherLoaded: Boolean(this.weather),
-      partners: this.config.partners.map((p) => ({
-        id: p.id,
-        name: p.shortName,
-        url: p.origin,
-        status: this.partnerState[p.id].answer?.status || "unknown",
-        decision: this.partnerState[p.id].decision,
-      })),
+
     };
   }
 
@@ -126,15 +199,27 @@ export class FieldApp {
     }
     const nextCell = patch.cell !== undefined ? String(patch.cell).trim() : this.plan.cell;
     if (!isValidCellId(nextCell)) {
-      return { ok: false, reason: "Invalid cell ID (expected row:col, e.g. 21:32)." };
+      return { ok: false, reason: "That is not a field cell. Cells look like P27." };
     }
-    const nextDate = patch.date !== undefined ? String(patch.date).trim() : this.plan.date;
+    const wantedDay = patch.day ?? patch.date;
+    const today = formatLocalDate(Date.now(), this.config.timezone);
+    const nextDate = wantedDay !== undefined ? resolveDay(wantedDay, today) || "" : this.plan.date;
     if (!isValidIsoDate(nextDate)) {
-      return { ok: false, reason: "Invalid date (expected YYYY-MM-DD)." };
+      return { ok: false, reason: 'I could not read that day. Use a weekday, "tomorrow", "in 3 days" or YYYY-MM-DD.' };
     }
     const nextStart = patch.start !== undefined ? String(patch.start).trim() : this.plan.start;
     if (!isValidTimeHHMM(nextStart)) {
       return { ok: false, reason: "Invalid start time (expected HH:MM)." };
+    }
+    if (nextDate < today || nextDate > addDays(today, 9)) {
+      return { ok: false, reason: `The forecast covers ${today} to ${addDays(today, 9)}. Pick a day in that range.` };
+    }
+    const nextLimits = { ...this.plan.limits };
+    for (const key of ["notBefore", "finishBy"]) {
+      if (patch[key] === undefined) continue;
+      const v = patch[key] === null ? "" : String(patch[key]).trim();
+      if (v !== "" && !isValidTimeHHMM(v)) return { ok: false, reason: `Invalid ${key} (expected HH:MM).` };
+      nextLimits[key] = v || null;
     }
     const nextDur = patch.durationMin !== undefined ? Number(patch.durationMin) : this.plan.durationMin;
     if (!Number.isInteger(nextDur) || nextDur < 15 || nextDur > 720) {
@@ -142,12 +227,13 @@ export class FieldApp {
     }
     const cellChanged = nextCell !== this.plan.cell;
     const queryChanged =
-      cellChanged || nextDate !== this.plan.date || nextStart !== this.plan.start || nextDur !== this.plan.durationMin;
+      cellChanged || JSON.stringify(nextLimits) !== JSON.stringify(this.plan.limits) || nextDate !== this.plan.date || nextStart !== this.plan.start || nextDur !== this.plan.durationMin;
 
     this.plan.cell = nextCell;
     this.plan.date = nextDate;
     this.plan.start = nextStart;
     this.plan.durationMin = nextDur;
+    this.plan.limits = nextLimits;
     if (patch.maxWindKmh !== undefined) {
       const w = Number(patch.maxWindKmh);
       if (Number.isFinite(w) && w >= 0 && w <= 80) this.plan.thresholds.maxWindKmh = w;
@@ -161,15 +247,10 @@ export class FieldApp {
       this.plan.requestId = makeRequestId();
       for (const p of this.config.partners) {
         const st = this.partnerState[p.id];
+        st.exceptionId = null;
+        st.askedException = false;
         if (st.decision === "allowed" && st.terms) {
-          st.answer = evaluateBeekeeper({
-            cell: this.plan.cell,
-            date: this.plan.date,
-            durationMin: this.plan.durationMin,
-            terms: st.terms,
-            weather: this.weather,
-            requestId: this.plan.requestId,
-          });
+          st.answer = this.evaluate(st);
         } else if (st.decision !== "declined") {
           st.answer = null;
         }
@@ -182,7 +263,13 @@ export class FieldApp {
     } else {
       this.recomputeAndRender();
     }
-    return { ok: true, plan: this.getCompactPlanState() };
+    return {
+      ok: true,
+      plan: this.getCompactPlanState(),
+      askText: this.askText(),
+      exceptionText: this.exceptionText(),
+      nextStep: this.nextStepAfterPlan(),
+    };
   }
 
   markConsent(partnerOrigin, decision) {
@@ -195,6 +282,8 @@ export class FieldApp {
     if (decision === "allow" || decision === "always") {
       st.consentedInTurn = true;
       st.decision = "allowed";
+      st.always = st.always || decision === "always";
+      if (this.lastResult?.blockers.includes(p.id)) st.askedException = true;
       // Update map & ribbon live immediately after explicit visitor consent (post-consent only)
       this.allowPartner(p.id).catch(() => {});
     } else if (decision === "decline") {
@@ -271,24 +360,75 @@ export class FieldApp {
         }
       }
 
-      st.answer = evaluateBeekeeper({
-        cell: this.plan.cell,
-        date: this.plan.date,
-        durationMin: this.plan.durationMin,
-        terms: st.terms,
-        weather: this.weather,
-        requestId: this.plan.requestId,
-      });
+      st.answer = this.evaluate(st);
     }
 
+    return this.compactVerdict(this.recomputeAndRender());
+  }
+
+  /**
+   * Use an exception the beekeeper published in advance, after the visitor agreed to ask for it.
+   * The id is looked up in the public terms: the model cannot make one up.
+   */
+  useException(partnerId, exceptionId) {
+    const p = this.config.partners.find((x) => x.id === partnerId);
+    const st = p && this.partnerState[p.id];
+    if (!st?.terms || st.decision !== "allowed") return { ok: false, reason: "Ask this beekeeper first." };
+    if (!st.askedException && !st.always) {
+      return { ok: false, reason: `Ask ${p.shortName} for the exception first, so the farmer can agree to contact them.` };
+    }
+    const x = st.terms.exceptions.find((e) => e.id === exceptionId);
+    if (!x) {
+      return { ok: false, reason: `${p.shortName} never agreed to that. Published: ${st.terms.exceptions.map((e) => e.id).join(", ") || "none"}.` };
+    }
+    const before = st.exceptionId;
+    st.exceptionId = x.id;
+    st.answer = this.evaluate(st);
     const r = this.recomputeAndRender();
+    if (r.commonWindows.length === 0) {
+      const why = st.answer.status === "windows" ? "it still does not fit the farmer's limits, the weather or another beekeeper" : st.answer.reason;
+      st.exceptionId = before;
+      st.answer = this.evaluate(st);
+      this.recomputeAndRender();
+      return { ok: false, reason: `"${x.label}" does not solve it: ${why}.` };
+    }
+    return { ok: true, exception: x.label, ...this.compactVerdict(r) };
+  }
+
+  nextStepAfterPlan() {
+    const r = this.lastResult;
+    const b = r?.allResponded && this.config.partners.find((p) => r.blockers.includes(p.id) && this.partnerState[p.id].terms?.exceptions.length);
+    if (b) return `If the farmer agreed to ask for an exception, now ask ${b.networkName} with exactly exceptionText.`;
+    return "Now ask all three beekeepers with exactly askText.";
+  }
+
+  nextStepFor(r) {
+    const notAsked = this.config.partners.filter((p) => this.partnerState[p.id].decision === "awaiting");
+    if (notAsked.length) return `Not finished: still ask ${notAsked.map((p) => p.networkName).join(", ")} with askText, then call find_windows again.`;
+    const b = this.config.partners.find((p) => r.blockers.includes(p.id) && this.partnerState[p.id].terms?.exceptions.length);
+    if (r.overallStatus === "no_window" && b) {
+      return `Tell the farmer that ${b.shortName}'s rule clashes with their limits and ask if you may ask ${b.shortName} for an exception. If they agree, ask ${b.networkName} with exactly exceptionText.`;
+    }
+    return r.overallStatus === "no_window" ? "Tell the farmer why and suggest another day." : "Tell the farmer the result.";
+  }
+
+  compactVerdict(r) {
     const best = r.nearestWindow ? `${r.nearestWindow.startLocal}-${r.nearestWindow.endLocal}` : null;
     return {
       verdict: r.overallStatus,
+      nextStep: this.nextStepFor(r),
+      ...(this.partnerState && r.blockers.length ? { exceptionText: this.exceptionText() } : { askText: this.askText() }),
       desiredWorks: r.overallStatus === "ok",
+      farmerLimits: r.limits,
+      standsInTheWay: r.blockers.map((id) => ({
+        id,
+        rule: this.partnerState[id].answer.reason,
+        hasExceptions: this.partnerState[id].terms.exceptions.length > 0,
+      })),
       desired: `${r.desiredStartLocal}-${r.desiredEndLocal}`,
       cell: r.cell,
       date: r.date,
+      weekday: prettyDate(r.date),
       bestWindow: best,
       windows: r.commonWindows.slice(0, 3).map((w) => `${w.startLocal}-${w.endLocal}`),
       summary: r.summary,
@@ -300,8 +440,8 @@ export class FieldApp {
           id: p.id,
           name: p.shortName,
           status: a.status,
-          window: w0 ? `${w0.startLocal}-${w0.endLocal}` : null,
-          reason: String(a.reason || "").slice(0, 80),
+          window: w0 ? (w0.durationMin >= 1440 ? "any hour" : `${w0.startLocal}-${w0.endLocal}`) : null,
+          reason: String(a.reason || "").slice(0, 110),
           url: p.origin,
         };
       }),
@@ -337,14 +477,7 @@ export class FieldApp {
         st.answer = { status: "unknown", reason: `Invalid terms schema: ${v.errors.join(" ")}` };
       } else {
         st.terms = v.terms;
-        st.answer = evaluateBeekeeper({
-          cell: this.plan.cell,
-          date: this.plan.date,
-          durationMin: this.plan.durationMin,
-          terms: st.terms,
-          weather: this.weather,
-          requestId: this.plan.requestId,
-        });
+        st.answer = this.evaluate(st);
       }
     } catch (err) {
       st.decision = "error";
@@ -381,6 +514,7 @@ export class FieldApp {
       weather: this.weather,
       thresholds: this.plan.thresholds,
       beekeepers,
+      limits: this.plan.limits,
     });
     this.render();
     return this.lastResult;
@@ -411,41 +545,49 @@ export class FieldApp {
     const r = this.lastResult;
     banner.className = "status-banner";
     if (!r) {
-      tag.textContent = "AWAITING CONSENT";
-      headline.textContent = 'Click "Check without AI" or "Ask with AI" to review consent cards.';
-      detail.textContent = "No requests sent to beekeepers yet. Silence is never consent.";
+      tag.textContent = "NOT ASKED YET";
+      headline.textContent = "Nobody has been asked yet";
+      detail.textContent = "";
       return;
     }
 
     const allAwaiting = this.config.partners.every((p) => this.partnerState[p.id].decision === "awaiting");
     if (allAwaiting) {
-      tag.textContent = "AWAITING CONSENT";
-      headline.textContent = "Approve or decline each beekeeper card to check windows.";
-      detail.textContent = "Zero requests have been sent to beekeeper sites yet.";
+      tag.textContent = "NOT ASKED YET";
+      headline.textContent = "Nobody has been asked yet";
+      detail.textContent = `${prettyDate(this.plan.date)}. No beekeeper is contacted until you allow it.`;
       return;
     }
 
     if (r.overallStatus === "ok") {
       banner.classList.add("status-ok");
-      tag.textContent = "WINDOW MATCHES";
-      headline.textContent = r.summary;
-      detail.textContent = `All 3 beekeepers responded. Forecast fetched for cell ${r.cell} center.`;
+      tag.textContent = "TIME FOUND";
+      headline.textContent = `${r.desiredStartLocal}–${r.desiredEndLocal}, ${prettyDate(r.date)}`;
+      detail.textContent = "It fits every beekeeper's rule and your weather limits.";
     } else if (r.overallStatus === "reschedule") {
       banner.classList.add("status-reschedule");
-      tag.textContent = "RESCHEDULE";
-      headline.textContent = r.summary;
-      detail.textContent = r.desiredConflicts.join(" · ");
+      const used = this.config.partners.find((p) => this.partnerState[p.id].exceptionId);
+      tag.textContent = "TIME FOUND";
+      headline.textContent = `${r.nearestWindow.startLocal}–${r.nearestWindow.endLocal}, ${prettyDate(r.date)}`;
+      detail.textContent = used
+        ? `${used.shortName}'s exception: ${this.partnerState[used.id].answer.exceptionLabel}.`
+        : `${r.desiredStartLocal} does not fit. ${r.desiredConflicts.join(" · ")}`;
     } else if (r.overallStatus === "no_window") {
       banner.classList.add("status-no_window");
-      tag.textContent = "NO WINDOW";
-      headline.textContent = "No safe window in this forecast";
-      detail.textContent = r.desiredConflicts.join(" · ") || r.summary;
+      const blocker = this.config.partners.find((p) => r.blockers.includes(p.id));
+      tag.textContent = "NO COMMON TIME";
+      headline.textContent = `No common time, ${prettyDate(r.date)}`;
+      detail.textContent =
+        (r.limits.finishBy ? `You must finish by ${r.limits.finishBy}. ` : "") +
+        (r.limits.notBefore ? `You cannot start before ${r.limits.notBefore}. ` : "") +
+        r.desiredConflicts.join(" · ") +
+        (blocker && this.partnerState[blocker.id].terms?.exceptions.length ? `. ${blocker.shortName} lists exceptions: ask with AI, or see ${blocker.shortName}'s site.` : "");
     } else {
-      tag.textContent = "UNKNOWN / UNCONFIRMED";
+      tag.textContent = "UNCONFIRMED";
       headline.textContent = r.summary;
       detail.textContent = this.weatherError
         ? `Weather unavailable (${this.weatherError}).`
-        : "Silence, declined cards, errors, stale terms (>30 days), and missing forecasts never count as agreement.";
+        : "No answer is never a yes.";
     }
   }
 
@@ -473,22 +615,22 @@ export class FieldApp {
       const pill = document.createElement("span");
       const status = st.decision === "awaiting" ? "awaiting" : st.answer?.status || "unknown";
       pill.className = `pill pill-${status}`;
-      pill.textContent = status.replace("_", " ");
+      pill.textContent = { awaiting: "not asked", windows: st.exceptionId ? "exception" : "answered", no_window: "no time", not_affected: "not affected", unknown: "no answer" }[status];
       top.append(titleBox, pill);
 
       const payDiv = document.createElement("div");
       payDiv.className = "consent-payload";
-      payDiv.textContent = `Sends: cell=${payload.cell} · ${payload.date} · ${payload.start} · ${payload.durationMin}m`;
+      payDiv.textContent = `Sends only: field cell ${payload.cell}, ${prettyDate(payload.date)}, ${payload.start}, ${payload.durationMin} min`;
 
       const ansDiv = document.createElement("div");
       ansDiv.className = "partner-answer";
       if (st.decision === "awaiting") {
-        ansDiv.textContent = "Waiting for consent. No request sent.";
+        ansDiv.textContent = "Not contacted.";
       } else if (st.answer) {
         if (st.answer.status === "windows" && st.answer.windows?.[0]) {
-          ansDiv.textContent = `Allowed: ${st.answer.windows[0].startLocal}–${st.answer.windows[0].endLocal} (${st.answer.reason})`;
+          ansDiv.textContent = `${st.answer.windows[0].durationMin >= 1440 ? "Any hour" : `${st.answer.windows[0].startLocal}–${st.answer.windows[0].endLocal}`}: ${st.answer.reason}.`;
         } else if (st.answer.status === "not_affected") {
-          ansDiv.textContent = "Not affected — cell is outside notice block.";
+          ansDiv.textContent = "Not affected. Your field is outside this notice zone.";
         } else {
           ansDiv.textContent = st.answer.reason || st.answer.status;
         }
@@ -499,7 +641,7 @@ export class FieldApp {
       const allowBtn = document.createElement("button");
       allowBtn.type = "button";
       allowBtn.className = "btn-allow";
-      allowBtn.textContent = st.decision === "allowed" ? "Re-check" : "Allow check";
+      allowBtn.textContent = st.decision === "allowed" ? "Check again" : "Allow";
       allowBtn.addEventListener("click", () => this.allowPartner(p.id));
 
       const declineBtn = document.createElement("button");
@@ -514,7 +656,7 @@ export class FieldApp {
       siteLink.rel = "noopener noreferrer";
       siteLink.className = "btn-chip";
       siteLink.style.textDecoration = "none";
-      siteLink.textContent = "Notices ↗";
+      siteLink.textContent = `${p.shortName}'s site`;
 
       btns.append(allowBtn, declineBtn, siteLink);
       card.append(top, payDiv, ansDiv, btns);
@@ -527,10 +669,10 @@ export class FieldApp {
     if (this.mapFullRegion) {
       return { x: 0, y: 0, w: W, h: H, scale: 1 };
     }
-    let minC = 28;
-    let maxC = 50;
-    let minR = 16;
-    let maxR = 26;
+    let minC = 10;
+    let maxC = 27;
+    let minR = 21;
+    let maxR = 30;
     if (isValidCellId(this.plan.cell)) {
       const [r, c] = parseId(this.plan.cell);
       minR = Math.min(minR, r - 3);
@@ -680,7 +822,10 @@ export class FieldApp {
         lbl.setAttribute("font-family", "ui-monospace, monospace");
         lbl.setAttribute("font-weight", "700");
         lbl.setAttribute("fill", "#1a211b");
-        lbl.textContent = `Your field (${this.plan.cell})`;
+        lbl.setAttribute("stroke", "#f5f0e4");
+        lbl.setAttribute("stroke-width", String(4 * fontScale));
+        lbl.setAttribute("paint-order", "stroke");
+        lbl.textContent = `Your field, ${this.plan.cell}`;
         svg.appendChild(lbl);
       }
 
@@ -745,7 +890,7 @@ export class FieldApp {
           const collapsed = document.createElement("div");
           collapsed.className = "ribbon-row ribbon-collapsed";
           const span = document.createElement("span");
-          span.textContent = `${r.timeline[i].localHour}–${r.timeline[j].localHour} closed (${j - i + 1} hours)`;
+          span.textContent = `${r.timeline[i].localHour} to ${r.timeline[j].localHour}: no`;
           collapsed.appendChild(span);
           rows.push(collapsed);
           i = j + 1;
@@ -772,7 +917,7 @@ export class FieldApp {
         const st = slot.beekeepers[p.id] || "unknown";
         b.className = `rb-band band-${st}`;
         b.textContent =
-          st === "open" ? "OPEN" : st === "partial" ? "PART" : st === "blocked" ? "CLOSED" : st === "not_affected" ? "N/A" : "UNKNOWN";
+          st === "open" ? "yes" : st === "partial" ? "part" : st === "blocked" ? "no" : st === "not_affected" ? "free" : "?";
         row.appendChild(b);
       }
 
@@ -788,13 +933,16 @@ export class FieldApp {
       const resCell = document.createElement("span");
       if (!r.allResponded || !r.weatherOk) {
         resCell.className = "rb-result res-unknown";
-        resCell.textContent = "UNCONF";
+        resCell.textContent = "?";
       } else if (slot.common) {
         resCell.className = "rb-result res-common";
-        resCell.textContent = "WINDOW";
+        resCell.textContent = "OK";
       } else if (slot.isDesired) {
         resCell.className = "rb-result res-desired-bad";
-        resCell.textContent = "NOT NOW";
+        resCell.textContent = "your wish";
+      } else if (!slot.withinLimits) {
+        resCell.className = "rb-result res-no";
+        resCell.textContent = "not you";
       } else {
         resCell.className = "rb-result res-no";
         resCell.textContent = "—";
@@ -807,10 +955,9 @@ export class FieldApp {
 
     body.replaceChildren(...rows);
     const desiredEl = body.querySelector(".is-desired");
-    if (desiredEl) {
-      body.scrollTop = Math.max(0, desiredEl.offsetTop - body.offsetTop - 8);
-    } else if (firstCommonEl) {
-      body.scrollTop = Math.max(0, firstCommonEl.offsetTop - body.offsetTop - 8);
+    const focusEl = firstCommonEl || desiredEl;
+    if (focusEl) {
+      body.scrollTop = Math.max(0, focusEl.offsetTop - body.offsetTop - 30);
     }
   }
 
@@ -823,12 +970,12 @@ export class FieldApp {
     if (!r || !r.allResponded || !r.weatherOk) {
       const p = document.createElement("p");
       p.className = "meta";
-      p.textContent = "Approve all three beekeeper cards and wait for weather to unlock common windows.";
+      p.textContent = "Times appear here once every beekeeper has answered.";
       list.replaceChildren(p);
     } else if (r.commonWindows.length === 0) {
       const p = document.createElement("p");
       p.className = "partner-answer";
-      p.textContent = "No safe window in this forecast";
+      p.textContent = `No common time on ${prettyDate(r.date)}.`;
       list.replaceChildren(p);
     } else {
       const nodes = r.commonWindows.map((w) => {
@@ -838,7 +985,7 @@ export class FieldApp {
         time.textContent = `${w.startLocal}–${w.endLocal}`;
         const sub = document.createElement("span");
         sub.className = "meta";
-        sub.textContent = `${w.durationMin} min on ${r.date}`;
+        sub.textContent = `${prettyDate(r.date)}, any ${r.durationMin} minutes in it`;
         const sendRow = document.createElement("div");
         sendRow.className = "partner-btns";
         for (const p of this.config.partners) {
@@ -847,14 +994,14 @@ export class FieldApp {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "btn-allow";
-          btn.textContent = `Notify ${p.shortName}`;
+          btn.textContent = `Leave a notice for ${p.shortName}`;
           btn.addEventListener("click", () => this.openNoticeWindow(p, w));
           sendRow.appendChild(btn);
         }
         if (sendRow.children.length === 0) {
           const na = document.createElement("span");
           na.className = "meta";
-          na.textContent = "No affected apiaries in this cell.";
+          na.textContent = "No beekeeper needs a notice for this cell.";
           sendRow.appendChild(na);
         }
         box.append(time, sub, sendRow);
@@ -868,7 +1015,7 @@ export class FieldApp {
         ...this.receipts.map((rc) => {
           const div = document.createElement("div");
           div.className = "receipt-item";
-          div.textContent = `${rc.partnerName}: notice code ${rc.code} (Demo: saved in this browser. No message was sent to a person.)`;
+          div.textContent = `${rc.partnerName} saved your notice: ${rc.code}. Demo only, no person was messaged.`;
           return div;
         })
       );
@@ -884,6 +1031,8 @@ export class FieldApp {
     url.searchParams.set("end", win.endLocal);
     url.searchParams.set("durationMin", String(this.plan.durationMin));
     url.searchParams.set("requestId", this.plan.requestId);
+    const used = this.partnerState[partner.id].exceptionId;
+    if (used) url.searchParams.set("exception", used);
     window.open(url.toString(), `bys_notice_${partner.id}`, "width=540,height=560");
   }
 
@@ -901,6 +1050,32 @@ export class FieldApp {
         this.renderCommonWindows();
       }
     });
+  }
+
+  /** Show the saved log of a real conversation, for visitors without an AI key. */
+  async showRecordedRun() {
+    const dialog = document.querySelector("#run-dialog");
+    const steps = document.querySelector("#run-steps");
+    const meta = document.querySelector("#run-meta");
+    dialog.showModal();
+    try {
+      const run = await (await fetch("./recorded-run.json")).json();
+      meta.textContent = `Recorded on ${run.date} with ${run.model}. Waiting time removed. The rules and forecast were those of that day.`;
+      steps.replaceChildren(
+        ...run.steps.map((step) => {
+          const el = document.createElement("div");
+          el.className = `run-step run-${step.who}`;
+          const who = document.createElement("strong");
+          who.textContent = { farmer: "Farmer", assistant: "Assistant", card: "Permission card", page: "Checked by code" }[step.who] || step.who;
+          const text = document.createElement("p");
+          text.textContent = step.text;
+          el.append(who, text);
+          return el;
+        })
+      );
+    } catch {
+      meta.textContent = "The recording could not be loaded.";
+    }
   }
 
   async runCheckWithoutAi() {
@@ -976,6 +1151,8 @@ export class FieldApp {
   bindEvents() {
     const q = (s) => document.querySelector(s);
     q("#btn-check-no-ai")?.addEventListener("click", () => this.runCheckWithoutAi());
+    q("#btn-watch-run")?.addEventListener("click", () => this.showRecordedRun());
+    q("#btn-close-run")?.addEventListener("click", () => q("#run-dialog").close());
     q("#btn-recheck-weather")?.addEventListener("click", () => this.loadWeather());
     q("#btn-toggle-map-zoom")?.addEventListener("click", () => {
       this.mapFullRegion = !this.mapFullRegion;
@@ -988,6 +1165,8 @@ export class FieldApp {
     q("#plan-date")?.addEventListener("change", (e) => this.setPlan({ date: e.target.value }));
     q("#plan-start")?.addEventListener("change", (e) => this.setPlan({ start: e.target.value }));
     q("#plan-duration")?.addEventListener("change", (e) => this.setPlan({ durationMin: Number(e.target.value) }));
+    q("#plan-not-before")?.addEventListener("change", (e) => this.setPlan({ notBefore: e.target.value }));
+    q("#plan-finish-by")?.addEventListener("change", (e) => this.setPlan({ finishBy: e.target.value }));
     q("#thr-wind")?.addEventListener("input", (e) => this.setPlan({ maxWindKmh: Number(e.target.value) }));
     q("#thr-rain")?.addEventListener("input", (e) => this.setPlan({ maxPrecipMm: Number(e.target.value) }));
 
@@ -996,19 +1175,19 @@ export class FieldApp {
       const msg = q("#local-gps-msg");
       const m = raw.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
       if (!m) {
-        if (msg) msg.textContent = "Use format: 39.95, -96.05";
+        if (msg) msg.textContent = "Use this format: latitude, longitude";
         return;
       }
       const lat = Number(m[1]);
       const lon = Number(m[2]);
       if (!inRegion(lat, lon)) {
-        if (msg) msg.textContent = `Outside demo region (${REGION.south}–${REGION.north}°N, ${REGION.west}–${REGION.east}°E).`;
+        if (msg) msg.textContent = `Outside the demo region (${REGION_LABEL}).`;
         return;
       }
       const cid = cellIdOf(lat, lon);
       q("#local-gps").value = "";
       this.setPlan({ cell: cid });
-      if (msg) msg.textContent = `Converted locally to coarse cell ${cid} and cleared.`;
+      if (msg) msg.textContent = `Turned into field cell ${cid} on this device, then cleared.`;
     });
 
     q("#gen-form")?.addEventListener("submit", (e) => {
