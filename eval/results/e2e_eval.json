@@ -1,0 +1,112 @@
+{
+  "urls": {
+    "field": "https://before-you-spray.vercel.app/",
+    "ada": "https://ada-bees.vercel.app/",
+    "tomas": "https://tomas-bees.vercel.app/",
+    "june": "https://june-bees.vercel.app/"
+  },
+  "passed": 18,
+  "failed": 1,
+  "checks": [
+    {
+      "name": "zero_requests_before_consent",
+      "ok": true,
+      "detail": "hits=0"
+    },
+    {
+      "name": "keyboard_focus_works",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop_no_horizontal_overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gps_cleared_after_local_conversion",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "private_notes_absent_from_outgoing_payload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "decline_stays_unknown",
+      "ok": true,
+      "detail": "UNKNOWN / UNCONFIRMED"
+    },
+    {
+      "name": "june_not_affected_west_cell",
+      "ok": true,
+      "detail": "Not affected — cell is outside this apiary's notice block."
+    },
+    {
+      "name": "still_unknown_with_one_declined",
+      "ok": true,
+      "detail": "UNKNOWN / UNCONFIRMED"
+    },
+    {
+      "name": "all_three_responded_banner_updates",
+      "ok": true,
+      "detail": "RESCHEDULE SUGGESTED: 14:00 does not fit. Earliest common window: 17:37–22:30."
+    },
+    {
+      "name": "tight_wind_recalculates_ribbon",
+      "ok": true,
+      "detail": "banner=NO WINDOW"
+    },
+    {
+      "name": "east_cell_activates_june",
+      "ok": true,
+      "detail": "Allowed: 17:07–21:30 (needs 12h notice (from 2026-12-29T02:18); after 17:07 (sunset); latest 21:30)"
+    },
+    {
+      "name": "generator_downloads_zip_without_coords",
+      "ok": true,
+      "detail": "e2e_test_bees_bees.zip"
+    },
+    {
+      "name": "notice_saved_on_ada_origin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reverse_check_sees_saved_notice",
+      "ok": true,
+      "detail": "1 spray notice(s) saved in this browser affect Ada's Apiary's notice cells."
+    },
+    {
+      "name": "mobile_360_no_horizontal_overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tomas_loads",
+      "ok": true,
+      "detail": "Tomas's Clover & Hive — Spray Notice Journal"
+    },
+    {
+      "name": "june_loads",
+      "ok": true,
+      "detail": "June's Ridge Apiaries — Spray Notice Journal"
+    },
+    {
+      "name": "no_page_errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no_unexpected_console_errors",
+      "ok": false,
+      "detail": "Failed to load resource: the server responded with a status of 404 ()"
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "pageErrors": [],
+  "timestamp": "2026-12-28T20:18:18.618Z"
+}

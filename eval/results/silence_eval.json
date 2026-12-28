@@ -1,0 +1,64 @@
+{
+  "totalCases": 8,
+  "passed": 8,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "consent_declined",
+      "bkStatus": "unknown",
+      "overallStatus": "unknown",
+      "allResponded": false,
+      "passed": true
+    },
+    {
+      "name": "network_timeout",
+      "bkStatus": "unknown",
+      "overallStatus": "unknown",
+      "allResponded": false,
+      "passed": true
+    },
+    {
+      "name": "http_404",
+      "bkStatus": "unknown",
+      "overallStatus": "unknown",
+      "allResponded": false,
+      "passed": true
+    },
+    {
+      "name": "malformed_json",
+      "bkStatus": "unknown",
+      "overallStatus": "unknown",
+      "allResponded": false,
+      "passed": true
+    },
+    {
+      "name": "stale_terms_31d",
+      "bkStatus": "unknown",
+      "overallStatus": "unknown",
+      "allResponded": false,
+      "passed": true
+    },
+    {
+      "name": "wrong_requestId",
+      "bkStatus": "unknown",
+      "overallStatus": "unknown",
+      "allResponded": false,
+      "passed": true
+    },
+    {
+      "name": "missing_sunset",
+      "bkStatus": "unknown",
+      "overallStatus": "unknown",
+      "allResponded": false,
+      "passed": true
+    },
+    {
+      "name": "forbidden_coord_key",
+      "bkStatus": "unknown",
+      "overallStatus": "unknown",
+      "allResponded": false,
+      "passed": true
+    }
+  ],
+  "timestamp": "2026-12-28T20:12:02.213Z"
+}

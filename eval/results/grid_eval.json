@@ -1,0 +1,26 @@
+{
+  "seed": 20261229,
+  "region": {
+    "south": 39,
+    "north": 41,
+    "west": -98,
+    "east": -94
+  },
+  "gridRows": 45,
+  "gridCols": 68,
+  "cellHeightKm": 5,
+  "cellWidthKmSouth": 5.156,
+  "cellWidthKmNorth": 5.008,
+  "hivesTested": 12,
+  "totalPointsTested": 1101439,
+  "pointsWithin3Miles": 333980,
+  "missedWithin3Miles": 0,
+  "pointsInPublishedBlock": 1101439,
+  "falsePositivesOver3Miles": 767459,
+  "falsePositiveShareOfAlerts": 0.6968,
+  "indistinguishabilityTrials": 5000,
+  "indistinguishabilityMatches": 5000,
+  "publishedBlockAreaKm2Approx": 228.7,
+  "centerCellAreaKm2Approx": 25.4,
+  "timestamp": "2026-12-28T20:11:37.596Z"
+}
