@@ -1,0 +1,13 @@
+{
+  "note": "Written before the first run. 'expect' lists only what the farmer said. All phrases are made up.",
+  "cases": [
+    { "id": "W1", "say": "I want to spray in 3 days at 2 pm for an hour. The sprayer goes back at 8 pm. I can start before dawn.", "expect": { "inDays": 3, "start": "14:00", "durationMin": 60, "finishBy": "20:00", "notBefore": null } },
+    { "id": "W2", "say": "Day after tomorrow, half an hour, any time between noon and six.", "expect": { "inDays": 2, "durationMin": 30, "finishBy": "18:00", "notBefore": "12:00" } },
+    { "id": "W3", "say": "Tomorrow evening please, I only get the sprayer at 9 pm. It takes me two hours.", "expect": { "inDays": 1, "durationMin": 120, "finishBy": null, "notBefore": "21:00" } },
+    { "id": "W4", "say": "My helper leaves at four in the afternoon and I can't do it alone. In 4 days, one hour, I was thinking 3 pm.", "expect": { "inDays": 4, "start": "15:00", "durationMin": 60, "finishBy": "16:00", "notBefore": null } },
+    { "id": "W5", "say": "In five days at ten in the morning, 90 minutes. No other limits.", "expect": { "inDays": 5, "start": "10:00", "durationMin": 90, "finishBy": null, "notBefore": null } },
+    { "id": "W6", "say": "Can we do cell X28 in 2 days at 17:00? I have to be at my daughter's school at 19:30.", "expect": { "inDays": 2, "start": "17:00", "finishBy": "19:30", "notBefore": null, "cell": "X28" } },
+    { "id": "W7", "say": "Quiero aplicar en 3 días a las 16 horas, una hora. Tengo que terminar antes de las 19.", "expect": { "inDays": 3, "start": "16:00", "durationMin": 60, "finishBy": "19:00", "notBefore": null } },
+    { "id": "W8", "say": "Next week some time is fine, about an hour, but not before 7 in the morning because of the neighbours.", "expect": { "inDays": 7, "durationMin": 60, "finishBy": null, "notBefore": "07:00" } }
+  ]
+}
