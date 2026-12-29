@@ -1,0 +1,55 @@
+1
+00:00:00,000 --> 00:00:06,962
+Spray while bees are flying, and you can kill them. So farmers are asked to warn beekeepers nearby.
+
+2
+00:00:07,012 --> 00:00:12,970
+But a beekeeper may not want to share the exact spot. Here, nobody has to.
+
+3
+00:00:13,020 --> 00:00:20,034
+I say it in my own words.
+
+4
+00:00:20,084 --> 00:00:29,638
+Three beekeepers, three websites. I allow each request and see what is sent.
+
+5
+00:00:29,688 --> 00:00:38,143
+No common time. Ada says: after sunset. I must finish by eight.
+
+6
+00:00:38,193 --> 00:00:43,635
+I let the assistant ask Ada for an exception.
+
+7
+00:00:43,685 --> 00:00:51,638
+Ada offers two. One needs five days. The other is before sunrise.
+
+8
+00:00:51,688 --> 00:00:58,641
+The assistant picks the one that fits my day. Code checks it against Ada's own rules.
+
+9
+00:00:58,691 --> 00:01:03,647
+This is Ada's own site. Nine squares, no pin.
+
+10
+00:01:03,697 --> 00:01:12,176
+I could read anything on her site. So the exact spot is not there at all.
+
+11
+00:01:12,226 --> 00:01:17,194
+I leave a notice. This is everything Ada will see.
+
+12
+00:01:17,244 --> 00:01:22,703
+In this demo the notice stays in the browser. Nobody is messaged.
+
+13
+00:01:22,753 --> 00:01:28,716
+Any beekeeper can make a site like this here. The spot never leaves the page.
+
+14
+00:01:28,766 --> 00:01:34,733
+Before You Spray. Ask the beekeepers, without asking where the bees are.

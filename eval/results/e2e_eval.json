@@ -51,12 +51,12 @@
     {
       "name": "all_three_responded_banner_updates",
       "ok": true,
-      "detail": "TIME FOUND: 20:33–23:30, Thursday 31 December"
+      "detail": "TIME FOUND: 20:33–23:30, Friday 1 January"
     },
     {
       "name": "own_limit_gives_no_common_time",
       "ok": true,
-      "detail": "NO COMMON TIME No common time, Thursday 31 December You must finish by 20:00. Ada: after 20:33 (sunset + 30 min); until 23:30. Ada lists exceptions: ask with AI, or see Ada's site."
+      "detail": "NO COMMON TIME No common time, Friday 1 January You must finish by 20:00. Ada: after 20:33 (sunset + 30 min); until 23:30. Ada lists exceptions: ask with AI, or see Ada's site."
     },
     {
       "name": "tight_wind_recalculates_ribbon",
@@ -81,7 +81,7 @@
     {
       "name": "ledger_names_the_exception",
       "ok": true,
-      "detail": "ADA-874DL3\tP27\t2027-01-02\t04:00–05:00\tBefore sunrise, while the bees are still inside, with 48 hours' notice"
+      "detail": "ADA-9P4HVF\tP27\t2027-01-02\t04:00–05:00\tBefore sunrise, while the bees are still inside, with 48 hours' notice"
     },
     {
       "name": "reverse_check_sees_saved_notice",
@@ -116,5 +116,5 @@
   ],
   "consoleErrors": [],
   "pageErrors": [],
-  "timestamp": "2026-12-29T00:26:29.087Z"
+  "timestamp": "2026-12-29T05:24:05.427Z"
 }

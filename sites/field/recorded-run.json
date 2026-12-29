@@ -4,27 +4,27 @@
   "steps": [
     {
       "who": "farmer",
-      "text": "I want to spray in 3 days at 2 pm for an hour. The sprayer goes back at 8 pm. I can start before dawn."
+      "text": "I want to spray on Friday at 2 pm for an hour. The sprayer goes back at 8 pm. I can start before dawn."
     },
     {
       "who": "card",
-      "text": "Contact Ada's Apiary on your behalf?\n“R-EDKM7GWG cell P27, 2026-12-31, start 14:00, 60 min. Does this fit your rule?”\n✓ Allowed"
+      "text": "Contact Ada's Apiary on your behalf?\n“R-8JW056CI cell P27, 2027-01-01, start 14:00, 60 min. Does this fit your rule?”\n✓ Allowed"
     },
     {
       "who": "card",
-      "text": "Contact Tomas's Clover & Hive on your behalf?\n“R-EDKM7GWG cell P27, 2026-12-31, start 14:00, 60 min. Does this fit your rule?”\n✓ Allowed"
+      "text": "Contact Tomas's Clover & Hive on your behalf?\n“R-8JW056CI cell P27, 2027-01-01, start 14:00, 60 min. Does this fit your rule?”\n✓ Allowed"
     },
     {
       "who": "card",
-      "text": "Contact June's Ridge Apiaries on your behalf?\n“R-EDKM7GWG cell P27, 2026-12-31, start 14:00, 60 min. Does this fit your rule?”\n✓ Allowed"
+      "text": "Contact June's Ridge Apiaries on your behalf?\n“R-8JW056CI cell P27, 2027-01-01, start 14:00, 60 min. Does this fit your rule?”\n✓ Allowed"
     },
     {
       "who": "assistant",
-      "text": "No common time on Thursday 31 December. Ada's rule (spray only after 20:33, sunset + 30 min) clashes with your 20:00 finish-by limit. June is unaffected and Tomas allows any hour.\n\nMay I ask Ada whether she can make an exception?"
+      "text": "No common time for Friday at 2 pm. Ada's rule requires spraying after 20:33 (sunset + 30 min), but your sprayer must go back at 8 pm, so the window clashes with your finish-by time. Tomas has no issue and June is not affected.\n\nMay I ask Ada whether she can make an exception?"
     },
     {
       "who": "page",
-      "text": "NO COMMON TIME No common time, Thursday 31 December You must finish by 20:00. Ada: after 20:33 (sunset + 30 min); until 23:30. Ada lists exceptions: ask with AI, or see Ada's site."
+      "text": "NO COMMON TIME No common time, Friday 1 January You must finish by 20:00. Ada: after 20:33 (sunset + 30 min); until 23:30. Ada lists exceptions: ask with AI, or see Ada's site."
     },
     {
       "who": "farmer",
@@ -32,15 +32,15 @@
     },
     {
       "who": "card",
-      "text": "Contact Ada's Apiary on your behalf?\n“R-EDKM7GWG cell P27, 2026-12-31, 60 min. Can you make an exception?”\n✓ Allowed"
+      "text": "Contact Ada's Apiary on your behalf?\n“R-8JW056CI cell P27, 2027-01-01, 60 min. Can you make an exception?”\n✓ Allowed"
     },
     {
       "who": "assistant",
-      "text": "Spray Thursday 31 December 04:00–05:00. Ada's before-dawn exception lets you go while bees are indoors; you give 48 hours' notice, and it fits your sprayer returning 20:00. Her closed-hives option needs 5 days' notice, so it was not possible. The product label and local law come first."
+      "text": "Friday 1 January, 04:00-05:44 works. It uses Ada's before-dawn exception: spray before sunrise, while the bees are still inside, with 48 hours' notice. Her other exception (any hour with hives closed) didn't fit because it needs 120 hours' notice, not possible before 2027-01-03. The product label and local law come first."
     },
     {
       "who": "page",
-      "text": "TIME FOUND 04:00–05:43, Thursday 31 December Ada's exception: Before sunrise, while the bees are still inside, with 48 hours' notice."
+      "text": "TIME FOUND 04:00–05:44, Friday 1 January Ada's exception: Before sunrise, while the bees are still inside, with 48 hours' notice."
     }
   ]
 }
