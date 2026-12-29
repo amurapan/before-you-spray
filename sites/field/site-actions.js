@@ -1,4 +1,6 @@
-import { App } from "./app.js";
+import { App, dropInventedStart } from "./app.js";
+
+const farmerText = () => [...document.querySelectorAll("#ns-msgs .ns-msg.user")].map((el) => el.textContent).join("\n");
 
 export function registerActions(actions) {
   actions.register({
@@ -22,7 +24,9 @@ export function registerActions(actions) {
     },
     execute: async (args) => {
       if (!App.page) throw new Error("Page not ready.");
-      return App.page.setPlan(args);
+      const { patch, note } = dropInventedStart(args, farmerText());
+      const result = App.page.setPlan(patch);
+      return note ? { ...result, note } : result;
     },
   });
 

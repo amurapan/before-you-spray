@@ -32,6 +32,33 @@ export function resolveDay(text, today) {
   return addDays(today, ahead);
 }
 
+const HOUR_WORDS = {
+  noon: 12, midday: 12, mediodía: 12, mediodia: 12, midnight: 0, medianoche: 0,
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12,
+};
+
+/** Did the farmer name this hour, in digits or words? Counts of days, hours or km are not times. */
+export function namesHour(text, hhmm) {
+  const hour = Number(String(hhmm).split(":")[0]);
+  const words = Object.keys(HOUR_WORDS).join("|");
+  const t = String(text).toLowerCase()
+    .replace(/\d{4}-\d{2}-\d{2}/g, " ")
+    .replace(new RegExp(`(?<![\\p{L}\\d:.])(\\d+|${words})[ -]*(days?|hours?|hrs?|minutes?|mins?|km|días?|dias?|minutos?)(?![\\p{L}])`, "gu"), " ");
+  for (const m of t.matchAll(new RegExp(`(?<![\\p{L}\\d:.])(?:(\\d{1,2})(?!\\d)|(${words})(?![\\p{L}]))`, "gu"))) {
+    const said = m[1] !== undefined ? Number(m[1]) : HOUR_WORDS[m[2]];
+    if (said === hour || (said <= 12 && said % 12 === hour % 12)) return true;
+  }
+  return false;
+}
+
+/** A model once turned "I can start before dawn" into "not before 05:00". Keep that limit only if the farmer named the hour. */
+export function dropInventedStart(patch, farmerText) {
+  if (!patch?.notBefore || !farmerText || namesHour(farmerText, patch.notBefore)) return { patch, note: null };
+  const { notBefore, ...rest } = patch;
+  return { patch: rest, note: `notBefore ${notBefore} was not used: the farmer named no such hour. Go on without it.` };
+}
+
 export function prettyDate(iso) {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 }

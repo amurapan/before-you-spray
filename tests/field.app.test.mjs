@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FieldApp, resolveDay } from "../sites/field/app.js";
+import { FieldApp, dropInventedStart, namesHour, resolveDay } from "../sites/field/app.js";
 import { FIELD_CONFIG } from "../sites/field/config.js";
 import { addDays, evaluateException, formatLocalDate, localToUtcMs } from "../packages/core/windows.mjs";
 import { validateTerms } from "../packages/core/terms.mjs";
@@ -45,6 +45,22 @@ test("days in the farmer's words become dates in code", () => {
   assert.equal(resolveDay("in 3 days", mon), "2026-12-31");
   assert.equal(resolveDay("2026-12-31", mon), "2026-12-31");
   assert.equal(resolveDay("when the moon is full", mon), null);
+});
+
+test("a start limit is kept only when the farmer named that hour", () => {
+  for (const set of ["words", "words_heldout"]) {
+    for (const c of JSON.parse(readFileSync(`eval/${set}.json`, "utf8")).cases) {
+      if (c.expect.notBefore) assert.equal(namesHour(c.say, c.expect.notBefore), true, c.id);
+    }
+  }
+  const video = "I want to spray on Thursday at 2 pm for an hour. The sprayer goes back at 8 pm. I can start before dawn.";
+  assert.deepEqual(dropInventedStart({ start: "14:00", notBefore: "05:00" }, video).patch, { start: "14:00" });
+  assert.match(dropInventedStart({ notBefore: "05:00" }, video).note, /not used/);
+  assert.equal(namesHour("In 5 days for two hours, wind 10 km/h, cell X28", "05:00"), false);
+  assert.equal(namesHour("In 5 days for two hours, wind 10 km/h, cell X28", "14:00"), false);
+  assert.equal(namesHour("after 18:30", "18:30"), true);
+  assert.equal(namesHour("después de las 7", "19:00"), true);
+  assert.equal(dropInventedStart({ notBefore: "" }, video).patch.notBefore, "");
 });
 
 test("no common time, then Ada's published exception solves it", async () => {

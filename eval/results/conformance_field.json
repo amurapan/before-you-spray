@@ -1,7 +1,7 @@
 {
   "url": "https://before-you-spray.vercel.app/",
   "check_version": "1.0.0",
-  "checked_at": "2026-12-28T22:01:57.615Z",
+  "checked_at": "2026-12-29T00:26:02.391Z",
   "result": "PASS",
   "retry": false,
   "summary": "Result: PASS. The files and the page meet the Stage 1 criteria. The check skipped the real model request (no key was set), so it didn't confirm that a real model accepts the page's requests.",
@@ -486,7 +486,7 @@
       {
         "try": 1,
         "outcome": "finished",
-        "ms": 12210
+        "ms": 16185
       }
     ],
     "real_request": {

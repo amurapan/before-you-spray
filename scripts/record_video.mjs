@@ -82,7 +82,7 @@ await page.waitForTimeout(1200);
 cuts.push({ from, to: now(), text: "I say it in my own words." });
 const a = await say(first);
 steps.push({ who: "farmer", text: first });
-for (const c of a.cards) steps.push({ who: "card", text: c.split("\n").filter((l) => l.trim() && !/^(Allow|Always allow|Decline)$/.test(l) && !/tokens/.test(l)).join("\n") });
+for (const c of a.cards) steps.push({ who: "card", text: c.split("\n").filter((l) => l.trim() && !/^(Allow|Always allow|Decline)$/.test(l) && !/tokens/.test(l)).join("\n").replace(/^🔗\s*/u, "") + "\n✓ Allowed" });
 steps.push({ who: "assistant", text: a.reply }, { who: "page", text: a.banner });
 await top(page, 262);
 await page.locator("#ns-msgs").evaluate((el) => { el.scrollTop = el.scrollHeight; });
@@ -96,7 +96,7 @@ await page.locator("#ns-input").pressSequentially(second, { delay: 60 });
 cuts.push({ from, to: now(), text: "I let the assistant ask Ada for an exception." });
 const b = await say(second);
 steps.push({ who: "farmer", text: second });
-for (const c of b.cards) steps.push({ who: "card", text: c.split("\n").filter((l) => l.trim() && !/^(Allow|Always allow|Decline)$/.test(l) && !/tokens/.test(l)).join("\n") });
+for (const c of b.cards) steps.push({ who: "card", text: c.split("\n").filter((l) => l.trim() && !/^(Allow|Always allow|Decline)$/.test(l) && !/tokens/.test(l)).join("\n").replace(/^🔗\s*/u, "") + "\n✓ Allowed" });
 steps.push({ who: "assistant", text: b.reply }, { who: "page", text: b.banner });
 await top(page, 262);
 await page.locator("#ns-msgs").evaluate((el) => { el.scrollTop = el.scrollHeight; });
@@ -105,6 +105,11 @@ await hold(page, "The assistant picks the one that fits my day. Code checks it a
 await page.screenshot({ path: `${SHOTS}/03-time-found.png` });
 
 const ok = /TIME FOUND/.test(b.banner);
+if (!ok) {
+  console.log(JSON.stringify({ ok, steps }, null, 1));
+  await browser.close();
+  process.exit(1); // a failed run never replaces the saved conversation
+}
 writeFileSync("sites/field/recorded-run.json", JSON.stringify({ date: new Date().toISOString().slice(0, 10), model: stats.model, steps }, null, 2) + "\n");
 
 // Ada's site opens from the farmer's own button. It is shown in the same tab so one recording holds it all.

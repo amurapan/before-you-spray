@@ -34,9 +34,10 @@ With your own AI key, say it in the chat: *"I want to spray in 3 days at 2 pm fo
 
 **Code checks every result.** It computes all dates and times, compares each answer with the beekeeper's published rules, and refuses an exception that is not in them. A farmer could get the same time by filling in the form and reading Ada's page. The agents save that work; they do not get to decide the facts.
 
-Two rules the model cannot break, because code enforces them:
+Three rules the model cannot break, because code enforces them:
 
 - **Only the prepared question leaves the page.** In a test run a model tried to send the farmer's reasons to Ada. The page now blocks any request that holds more than the field cell, day, time and duration.
+- **No invented start limit.** In one run a model turned "I can start before dawn" into "not before 05:00" and turned down a good time. Code now keeps that limit only if the farmer named the hour.
 - **No answer is never a yes.** A declined card, an error, old rules or a missing forecast stay "unconfirmed".
 
 ## Why the hive's spot is on no website
@@ -71,7 +72,7 @@ The farmer's desk has a form for beekeepers. It builds a complete agentic websit
 | Conformance check, 4 live sites | 4 of 4 PASS | |
 | Points within 3 miles of a hive that the nine squares miss | 0 of 336,509 | 72% of the warned area is farther than 3 miles, so some warnings are not needed |
 | Time calculation against a separate minute-by-minute search | 1,200 of 1,200 agree | |
-| Farmer's words turned into the right limits, held-out phrases | 8 of 8 (qwen3.8-27b) | made-up phrases, one run. On the 8 tuning phrases the first run got 6 |
+| Farmer's words turned into the right limits, held-out phrases | 8 of 8 (qwen3.8-27b) | made-up phrases, one run. On the 8 tuning phrases the first run got 6. Run before the invented-limit check was added |
 | Live conversation with an exception, start to finish | recorded in the video | one model family. A smaller model, gpt-oss-20b, did not finish the scene |
 | Browser test on the live sites | 21 of 21 | |
 
