@@ -7,11 +7,11 @@
 
 ## The situation
 
-A farmer wants to spray a field on Friday at 2 pm. Spraying while bees are flying can kill them, so the farmer has to agree on a time with three beekeepers nearby. The beekeepers have different rules, and they may not want to tell strangers where their hives are.
+A farmer wants to spray a field on Saturday at 2 pm. Spraying while bees are flying can kill them, so the farmer has to agree on a time with three beekeepers nearby. The beekeepers have different rules, and they may not want to tell strangers where their hives are.
 
 ## What it does
 
-The farmer writes one sentence. The farmer's agent asks three beekeepers' agents, each on its owner's own website. In our recorded run there was no common time: Ada allows spraying only after sunset, and the sprayer had to be back by 8 pm. With the farmer's permission the agent went back to Ada, asked for an exception, chose the one that fits and explained why the other does not. The result was Friday, 04:00-05:44.
+The farmer writes one sentence. The farmer's agent asks three beekeepers' agents, each on its owner's own website. In our recorded run there was no common time: Ada allows spraying only after sunset, and the sprayer had to be back by 8 pm. With the farmer's permission the agent went back to Ada, asked for an exception, chose the one that fits and explained why the other does not. The result was Saturday, 04:00-05:45.
 
 Most multi-agent systems have one owner. Here every agent has its own owner, who can say no.
 

@@ -45,7 +45,7 @@ The plan, its request id, each beekeeper's answer and each permission live in th
 
 ## Speed
 
-In the recorded run (qwen3.8-27b, free tier, Dec 29) the first message took 10 model calls and 15 seconds of work, the second 7 calls and 16 seconds. Waiting for the free tier's rate limit is not included.
+In a run we timed (qwen3.8-27b, free tier, Dec 29) the first message took 10 model calls and 15 seconds of work, the second 7 calls and 16 seconds. Waiting for the free tier's rate limit is not included.
 
 ## Adding another beekeeper
 

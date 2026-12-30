@@ -18,7 +18,7 @@ But whom do you warn, if a beekeeper does not want to publish where the hives ar
 
 ## What it does
 
-A farmer writes: *"I want to spray on Friday at 2 pm. The sprayer goes back at 8 pm. I can start before dawn."*
+A farmer writes: *"I want to spray on Saturday at 2 pm. The sprayer goes back at 8 pm. I can start before dawn."*
 
 The farmer's agent asks three beekeepers. Each has their own website, rules and agent. Ada only allows spraying after sunset, so there is no common time. With the farmer's permission the agent goes back to Ada and asks for an exception. Ada's agent offers two. One needs five days' notice. The other is before sunrise, while the bees are still inside. The farmer's agent picks the second and says why. Code checks it against Ada's published rules, the forecast and the other beekeepers.
 
