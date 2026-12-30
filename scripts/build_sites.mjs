@@ -51,6 +51,8 @@ function copyCoreLibs(siteDir) {
     cpSync(path.join(ROOT, "packages/core", f), path.join(libDir, f));
   }
   cpSync(path.join(ROOT, "packages/zip/zip.mjs"), path.join(libDir, "zip.mjs"));
+  cpSync(path.join(ROOT, "packages/scene/scene.js"), path.join(libDir, "scene.js"));
+  cpSync(path.join(ROOT, "packages/fonts"), path.join(siteDir, "fonts"), { recursive: true });
   for (const f of ["notices.mjs", "app.mjs", "bridge-factory.mjs", "write-window-factory.mjs"]) {
     cpSync(path.join(ROOT, "packages/beekeeper", f), path.join(libDir, f));
   }
@@ -185,91 +187,40 @@ function buildBeekeeperSite(bk) {
 
   // Stylesheet unique to each apiary's palette, font, and layout
   const p = bk.palette;
-  const layoutCss =
-    bk.layout === "editorial-left"
-      ? `.bk-grid-two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
-         .bk-header { border-bottom: 3px solid ${p.primary}; }`
-      : bk.layout === "ledger-split"
-        ? `.bk-grid-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-           .bk-header { border-left: 6px solid ${p.primary}; padding-left: 16px; background: ${p.panel}; }`
-        : `.bk-grid-two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; }
-           .bk-header { border-top: 4px solid ${p.primary}; border-bottom: 1px solid ${p.border}; }`;
-
-  const stylesCss = `/* ${bk.name} — distinct field journal theme */
-:root {
-  --paper: ${p.paper};
-  --panel: ${p.panel};
-  --ink: ${p.ink};
-  --muted: ${p.muted};
-  --border: ${p.border};
-  --primary: ${p.primary};
-  --accent: ${p.accent};
-}
+  const stylesCss = `/* ${bk.name} */
+@font-face { font-family: "Schibsted Grotesk"; src: url("./fonts/schibsted-grotesk.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+:root { --ink: ${p.ink}; --muted: ${p.muted}; --pale: ${p.paper}; --line: ${p.border}; --own: ${p.primary}; --sun: #ffc81e; }
 *, *::before, *::after { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: ${bk.font};
-  line-height: 1.5;
-}
-.bk-shell { max-width: 1020px; margin: 0 auto; padding: 20px 18px 40px; }
-.bk-nav { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; font-size: 0.88rem; margin-bottom: 16px; }
-.bk-nav a { color: var(--primary); font-weight: 600; text-decoration: none; border-bottom: 1px solid transparent; }
-.bk-nav a:hover, .bk-nav a:focus-visible { border-bottom-color: var(--primary); }
-.bk-nav-links { display: flex; flex-wrap: wrap; gap: 16px; }
-.bk-header { padding: 18px 16px; margin-bottom: 20px; display: flex; gap: 16px; align-items: center; }
-.bk-header h1 { margin: 2px 0 4px; font-size: clamp(1.7rem, 3.6vw, 2.35rem); color: var(--primary); line-height: 1.15; }
-.bk-eyebrow { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-.bk-owner { margin: 0; font-weight: 700; font-size: 1.02rem; color: var(--accent); }
-.bk-card h3 { margin: 16px 0 4px; font-size: 1rem; }
-.bk-exceptions { margin: 0; padding-left: 20px; }
-.bk-exceptions li { margin: 4px 0; }
-.bk-tagline { margin: 4px 0 0; color: var(--muted); font-size: 1rem; }
-.bk-badge { display: inline-block; font-family: ui-monospace, monospace; font-size: 0.72rem; padding: 2px 8px; border: 1px solid var(--border); background: var(--paper); color: var(--muted); border-radius: 2px; }
-.bk-card { background: var(--panel); border: 1px solid var(--border); border-radius: 3px; padding: 18px; margin-bottom: 18px; }
-.bk-card h2 { margin: 0 0 10px; font-size: 1.18rem; color: var(--primary); }
-.bk-rule-big { font-size: clamp(1.25rem, 2.6vw, 1.65rem); font-weight: 700; margin: 6px 0 8px; font-variant-numeric: tabular-nums; }
-.bk-meta { font-family: ui-monospace, monospace; font-size: 0.78rem; color: var(--muted); margin: 4px 0; overflow-wrap: anywhere; }
-.bk-cells { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
-.bk-cells li { background: var(--paper); border: 1px solid var(--border); padding: 5px 8px; text-align: center; border-radius: 2px; }
-.bk-svg-map { width: 100%; height: auto; display: block; background: var(--paper); border: 1px solid var(--border); border-radius: 2px; }
-.bk-table-wrap { overflow-x: auto; }
-table.bk-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-table.bk-table th, table.bk-table td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; font-variant-numeric: tabular-nums; }
-table.bk-table th { background: var(--paper); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-.bk-btn-primary, .bk-btn-secondary {
-  font: inherit; font-size: 0.88rem; font-weight: 600; padding: 7px 14px; border-radius: 3px; cursor: pointer;
-}
-.bk-btn-primary { background: var(--primary); color: #fff; border: 1px solid var(--primary); }
-.bk-btn-secondary { background: var(--panel); color: var(--ink); border: 1px solid var(--border); }
-.bk-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-.bk-demo-note { background: #fcf4e1; border-left: 3px solid var(--accent); padding: 8px 12px; font-size: 0.86rem; color: #3a2b10; margin: 10px 0; }
-.bk-disclaimer { font-weight: 600; font-size: 0.88rem; color: var(--ink); }
-.bk-json { background: var(--paper); border: 1px solid var(--border); padding: 10px; font-size: 0.78rem; overflow-x: auto; max-height: 240px; }
-.bk-footer { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 24px; font-size: 0.86rem; color: var(--muted); }
-.bk-window-header { background: var(--panel); border-bottom: 2px solid var(--primary); padding: 12px 18px; display: flex; gap: 12px; align-items: center; }
-.bk-brand { font-weight: 700; color: var(--primary); font-size: 1.05rem; }
-.bk-window-main { max-width: 560px; margin: 22px auto; padding: 0 16px; }
-.bk-summary-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; background: var(--paper); border: 1px solid var(--border); padding: 12px; margin: 14px 0; font-size: 0.92rem; }
-.bk-summary-dl dt { font-weight: 700; color: var(--muted); }
-.bk-summary-dl dd { margin: 0; font-variant-numeric: tabular-nums; }
-.bk-window-actions { display: flex; gap: 10px; margin-top: 14px; }
-button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-${layoutCss}
-@media (max-width: 760px) {
-  .bk-grid-two { grid-template-columns: 1fr; }
-  .bk-header { flex-direction: column; align-items: flex-start; }
-}
-#agent-app {
-  --ns-primary: ${p.primary};
-  --ns-accent: ${p.accent};
-  --ns-bg: ${p.paper};
-  --ns-panelbg: ${p.panel};
-  --ns-fg: ${p.ink};
-  --ns-muted: ${p.muted};
-  --ns-border: ${p.border};
-}
+body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.5 ${bk.font}; }
+h1, h2, h3 { margin: 0; text-wrap: balance; letter-spacing: -0.03em; line-height: 1.05; font-weight: 800; }
+h2 { font-size: clamp(28px, 3.4vw, 46px); } h3 { font-size: 21px; margin: 30px 0 8px; letter-spacing: -0.01em; }
+a { color: inherit; text-underline-offset: 3px; } :focus-visible { outline: 3px solid #0b57b7; outline-offset: 3px; }
+.bk-shell { width: min(1240px, 100% - 64px); margin-inline: auto; }
+.bk-sky { position: relative; height: min(84svh, 780px); min-height: 540px; overflow: hidden; background: #0a1338; color: #fff; display: flex; flex-direction: column; }
+.bk-sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.bk-sky.is-low { height: 340px; min-height: 0; }
+.bk-nav { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 26px; padding: 24px 32px; font-weight: 600; }
+.bk-nav a { text-decoration: none; } .bk-nav a:hover { text-decoration: underline; } .bk-nav-links { display: flex; flex-wrap: wrap; gap: 26px; }
+.bk-header { position: relative; padding: 10px 32px; max-width: 1120px; }
+.bk-header h1 { font-size: clamp(22px, 2vw, 28px); letter-spacing: -0.02em; } .bk-owner { margin: 4px 0 0; font-weight: 600; }
+.bk-rule-big { font-size: clamp(38px, 5.6vw, 88px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 800; margin: 22px 0 0; text-wrap: balance; }
+.bk-tagline { font-size: 20px; font-weight: 600; margin: 14px 0 0; max-width: 34em; }
+.bk-grid-two { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(28px, 5vw, 80px); align-items: start; }
+.bk-card { padding: clamp(44px, 6vw, 84px) 0; } .bk-grid-two .bk-card { padding-bottom: 20px; } .bk-shell > .bk-card + .bk-card { border-top: 1px solid var(--line); }
+.bk-exceptions { list-style: none; margin: 0; padding: 0; } .bk-exceptions li { border-left: 6px solid var(--own); padding: 4px 0 4px 16px; margin: 12px 0; font-weight: 600; font-size: 19px; }
+.bk-meta { color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+.bk-cells { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; max-width: 270px; } .bk-cells li { background: var(--own); color: #fff; font-weight: 700; padding: 12px 0; text-align: center; }
+.bk-svg-map { width: 100%; height: auto; display: block; background: #17351f; color: #fff; border-radius: 22px; margin-top: 18px; }
+.bk-table-wrap { overflow-x: auto; } .bk-table { width: 100%; border-collapse: collapse; } .bk-table th { text-align: left; color: var(--muted); font-weight: 600; font-size: 15px; } .bk-table th, .bk-table td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); } .bk-table td { font-weight: 600; }
+.bk-btn-primary, .bk-btn-secondary { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 12px 22px; line-height: 1.2; cursor: pointer; display: inline-block; }
+.bk-btn-primary { background: var(--own); color: #fff; } .bk-btn-secondary { background: var(--pale); color: var(--ink); } .bk-btn-row, .bk-window-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+.bk-demo-note { font-weight: 600; margin: 14px 0; } .bk-json { background: #0a1338; color: #dfe9ff; padding: 18px; border-radius: 14px; font-size: 14px; overflow: auto; max-height: 300px; }
+.bk-footer { border-top: 1px solid var(--line); padding: 32px 0 56px; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; } .bk-disclaimer { font-weight: 800; color: var(--ink); font-size: 20px; }
+.bk-window-header { background: var(--own); color: #fff; padding: 14px 22px; font-weight: 700; display: flex; gap: 12px; align-items: center; }
+.bk-window-main { max-width: 620px; margin: 0 auto; padding: 8px 24px 32px; } .bk-window-main .bk-card { padding: 26px 0; } .bk-window-main h1 { font-size: 40px; }
+.bk-summary-dl { display: grid; grid-template-columns: max-content 1fr; gap: 10px 22px; margin: 20px 0; border-top: 6px solid var(--own); padding-top: 18px; } .bk-summary-dl dt { color: var(--muted); } .bk-summary-dl dd { margin: 0; font-weight: 700; }
+#agent-app { --ns-primary: ${p.ink}; --ns-accent: ${p.accent}; --ns-bg: ${p.paper}; --ns-panelbg: ${p.panel}; --ns-fg: ${p.ink}; --ns-muted: ${p.muted}; --ns-border: ${p.border}; }
+@media (max-width: 760px) { .bk-shell { width: calc(100% - 36px); } .bk-grid-two { grid-template-columns: 1fr; gap: 0; } .bk-nav, .bk-header { padding-inline: 18px; } }
 `;
   writeFileSync(path.join(siteDir, "favicon.svg"), makeFaviconSvg(bk.palette.primary));
   writeFileSync(path.join(siteDir, "favicon.ico"), makeFaviconIco(bk.palette.primary));
@@ -289,29 +240,27 @@ ${layoutCss}
   <link rel="agent-manifest" href="./agent-manifest.json" />
 </head>
 <body>
-  <div class="bk-shell">
+  <div class="bk-sky">
+    <canvas id="bk-sky" data-hour="${bk.skyHour}" aria-hidden="true"></canvas>
     <nav class="bk-nav" aria-label="Primary">
       <div class="bk-nav-links">
         <a href="./index.html">My rules</a>
         <a href="./notices.html">Spray notices (<span id="bk-notices-count">0</span>)</a>
         <a href="#assistant">Assistant</a>
       </div>
-      <a href="${ORIGINS.field}">Farmer's desk ↗</a>
+      <a href="${ORIGINS.field}">Farmer's desk</a>
     </nav>
-
     <header class="bk-header">
-      ${emblemSvg(bk.emblem, p.primary)}
-      <div>
-        <p class="bk-owner">You are on ${bk.name.split("'")[0]}'s own website</p>
-        <h1>${bk.name}</h1>
-        <p class="bk-tagline">${bk.tagline}</p>
-      </div>
+      <h1>${bk.name}</h1>
+      <p class="bk-owner">You are on ${bk.name.split("'")[0]}'s own website</p>
+      <p class="bk-rule-big" id="bk-rule-summary">${rulePlain(bk)}</p>
+      <p class="bk-tagline">${bk.tagline}</p>
     </header>
-
+  </div>
+  <div class="bk-shell">
     <div class="bk-grid-two">
       <section class="bk-card" aria-labelledby="terms-h">
-        <h2 id="terms-h">My usual rule</h2>
-        <p class="bk-rule-big" id="bk-rule-summary">${rulePlain(bk)}</p>
+        <h2 id="terms-h">Why I ask for this</h2>
         <p>${bk.story}</p>
         ${bk.exceptions.length ? `<h3>Exceptions I agree to in advance</h3><ul class="bk-exceptions">${bk.exceptions.map((x) => `<li>${x.label}</li>`).join("")}</ul>` : ""}
         <h3>Fields that must ask me</h3>
@@ -389,22 +338,21 @@ ${layoutCss}
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="bk-shell">
+  <div class="bk-sky is-low">
+    <canvas id="bk-sky" data-hour="${bk.skyHour}" aria-hidden="true"></canvas>
     <nav class="bk-nav" aria-label="Primary">
       <div class="bk-nav-links">
         <a href="./index.html">My rules</a>
         <a href="./notices.html" aria-current="page">Spray notices (<span id="bk-notices-count">0</span>)</a>
       </div>
-      <a href="${ORIGINS.field}">Farmer's desk ↗</a>
+      <a href="${ORIGINS.field}">Farmer's desk</a>
     </nav>
     <header class="bk-header">
-      ${emblemSvg(bk.emblem, p.primary)}
-      <div>
-        <p class="bk-owner">You are on ${bk.name.split("'")[0]}'s own website</p>
-        <h1>Spray notices for me</h1>
-        <p class="bk-tagline">Each notice holds a field cell, a date, a time and the rule it was agreed under. No field pin, crop or product.</p>
-      </div>
+      <p class="bk-owner">You are on ${bk.name.split("'")[0]}'s own website</p>
+      <p class="bk-rule-big" role="heading" aria-level="1">Spray notices for me</p>
     </header>
+  </div>
+  <div class="bk-shell">
     <section class="bk-card">
       <p class="bk-demo-note">Demo: saved in this browser. No message was sent to a person.</p>
       <div class="bk-btn-row">
@@ -437,10 +385,25 @@ ${layoutCss}
   const pageJs = `import { BeekeeperApp } from "./lib/app.mjs";
 import { BEEKEEPER_CONFIG } from "./config.js";
 import { saveNotice, validateNoticeInput } from "./lib/notices.mjs";
+import { createScene } from "./lib/scene.js";
+
+/** The sky at the hour this beekeeper's rule is about. */
+function paintSky() {
+  const c = document.querySelector("#bk-sky");
+  if (!c) return;
+  const scene = createScene(c, { bees: 60 }), hour = Number(c.dataset.hour), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let on = true, running = false;
+  const draw = (n) => { scene.render({ hour, t: still ? 3 : n / 1000 }); if (on && !still && !document.hidden && c.isConnected) requestAnimationFrame(draw); else running = false; };
+  const wake = () => { if (!running) { running = true; requestAnimationFrame(draw); } };
+  new ResizeObserver(() => { scene.resize(c.clientWidth, c.clientHeight); wake(); }).observe(c);
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) wake(); }).observe(c);
+  document.addEventListener("visibilitychange", wake);
+}
 
 export const App = { page: null };
 
 async function bootPage() {
+  paintSky();
   App.page = await BeekeeperApp.init(BEEKEEPER_CONFIG);
   // Support direct confirmation popup from farmer desk in no-AI mode
   const params = new URLSearchParams(window.location.search);
@@ -818,8 +781,8 @@ function listRelativeFiles(dir, prefix = "") {
 function buildFieldSite() {
   const siteDir = path.join(ROOT, "sites/field");
   mkdirSync(path.join(siteDir, "bridge"), { recursive: true });
-  writeFileSync(path.join(siteDir, "favicon.svg"), makeFaviconSvg("#1f4531"));
-  writeFileSync(path.join(siteDir, "favicon.ico"), makeFaviconIco("#1f4531"));
+  writeFileSync(path.join(siteDir, "favicon.svg"), makeFaviconSvg("#0d1526"));
+  writeFileSync(path.join(siteDir, "favicon.ico"), makeFaviconIco("#0d1526"));
   copyCoreLibs(siteDir);
   copyCleanDir(RUNTIME_SRC, path.join(siteDir, "runtime"));
   const runtimeList = listRelativeFiles(path.join(siteDir, "runtime"), "runtime");
@@ -898,7 +861,7 @@ function buildFieldSite() {
       available: false,
       reason: "This is a static bundle; a public MCP facade requires an application host.",
     },
-    theme: { primary: "#1f4531" },
+    theme: { primary: "#0d1526" },
     linking: {
       protocol: "nsdeploy-link/v1",
       exports: [

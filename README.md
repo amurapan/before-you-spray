@@ -56,11 +56,13 @@ When one beekeeper had not answered, it offered a time anyway in 3 of 3 runs, al
 
 | Claim | In the video | In the code | Check it yourself |
 | --- | --- | --- | --- |
-| Agents of different owners settle a clash | 0:30-0:58 | `useException` in `sites/field/app.js` | **Watch a real AI run** |
-| Only an allowed, prepared question leaves the page | 0:20 | `isPreparedText` | `node --test tests/field.app.test.mjs` |
-| The hive's spot is in no file | 1:12 | `packages/core/grid.mjs` | open [Ada's terms.json](https://ada-bees.vercel.app/terms.json) |
+| Agents of different owners settle a clash | 0:30-0:48 | `useException` in `sites/field/app.js` | **Watch a real AI run** |
+| Only an allowed, prepared question leaves the page | 0:26 | `isPreparedText` | `node --test tests/field.app.test.mjs` |
+| The hive's spot is in no file | 0:52 | `packages/core/grid.mjs` | open [Ada's terms.json](https://ada-bees.vercel.app/terms.json) |
 
-The video shows the architecture at 0:59. More in [ARCHITECTURE.md](ARCHITECTURE.md).
+More in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+The film is made by `scripts/film/`. Its interface shots are photos of one real conversation with a real model, with the waiting cut out. The field, the bees and the music are drawn and played by code. The bees show that bees fly by day. They are not a measurement.
 
 ## Why the hive's spot is on no website
 

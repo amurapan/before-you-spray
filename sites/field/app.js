@@ -7,6 +7,7 @@ import { REGION, REGION_LABEL, ROWS, COLS, cellIdOf, cellToRect, inRegion, isVal
 import { computeTermsDigest, isValidIsoDate, isValidTimeHHMM, validateTerms, verifyTermsMatch } from "./lib/terms.mjs";
 import { addDays, computeCommonWindows, evaluateBeekeeper, evaluateException, formatLocalDate } from "./lib/windows.mjs";
 import { fetchCellForecast } from "./lib/weather.mjs";
+import { DayView } from "./day.js";
 import { buildBeekeeperSiteZip } from "./lib/generator.mjs";
 
 function makeRequestId() {
@@ -585,7 +586,7 @@ export class FieldApp {
     const r = this.lastResult;
     banner.className = "status-banner";
     if (!r) {
-      tag.textContent = "NOT ASKED YET";
+      tag.textContent = "Not asked yet";
       headline.textContent = "Nobody has been asked yet";
       detail.textContent = "";
       return;
@@ -593,7 +594,7 @@ export class FieldApp {
 
     const allAwaiting = this.config.partners.every((p) => this.partnerState[p.id].decision === "awaiting");
     if (allAwaiting) {
-      tag.textContent = "NOT ASKED YET";
+      tag.textContent = "Not asked yet";
       headline.textContent = "Nobody has been asked yet";
       detail.textContent = `${prettyDate(this.plan.date)}. No beekeeper is contacted until you allow it.`;
       return;
@@ -601,13 +602,13 @@ export class FieldApp {
 
     if (r.overallStatus === "ok") {
       banner.classList.add("status-ok");
-      tag.textContent = "TIME FOUND";
+      tag.textContent = "Time found";
       headline.textContent = `${r.desiredStartLocal}–${r.desiredEndLocal}, ${prettyDate(r.date)}`;
       detail.textContent = "It fits every beekeeper's rule and your weather limits.";
     } else if (r.overallStatus === "reschedule") {
       banner.classList.add("status-ok");
       const used = this.config.partners.find((p) => this.partnerState[p.id].exceptionId);
-      tag.textContent = "TIME FOUND";
+      tag.textContent = "Time found";
       headline.textContent = `${r.nearestWindow.startLocal}–${r.nearestWindow.endLocal}, ${prettyDate(r.date)}`;
       detail.textContent = used
         ? `${used.shortName}'s exception: ${this.partnerState[used.id].answer.exceptionLabel}.`
@@ -615,16 +616,17 @@ export class FieldApp {
     } else if (r.overallStatus === "no_window") {
       banner.classList.add("status-no_window");
       const blocker = this.config.partners.find((p) => r.blockers.includes(p.id));
-      tag.textContent = "NO COMMON TIME";
-      headline.textContent = `No common time, ${prettyDate(r.date)}`;
+      tag.textContent = "No common time";
+      headline.textContent = `Nothing fits on ${prettyDate(r.date)}`;
       detail.textContent =
         (r.limits.finishBy ? `You must finish by ${r.limits.finishBy}. ` : "") +
         (r.limits.notBefore ? `You cannot start before ${r.limits.notBefore}. ` : "") +
         r.desiredConflicts.join(" · ") +
         (blocker && this.partnerState[blocker.id].terms?.exceptions.length ? `. ${blocker.shortName} lists exceptions: ask with AI, or see ${blocker.shortName}'s site.` : "");
     } else {
-      tag.textContent = "UNCONFIRMED";
-      headline.textContent = r.summary;
+      tag.textContent = "Not confirmed";
+      const waiting = this.config.partners.filter((p) => (this.partnerState[p.id].answer?.status || "unknown") === "unknown").map((p) => p.shortName);
+      headline.textContent = waiting.length ? `No answer yet from ${waiting.join(" and ")}` : "No forecast, so no answer";
       detail.textContent = this.weatherError
         ? `Weather unavailable (${this.weatherError}).`
         : "No answer is never a yes.";
@@ -770,6 +772,14 @@ export class FieldApp {
       svg.classList.add("svg-grid-map");
       if (isHero) svg.classList.add("svg-hero-map");
 
+      // Fields seen from above. A pattern, not a real photo.
+      const greens = ["#1d4a2a", "#24583a", "#2d6338", "#1a4030", "#3b6d33", "#54772f", "#2a5140"];
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        const f = document.createElementNS(ns, "rect"), k = (r * 73856093) ^ (c * 19349663) ^ ((r >> 1) * 83492791);
+        for (const [n, v] of [["x", (c / COLS) * W], ["y", ((ROWS - 1 - r) / ROWS) * H], ["width", W / COLS + 0.05], ["height", H / ROWS + 0.05]]) f.setAttribute(n, v.toFixed(2));
+        f.setAttribute("fill", greens[Math.abs(k) % greens.length]);
+        svg.appendChild(f);
+      }
       const step = this.mapFullRegion ? 4 : 1;
       for (let r = 0; r <= ROWS; r += step) {
         const y = (r / ROWS) * H;
@@ -777,8 +787,8 @@ export class FieldApp {
         const l = document.createElementNS(ns, "line");
         l.setAttribute("x1", String(vb.x)); l.setAttribute("x2", String(vb.x + vb.w));
         l.setAttribute("y1", String(y)); l.setAttribute("y2", String(y));
-        l.setAttribute("stroke", "#b5a990");
-        l.setAttribute("stroke-opacity", this.mapFullRegion ? "0.35" : "0.42");
+        l.setAttribute("stroke", "#ffffff");
+        l.setAttribute("stroke-opacity", "0.22");
         l.setAttribute("stroke-width", String(0.8 * fontScale));
         svg.appendChild(l);
       }
@@ -788,8 +798,8 @@ export class FieldApp {
         const l = document.createElementNS(ns, "line");
         l.setAttribute("x1", String(x)); l.setAttribute("x2", String(x));
         l.setAttribute("y1", String(vb.y)); l.setAttribute("y2", String(vb.y + vb.h));
-        l.setAttribute("stroke", "#b5a990");
-        l.setAttribute("stroke-opacity", this.mapFullRegion ? "0.35" : "0.42");
+        l.setAttribute("stroke", "#ffffff");
+        l.setAttribute("stroke-opacity", "0.22");
         l.setAttribute("stroke-width", String(0.8 * fontScale));
         svg.appendChild(l);
       }
@@ -807,8 +817,8 @@ export class FieldApp {
           el.setAttribute("width", rect.w.toFixed(2));
           el.setAttribute("height", rect.h.toFixed(2));
           el.setAttribute("fill", p.color);
-          el.setAttribute("fill-opacity", "0.26");
-          el.setAttribute("stroke", p.color);
+          el.setAttribute("fill-opacity", "0.62");
+          el.setAttribute("stroke", "#ffffff");
           el.setAttribute("stroke-width", String(1.1 * fontScale));
           const t = document.createElementNS(ns, "title");
           t.textContent = `${p.name} notice cell ${cid}`;
@@ -827,9 +837,9 @@ export class FieldApp {
           lbl.setAttribute("y", String(ly));
           lbl.setAttribute("text-anchor", "middle");
           lbl.setAttribute("font-size", String(13 * fontScale));
-          lbl.setAttribute("font-family", "system-ui, sans-serif");
+          lbl.setAttribute("font-family", "inherit");
           lbl.setAttribute("font-weight", "700");
-          lbl.setAttribute("fill", p.color);
+          lbl.setAttribute("fill", "#ffffff");
           lbl.textContent = p.shortName;
           svg.appendChild(lbl);
         }
@@ -842,9 +852,9 @@ export class FieldApp {
         sel.setAttribute("y", rect.y.toFixed(2));
         sel.setAttribute("width", rect.w.toFixed(2));
         sel.setAttribute("height", rect.h.toFixed(2));
-        sel.setAttribute("fill", "#1f4531");
-        sel.setAttribute("fill-opacity", "0.42");
-        sel.setAttribute("stroke", "#1f4531");
+        sel.setAttribute("fill", "#ffc81e");
+        sel.setAttribute("fill-opacity", "0.95");
+        sel.setAttribute("stroke", "#0d1526");
         sel.setAttribute("stroke-width", String(2.8 * fontScale));
         const title = document.createElementNS(ns, "title");
         title.textContent = `Your field cell: ${this.plan.cell} (>=5x5 km)`;
@@ -859,10 +869,10 @@ export class FieldApp {
         lbl.setAttribute("x", String(rect.x + lblOffsetX));
         lbl.setAttribute("y", String(rect.y + rect.h * 0.65));
         lbl.setAttribute("font-size", String(12 * fontScale));
-        lbl.setAttribute("font-family", "ui-monospace, monospace");
+        lbl.setAttribute("font-family", "inherit");
         lbl.setAttribute("font-weight", "700");
-        lbl.setAttribute("fill", "#1a211b");
-        lbl.setAttribute("stroke", "#f5f0e4");
+        lbl.setAttribute("fill", "#ffc81e");
+        lbl.setAttribute("stroke", "#17351f");
         lbl.setAttribute("stroke-width", String(4 * fontScale));
         lbl.setAttribute("paint-order", "stroke");
         lbl.textContent = `Your field, ${this.plan.cell}`;
@@ -885,120 +895,15 @@ export class FieldApp {
   }
 
   renderRibbon() {
-    const body = document.querySelector("#ribbon-body");
     const weatherMeta = document.querySelector("#weather-meta");
-    if (!body) return;
-
     if (weatherMeta) {
-      if (this.weather) {
-        const sun = this.weather.dailySunset?.[this.plan.date]?.slice(11, 16) || "n/a";
-        weatherMeta.textContent = `Open-Meteo · Sunset ${sun} (${this.weather.timezone})`;
-      } else if (this.weatherError) {
-        weatherMeta.textContent = `Forecast unavailable: ${this.weatherError}`;
-      } else {
-        weatherMeta.textContent = "Loading Open-Meteo forecast…";
-      }
+      const sun = this.weather?.dailySunset?.[this.plan.date]?.slice(11, 16);
+      weatherMeta.textContent = this.weather
+        ? `Forecast: Open-Meteo. Sunset ${sun || "n/a"}, Uruguay time.`
+        : this.weatherError ? `Forecast unavailable: ${this.weatherError}` : "Loading the forecast…";
     }
-
-    const r = this.lastResult;
-    if (!r || !r.timeline) {
-      body.replaceChildren();
-      return;
-    }
-
-    const sunsetHour = r.sunsetLocal ? r.sunsetLocal.slice(0, 2) : null;
-    const isCollapsible = (slot) =>
-      !slot.isDesired &&
-      !slot.common &&
-      !(sunsetHour && slot.localHour.startsWith(sunsetHour + ":")) &&
-      r.allResponded &&
-      r.weatherOk &&
-      this.config.partners.every((p) => {
-        const st = slot.beekeepers[p.id];
-        return st === "blocked" || st === "not_affected";
-      });
-
-    const rows = [];
-    let firstCommonEl = null;
-    let i = 0;
-    while (i < r.timeline.length) {
-      const slot = r.timeline[i];
-      if (isCollapsible(slot)) {
-        let j = i;
-        while (j + 1 < r.timeline.length && isCollapsible(r.timeline[j + 1])) j++;
-        if (j - i >= 2) {
-          const collapsed = document.createElement("div");
-          collapsed.className = "ribbon-row ribbon-collapsed";
-          const span = document.createElement("span");
-          span.textContent = `${r.timeline[i].localHour} to ${r.timeline[j].localHour}: no`;
-          collapsed.appendChild(span);
-          rows.push(collapsed);
-          i = j + 1;
-          continue;
-        }
-      }
-
-      const row = document.createElement("div");
-      row.className = "ribbon-row";
-      if (slot.isDesired) row.classList.add("is-desired");
-      if (sunsetHour && slot.localHour.startsWith(sunsetHour + ":")) row.classList.add("is-sunset");
-      if (slot.common) {
-        row.classList.add("is-common");
-        if (!firstCommonEl) firstCommonEl = row;
-      }
-
-      const hCell = document.createElement("span");
-      hCell.className = "rb-hour";
-      hCell.textContent = slot.isDesired ? `${slot.localHour}*` : slot.localHour;
-      row.appendChild(hCell);
-
-      for (const p of this.config.partners) {
-        const b = document.createElement("span");
-        const st = slot.beekeepers[p.id] || "unknown";
-        b.className = `rb-band band-${st}`;
-        b.textContent =
-          st === "open" ? "yes" : st === "partial" ? "part" : st === "blocked" ? "no" : st === "not_affected" ? "free" : "?";
-        row.appendChild(b);
-      }
-
-      const windCell = document.createElement("span");
-      windCell.className = "rb-wind";
-      if (slot.windKmh === null || slot.windKmh === undefined) {
-        windCell.textContent = "n/a";
-      } else {
-        windCell.textContent = `${Math.round(slot.windKmh)} km/h`;
-        if (slot.weatherOk === false) windCell.classList.add("wind-bad");
-      }
-
-      const resCell = document.createElement("span");
-      if (!r.allResponded || !r.weatherOk) {
-        resCell.className = "rb-result res-unknown";
-        resCell.textContent = "?";
-      } else if (slot.common) {
-        resCell.className = "rb-result res-common";
-        resCell.textContent = "OK";
-      } else if (slot.isDesired) {
-        resCell.className = "rb-result res-desired-bad";
-        resCell.textContent = "your wish";
-      } else if (!slot.withinLimits) {
-        resCell.className = "rb-result res-no";
-        resCell.textContent = "not you";
-      } else {
-        resCell.className = "rb-result res-no";
-        resCell.textContent = "—";
-      }
-
-      row.append(windCell, resCell);
-      rows.push(row);
-      i++;
-    }
-
-    body.replaceChildren(...rows);
-    const desiredEl = body.querySelector(".is-desired");
-    const focusEl = firstCommonEl || desiredEl;
-    if (focusEl) {
-      body.scrollTop = Math.max(0, focusEl.offsetTop - body.offsetTop - 30);
-    }
+    this.day ??= new DayView();
+    this.day.show(this);
   }
 
   renderCommonWindows() {

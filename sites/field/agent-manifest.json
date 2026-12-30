@@ -26,9 +26,9 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "https://ada-bees.vercel.app",
-    "https://tomas-bees.vercel.app",
-    "https://june-bees.vercel.app"
+    "http://localhost:18081",
+    "http://[::1]:18083",
+    "http://127.0.0.1:18084"
   ],
   "peer_policy": {
     "mode": "closed",
@@ -43,7 +43,7 @@
     "reason": "This is a static bundle; a public MCP facade requires an application host."
   },
   "theme": {
-    "primary": "#1f4531"
+    "primary": "#0d1526"
   },
   "linking": {
     "protocol": "nsdeploy-link/v1",

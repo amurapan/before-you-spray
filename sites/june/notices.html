@@ -9,22 +9,21 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="bk-shell">
+  <div class="bk-sky is-low">
+    <canvas id="bk-sky" data-hour="20.1" aria-hidden="true"></canvas>
     <nav class="bk-nav" aria-label="Primary">
       <div class="bk-nav-links">
         <a href="./index.html">My rules</a>
         <a href="./notices.html" aria-current="page">Spray notices (<span id="bk-notices-count">0</span>)</a>
       </div>
-      <a href="https://before-you-spray.vercel.app">Farmer's desk ↗</a>
+      <a href="http://127.0.0.1:18080">Farmer's desk</a>
     </nav>
     <header class="bk-header">
-      <svg class="bk-emblem" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><path d="M6 48 L22 20 L34 36 L44 24 L58 48 Z" fill="#7a3b24" fill-opacity="0.18" stroke="#7a3b24" stroke-width="2.5" stroke-linejoin="round"/><line x1="6" y1="54" x2="58" y2="54" stroke="#7a3b24" stroke-width="2.5"/></svg>
-      <div>
-        <p class="bk-owner">You are on June's own website</p>
-        <h1>Spray notices for me</h1>
-        <p class="bk-tagline">Each notice holds a field cell, a date, a time and the rule it was agreed under. No field pin, crop or product.</p>
-      </div>
+      <p class="bk-owner">You are on June's own website</p>
+      <p class="bk-rule-big" role="heading" aria-level="1">Spray notices for me</p>
     </header>
+  </div>
+  <div class="bk-shell">
     <section class="bk-card">
       <p class="bk-demo-note">Demo: saved in this browser. No message was sent to a person.</p>
       <div class="bk-btn-row">

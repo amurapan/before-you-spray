@@ -10,11 +10,13 @@ export async function openChat({
   viewport = { width: 1440, height: 1000 },
   contextOptions = {},
   beforeAllow = async () => {},
+  onContext = async () => {},
 } = {}) {
   const key = process.env.MODEL_KEY;
   if (!key) throw new Error("Set MODEL_KEY.");
   const browser = await chromium.launch({ executablePath: process.env.CHROME || "/run/current-system/sw/bin/google-chrome-stable" });
   const context = await browser.newContext({ viewport, ...contextOptions });
+  await onContext(context);
   const page = await context.newPage();
   const startedAt = Date.now();
   const stats = { model, calls: 0, waitedSec: 0, tokens: 0, tools: [], keyLeaks: 0, providerErrors: [] };

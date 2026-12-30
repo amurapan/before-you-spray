@@ -27,15 +27,15 @@
     "note": "Bees fly until dusk in summer.",
     "timezone": "America/Montevideo",
     "palette": {
-      "paper": "#f7f0df",
-      "panel": "#fffaf0",
-      "ink": "#231f16",
-      "muted": "#5d523d",
-      "border": "#d2c09e",
-      "primary": "#8a5210",
-      "accent": "#3f5c2d"
+      "paper": "#eef4fa",
+      "panel": "#ffffff",
+      "ink": "#0d1526",
+      "muted": "#4a586c",
+      "border": "#d5dee8",
+      "primary": "#a85500",
+      "accent": "#0b57b7"
     },
-    "font": "Georgia, \"Palatino Linotype\", serif",
+    "font": "\"Schibsted Grotesk\", system-ui, sans-serif",
     "layout": "editorial-left",
     "emblem": "hex",
     "exceptions": [
@@ -52,7 +52,8 @@
         "minNoticeHours": 120,
         "label": "Any hour, with 5 days' notice so I can close and shade the hives"
       }
-    ]
+    ],
+    "skyHour": 20.95
   },
   {
     "id": "tomas",
@@ -82,18 +83,19 @@
     "note": "48 hours' notice, then any hour.",
     "timezone": "America/Montevideo",
     "palette": {
-      "paper": "#edf2ec",
-      "panel": "#f8fbf7",
-      "ink": "#18241d",
-      "muted": "#46594d",
-      "border": "#b7cabd",
-      "primary": "#264e3d",
-      "accent": "#94621a"
+      "paper": "#eef4fa",
+      "panel": "#ffffff",
+      "ink": "#0d1526",
+      "muted": "#4a586c",
+      "border": "#d5dee8",
+      "primary": "#17693f",
+      "accent": "#0b57b7"
     },
-    "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "font": "\"Schibsted Grotesk\", system-ui, sans-serif",
     "layout": "ledger-split",
     "emblem": "clover",
-    "exceptions": []
+    "exceptions": [],
+    "skyHour": 10.5
   },
   {
     "id": "june",
@@ -123,17 +125,18 @@
     "note": "After sunset, with 12 hours' notice.",
     "timezone": "America/Montevideo",
     "palette": {
-      "paper": "#f6ede7",
-      "panel": "#fff8f3",
-      "ink": "#261b16",
-      "muted": "#61493d",
-      "border": "#d7bdb0",
-      "primary": "#7a3b24",
-      "accent": "#355342"
+      "paper": "#eef4fa",
+      "panel": "#ffffff",
+      "ink": "#0d1526",
+      "muted": "#4a586c",
+      "border": "#d5dee8",
+      "primary": "#9c2c5e",
+      "accent": "#0b57b7"
     },
-    "font": "\"Iowan Old Style\", Georgia, serif",
+    "font": "\"Schibsted Grotesk\", system-ui, sans-serif",
     "layout": "ridge-cards",
     "emblem": "ridge",
-    "exceptions": []
+    "exceptions": [],
+    "skyHour": 20.1
   }
 ]

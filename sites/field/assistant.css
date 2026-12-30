@@ -1,15 +1,15 @@
-/* Agronomist Field Journal theme for the Agentify browser runtime (#agent-app). */
+/* Theme for the Agentify browser runtime (#agent-app). */
 
 #agent-app {
-  --ns-primary: #1f4531;
-  --ns-accent: #8c5a10;
-  --ns-bg: #f6f1e6;
-  --ns-panelbg: #fffdf8;
-  --ns-fg: #1c221d;
-  --ns-muted: #52594e;
-  --ns-border: #c9bfab;
-  --ns-userbg: #e7efe8;
-  --ns-botbg: #fffdf8;
+  --ns-primary: #0d1526;
+  --ns-accent: #0b57b7;
+  --ns-bg: #eef4fa;
+  --ns-panelbg: #ffffff;
+  --ns-fg: #0d1526;
+  --ns-muted: #4a586c;
+  --ns-border: #d5dee8;
+  --ns-userbg: #ffc81e;
+  --ns-botbg: #ffffff;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
@@ -47,13 +47,13 @@
   padding: 10px 12px;
   background: var(--ns-panelbg);
   border: 1px solid var(--ns-border);
-  border-radius: 4px;
+  border-radius: 12px;
 }
 
 #agent-app .ns-chat {
   background: var(--ns-panelbg);
   border: 1px solid var(--ns-border);
-  border-radius: 4px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   min-height: 360px;
@@ -71,7 +71,7 @@
 
 #agent-app .ns-msg {
   padding: 9px 12px;
-  border-radius: 4px;
+  border-radius: 12px;
   font-size: 0.92rem;
   line-height: 1.48;
   border: 1px solid var(--ns-border);
@@ -82,7 +82,7 @@
   align-self: flex-end;
   max-width: 85%;
   background: var(--ns-userbg);
-  border-color: #a9bca9;
+  border-color: #ffc81e;
   /* The runtime sets white text here, which is unreadable on this light bubble. */
   color: var(--ns-fg) !important;
 }
@@ -122,8 +122,8 @@
   min-width: 0;
   padding: 8px 10px;
   border: 1px solid var(--ns-border);
-  border-radius: 3px;
-  background: #fffdf8;
+  border-radius: 12px;
+  background: #ffffff;
   color: var(--ns-fg);
   font: inherit;
   font-size: 0.92rem;
@@ -133,7 +133,7 @@
   background: var(--ns-primary);
   color: #ffffff;
   border: 1px solid var(--ns-primary);
-  border-radius: 3px;
+  border-radius: 12px;
   padding: 8px 14px;
   font-weight: 600;
   cursor: pointer;
@@ -155,15 +155,15 @@
 #agent-app .ns-settings {
   background: var(--ns-panelbg);
   border: 1px solid var(--ns-border);
-  border-radius: 4px;
+  border-radius: 12px;
   padding: 10px 12px;
   font-size: 0.85rem;
 }
 
 #agent-app .ns-consent {
   border: 2px solid var(--ns-accent);
-  background: #fcf4e1;
-  border-radius: 4px;
+  background: #fff6d8;
+  border-radius: 12px;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -183,9 +183,9 @@
 
 #agent-app .ns-consent-btns button {
   padding: 6px 12px;
-  border-radius: 3px;
+  border-radius: 12px;
   border: 1px solid var(--ns-border);
-  background: #fffdf8;
+  background: #ffffff;
   color: var(--ns-fg);
   font-weight: 600;
   cursor: pointer;
@@ -205,10 +205,10 @@
 dialog.assistant-review {
   max-width: 520px;
   width: calc(100% - 32px);
-  border: 2px solid #1f4531;
-  border-radius: 4px;
-  background: #fffdf8;
-  color: #1c221d;
+  border: 2px solid #0d1526;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0d1526;
   padding: 20px;
   font-family: inherit;
 }
@@ -226,8 +226,8 @@ dialog.assistant-review dl {
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: 6px 14px;
-  background: #f6f1e6;
-  border: 1px solid #c9bfab;
+  background: #eef4fa;
+  border: 1px solid #d5dee8;
   padding: 10px 12px;
   margin: 12px 0;
   font-size: 0.9rem;
@@ -235,7 +235,7 @@ dialog.assistant-review dl {
 
 dialog.assistant-review dt {
   font-weight: 700;
-  color: #3f463d;
+  color: #4a586c;
 }
 
 dialog.assistant-review dd {
@@ -244,35 +244,35 @@ dialog.assistant-review dd {
 }
 
 dialog.assistant-review pre {
-  background: #f1ece0;
+  background: #eef4fa;
   padding: 8px;
   overflow-x: auto;
   font-size: 0.78rem;
-  border: 1px solid #c9bfab;
+  border: 1px solid #d5dee8;
 }
 
 dialog.assistant-review button {
   margin-top: 12px;
   margin-right: 8px;
   padding: 8px 14px;
-  border-radius: 3px;
+  border-radius: 12px;
   font-weight: 600;
   cursor: pointer;
-  border: 1px solid #1f4531;
-  background: #1f4531;
+  border: 1px solid #0d1526;
+  background: #0d1526;
   color: #fff;
 }
 
 dialog.assistant-review button.assistant-decline {
-  background: #fffdf8;
-  color: #1c221d;
-  border-color: #9e937d;
+  background: #ffffff;
+  color: #0d1526;
+  border-color: #8b9bae;
 }
 
 #agent-app .ns-llmbadge {
   font-size: 0.75rem;
   padding: 3px 7px;
-  border-radius: 3px;
+  border-radius: 12px;
   border: 1px solid var(--ns-border);
   background: var(--ns-bg);
 }
@@ -282,7 +282,7 @@ dialog.assistant-review button.assistant-decline {
   border: 1px solid var(--ns-border);
   background: var(--ns-bg);
   padding: 10px;
-  border-radius: 3px;
+  border-radius: 12px;
 }
 
 #agent-app .ns-form-card input,
@@ -292,8 +292,8 @@ dialog.assistant-review button.assistant-decline {
   margin-top: 3px;
   padding: 6px 8px;
   border: 1px solid var(--ns-border);
-  border-radius: 3px;
-  background: #fffdf8;
+  border-radius: 12px;
+  background: #ffffff;
   color: var(--ns-fg);
 }
 
@@ -303,7 +303,7 @@ dialog.assistant-review button.assistant-decline {
   color: #fff;
   border: 1px solid var(--ns-primary);
   padding: 6px 12px;
-  border-radius: 3px;
+  border-radius: 12px;
   cursor: pointer;
   font-weight: 600;
 }
@@ -314,19 +314,19 @@ dialog.assistant-review button.assistant-decline {
   border: 1px solid var(--ns-border);
   background: var(--ns-bg);
   color: var(--ns-fg);
-  border-radius: 3px;
+  border-radius: 12px;
   cursor: pointer;
 }
 
 #agent-app .ns-key-help {
-  background: #f6f1e6;
-  border-color: #c9bfab;
+  background: #eef4fa;
+  border-color: #d5dee8;
 }
 
 #agent-app .ns-key-providers a {
   color: var(--ns-primary);
   border-color: var(--ns-primary);
-  background: #fffdf8;
+  background: #ffffff;
 }
 
 #agent-app #ns-apply {
@@ -334,7 +334,7 @@ dialog.assistant-review button.assistant-decline {
   color: #fff;
   border: 1px solid var(--ns-primary);
   padding: 7px 14px;
-  border-radius: 3px;
+  border-radius: 12px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -352,3 +352,21 @@ dialog.assistant-review button.assistant-decline {
 #agent-app .ns-consent:has(.ns-consent-done) { border-width: 1px; padding: 6px 12px; gap: 2px; background: var(--ns-bg); font-size: 0.86rem; }
 #agent-app .ns-consent:has(.ns-consent-done) * { margin-top: 0; margin-bottom: 0; }
 #agent-app .ns-consent:has(.ns-consent-done) .ns-consent-sub { display: none; }
+
+/* the conversation */
+#agent-app { gap: 0; font-size: 16px; }
+#agent-app .ns-chat { border: 0; min-height: 430px; max-height: 600px; background: var(--ns-bg); border-radius: 22px; overflow: hidden; }
+#agent-app .ns-msgs { padding: 20px; gap: 12px; }
+#agent-app .ns-msg { border: 0; border-radius: 18px; padding: 12px 16px; font-size: 16px; }
+#agent-app .ns-msg.user { font-weight: 600; }
+#agent-app .ns-consent { border: 3px solid #ffc81e; background: #fff; border-radius: 18px; padding: 14px 16px; max-width: 100%; }
+#agent-app .ns-consent:has(.ns-consent-done) { border-width: 2px; background: #fff; }
+#agent-app .ns-consent-btns button, #agent-app .ns-consent-actions button { border-radius: 999px; padding: 9px 18px; font: inherit; font-weight: 700; }
+#agent-app .ns-inputbar, #agent-app .ns-composer { background: transparent; border: 0; padding: 12px 16px 16px; gap: 8px; }
+#agent-app .ns-input { height: 50px; border: 1.5px solid #8b9bae; border-radius: 999px; padding: 0 20px; font-size: 16px; background: #fff; }
+#agent-app .ns-send { border-radius: 999px; padding: 0 22px; min-height: 50px; font: inherit; font-weight: 700; }
+#agent-app .ns-agents, #agent-app .ns-settings, #agent-app .ns-hdr { border: 0; border-top: 1px solid var(--ns-border); border-radius: 0; padding: 14px 2px; font-size: 15px; }
+#agent-app .ns-aicon { display: none; }
+#agent-app .ns-msgs + * { margin: 0; }
+#agent-app .ns-key-providers a { border-radius: 12px; }
+#agent-app .ns-settings input, #agent-app .ns-settings select { min-height: 42px; border: 1.5px solid #8b9bae; border-radius: 10px; padding: 0 12px; font: inherit; background: #fff; }

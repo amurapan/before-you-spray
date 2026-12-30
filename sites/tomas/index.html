@@ -11,29 +11,27 @@
   <link rel="agent-manifest" href="./agent-manifest.json" />
 </head>
 <body>
-  <div class="bk-shell">
+  <div class="bk-sky">
+    <canvas id="bk-sky" data-hour="10.5" aria-hidden="true"></canvas>
     <nav class="bk-nav" aria-label="Primary">
       <div class="bk-nav-links">
         <a href="./index.html">My rules</a>
         <a href="./notices.html">Spray notices (<span id="bk-notices-count">0</span>)</a>
         <a href="#assistant">Assistant</a>
       </div>
-      <a href="https://before-you-spray.vercel.app">Farmer's desk ↗</a>
+      <a href="http://127.0.0.1:18080">Farmer's desk</a>
     </nav>
-
     <header class="bk-header">
-      <svg class="bk-emblem" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="11" fill="#264e3d" fill-opacity="0.16" stroke="#264e3d" stroke-width="2.5"/><circle cx="40" cy="24" r="11" fill="#264e3d" fill-opacity="0.16" stroke="#264e3d" stroke-width="2.5"/><circle cx="32" cy="38" r="11" fill="#264e3d" fill-opacity="0.16" stroke="#264e3d" stroke-width="2.5"/><line x1="32" y1="49" x2="32" y2="60" stroke="#264e3d" stroke-width="3"/></svg>
-      <div>
-        <p class="bk-owner">You are on Tomas's own website</p>
-        <h1>Tomas's Clover & Hive</h1>
-        <p class="bk-tagline">Clover pasture honey. I need two days to get ready.</p>
-      </div>
+      <h1>Tomas's Clover & Hive</h1>
+      <p class="bk-owner">You are on Tomas's own website</p>
+      <p class="bk-rule-big" id="bk-rule-summary">Spray at any hour, with 48 hours' notice</p>
+      <p class="bk-tagline">Clover pasture honey. I need two days to get ready.</p>
     </header>
-
+  </div>
+  <div class="bk-shell">
     <div class="bk-grid-two">
       <section class="bk-card" aria-labelledby="terms-h">
-        <h2 id="terms-h">My usual rule</h2>
-        <p class="bk-rule-big" id="bk-rule-summary">Spray at any hour, with 48 hours' notice</p>
+        <h2 id="terms-h">Why I ask for this</h2>
         <p>Fictional apiary run by Tomas Novak. He needs 48 hours' notice to prepare his colonies, then any hour is fine.</p>
         
         <h3>Fields that must ask me</h3>
@@ -46,7 +44,7 @@
           <a class="bk-btn-secondary" href="./terms.json" style="text-decoration:none">Open the file</a>
         </div>
         <pre class="bk-json" id="bk-terms-json" hidden></pre>
-        <p class="bk-meta" id="bk-terms-meta">Digest td_33fc6d589258d200</p>
+        <p class="bk-meta" id="bk-terms-meta">Digest td_d2a5022831e57c0b</p>
       </section>
 
       <section class="bk-card" aria-labelledby="map-h">
@@ -89,7 +87,7 @@
 
     <footer class="bk-footer">
       <p class="bk-disclaimer">The product label and local law come first.</p>
-      <p>Fictional apiary for the Open Agentic Web Challenge. Network URL: <code>https://tomas-bees.vercel.app/tomas_bees</code></p>
+      <p>Fictional apiary for the Open Agentic Web Challenge. Network URL: <code>http://[::1]:18083/tomas_bees</code></p>
     </footer>
   </div>
   <script type="module" src="./page.js"></script>

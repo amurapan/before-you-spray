@@ -88,7 +88,7 @@ async function run() {
     await page.locator('.partner-card[data-partner-id="tomas"] .btn-decline').click();
     await page.waitForTimeout(200);
     const afterDecline = await page.locator("#overall-tag").innerText();
-    record("decline_stays_unknown", /UNCONFIRMED/i.test(afterDecline), afterDecline);
+    record("decline_stays_unknown", /Not confirmed/i.test(afterDecline), afterDecline);
 
     // Allow Ada, Tomas, June
     await page.locator('.partner-card[data-partner-id="ada"] .btn-allow').click();
@@ -99,14 +99,14 @@ async function run() {
 
     // Still unconfirmed while Tomas declined
     const stillUnknown = await page.locator("#overall-tag").innerText();
-    record("still_unknown_with_one_declined", /UNCONFIRMED/i.test(stillUnknown), stillUnknown);
+    record("still_unknown_with_one_declined", /Not confirmed/i.test(stillUnknown), stillUnknown);
 
     // Now allow Tomas
     await page.locator('.partner-card[data-partner-id="tomas"] .btn-allow').click();
     await page.waitForTimeout(2000);
     const bannerTag = await page.locator("#overall-tag").innerText();
     const bannerHead = await page.locator("#overall-headline").innerText();
-    record("all_three_responded_banner_updates", /TIME FOUND|NO COMMON TIME/.test(bannerTag) || /No forecast/i.test(bannerHead), `${bannerTag}: ${bannerHead}`);
+    record("all_three_responded_banner_updates", /Time found|No common time/.test(bannerTag) || /No forecast/i.test(bannerHead), `${bannerTag}: ${bannerHead}`);
 
     // The farmer's own limit clashes with Ada's rule: the form says so and points to her exceptions
     const wind = await page.inputValue("#thr-wind");
@@ -116,7 +116,7 @@ async function run() {
     await page.locator("#plan-finish-by").blur();
     await page.waitForTimeout(400);
     const clash = await page.locator("#overall-banner").innerText();
-    record("own_limit_gives_no_common_time", /NO COMMON TIME/.test(clash) && /finish by 20:00/.test(clash), clash.replace(/\s+/g, " "));
+    record("own_limit_gives_no_common_time", /No common time/.test(clash) && /finish by 20:00/.test(clash), clash.replace(/\s+/g, " "));
     await page.fill("#plan-finish-by", "");
     await page.locator("#plan-finish-by").blur();
     await page.fill("#thr-wind", wind);

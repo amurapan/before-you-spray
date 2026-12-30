@@ -3,7 +3,7 @@ export const BEEKEEPER_CONFIG = {
   "name": "June's Ridge Apiaries",
   "networkName": "june_bees",
   "codePrefix": "JUN",
-  "accentHex": "#7a3b24",
-  "farmerOrigin": "https://before-you-spray.vercel.app",
+  "accentHex": "#9c2c5e",
+  "farmerOrigin": "http://127.0.0.1:18080",
   "termsUrl": "./terms.json"
 };

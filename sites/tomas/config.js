@@ -3,7 +3,7 @@ export const BEEKEEPER_CONFIG = {
   "name": "Tomas's Clover & Hive",
   "networkName": "tomas_bees",
   "codePrefix": "TOM",
-  "accentHex": "#264e3d",
-  "farmerOrigin": "https://before-you-spray.vercel.app",
+  "accentHex": "#17693f",
+  "farmerOrigin": "http://127.0.0.1:18080",
   "termsUrl": "./terms.json"
 };

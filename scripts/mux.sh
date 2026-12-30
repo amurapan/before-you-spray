@@ -22,10 +22,11 @@ fi
 MAX_SEC=118
 
 ffmpeg -y -i "$VIDEO" -i "$AUDIO" \
-  -map 0:v:0 -map 1:a:0 \
+  -filter_complex "[1:a]aformat=channel_layouts=stereo,loudnorm=I=-15:TP=-1.5,apad,asplit[v][k];[0:a]volume=0.55[m];[m][k]sidechaincompress=threshold=0.03:ratio=6:release=400[d];[d][v]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]" \
+  -map 0:v:0 -map "[a]" \
   -c:v copy \
-  -c:a aac -b:a 160k -ar 48000 \
-  -af apad -shortest \
+  -c:a aac -b:a 192k -ar 48000 \
+  -shortest \
   "$OUT"
 
 DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$OUT")

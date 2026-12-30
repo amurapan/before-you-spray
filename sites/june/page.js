@@ -1,10 +1,25 @@
 import { BeekeeperApp } from "./lib/app.mjs";
 import { BEEKEEPER_CONFIG } from "./config.js";
 import { saveNotice, validateNoticeInput } from "./lib/notices.mjs";
+import { createScene } from "./lib/scene.js";
+
+/** The sky at the hour this beekeeper's rule is about. */
+function paintSky() {
+  const c = document.querySelector("#bk-sky");
+  if (!c) return;
+  const scene = createScene(c, { bees: 60 }), hour = Number(c.dataset.hour), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let on = true, running = false;
+  const draw = (n) => { scene.render({ hour, t: still ? 3 : n / 1000 }); if (on && !still && !document.hidden && c.isConnected) requestAnimationFrame(draw); else running = false; };
+  const wake = () => { if (!running) { running = true; requestAnimationFrame(draw); } };
+  new ResizeObserver(() => { scene.resize(c.clientWidth, c.clientHeight); wake(); }).observe(c);
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) wake(); }).observe(c);
+  document.addEventListener("visibilitychange", wake);
+}
 
 export const App = { page: null };
 
 async function bootPage() {
+  paintSky();
   App.page = await BeekeeperApp.init(BEEKEEPER_CONFIG);
   // Support direct confirmation popup from farmer desk in no-AI mode
   const params = new URLSearchParams(window.location.search);
