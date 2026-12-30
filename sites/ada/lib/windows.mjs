@@ -217,10 +217,11 @@ function formatInterval(iv, timeZone) {
  */
 export function summarizeRule(terms) {
   const m = terms.earliestAfterSunsetMin;
-  let when = "Any hour";
-  if (m === 0) when = "After sunset";
-  else if (m > 0) when = `From ${m} minutes after sunset`;
-  else if (m < 0) when = `From ${-m} minutes before sunset`;
+  // "From ... until ..." alone was read as a ban by a model in our own test, so say "only".
+  let when = "Spray at any hour";
+  if (m === 0) when = "Spray only after sunset";
+  else if (m > 0) when = `Spray only from ${m} minutes after sunset`;
+  else if (m < 0) when = `Spray only from ${-m} minutes before sunset`;
   if (terms.latestLocal) when += ` until ${terms.latestLocal}`;
   return terms.minNoticeHours > 0 ? `${when}, with ${terms.minNoticeHours} hours' notice` : when;
 }

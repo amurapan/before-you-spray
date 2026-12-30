@@ -28,6 +28,14 @@ The farmer leaves a notice on Ada's site. Ada sees the day, the time and which e
 
 There is no central database of hives here, and no company in the middle. Every beekeeper keeps their own site and changes their own rules. The farmer's agent can talk to all of them because they publish the same kind of agent network.
 
+## Who would pay
+
+**Spraying contractors and farmers who must warn beekeepers.** In Chile this is now law. Since January 26, 2026, anyone using a pesticide labelled toxic to bees must [warn nearby beekeepers 48 hours ahead](https://minagri.gob.cl/noticia/sag-llama-a-informarse-ante-nueva-obligacion-de-avisar-aplicaciones-de-plaguicidas-toxicos-para-las-abejas/) (Law 21.489); in April the rule was [extended to moderately toxic ones](https://www.portalagrochile.cl/2026/06/23/sag-recuerda-la-obligacion-de-avisar-la-aplicacion-de-plaguicidas-toxicos-para-las-abejas/). The state offers a contact list. It does not send the warning, so that work stays with the person who sprays.
+
+**Our plan, not tested with a customer:** free for beekeepers, a yearly subscription for contractors who spray many fields. A similar service already finds money in this field: FieldWatch in the US relied in 2021 on [state funding, fees from registered applicators, software partnerships and industry sponsors](https://www.dtnpf.com/agriculture/web/ag/crops/article/2021/03/30/fieldwatch-looks-expand-mapping-use).
+
+**What is missing before anyone could pay:** warnings that reach a real beekeeper, a dated record of them, and Chile's region and rules. Today the demo covers south-west Uruguay and keeps notices in the browser.
+
 ## The part we got wrong first
 
 Our first idea was to let the beekeeper's agent keep the location secret. That cannot work: a partner site's code runs in the visitor's browser, so the visitor can open every file. So the location is in no file at all. A beekeeper's device turns the spot into nine squares of about 5×5 km and forgets it.
@@ -46,6 +54,10 @@ Beekeepers can also make their own agentic site in the farmer's desk. It comes a
 - The nine squares cover every one of 336,509 test points within 3 miles of a hive.
 - 1,200 of 1,200 time calculations match a separate minute-by-minute search.
 - 8 of 8 new made-up farmer phrases became the right limits, one of them in Spanish (one run, qwen3.8-27b).
+
+## Why not one prompt?
+
+We gave the same model all the rules, the forecast and the clock in one prompt: 9 made-up cases, 3 runs each. When the wished time already fitted, it was right 6 of 6 times. When a time had to be calculated or refused, it was right 11 of 21 times. When a beekeeper had not answered, it offered a time anyway in 3 of 3 runs.
 
 ## Limits
 

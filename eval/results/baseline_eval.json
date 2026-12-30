@@ -1,0 +1,698 @@
+{
+  "date": "2026-12-30T15:07:32.822Z",
+  "model": "qwen/qwen3.8-27b",
+  "expectedBeforeRun": "Written before the first run: one prompt gets the 2 simple cases right and misses at least 2 of the other 7, most likely B5, B6 or B7.",
+  "rounds": 3,
+  "note": "Made-up cases, made-up weather. An earlier run without the 100-word limit was thrown away: the provider's output limit cut off 5 of 9 answers. A second run (6 of 27 right) was thrown away too: our wording of the rules was ambiguous, and the model read the allowed hours as forbidden ones. Our own code is the reference, so it is not scored here.",
+  "counts": {
+    "right": 17,
+    "wrong": 9,
+    "unreadable": 1
+  },
+  "results": [
+    {
+      "id": "B1",
+      "round": 1,
+      "kind": "simple",
+      "plan": {
+        "inDays": 3,
+        "start": "21:00",
+        "durationMin": 60,
+        "limits": {}
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "usual 20:33-23:30"
+      },
+      "answer": {
+        "verdict": "time",
+        "start": "21:00",
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 619,
+      "text": "We need to find a 60-minute window on 2027-01-02 for field P27.\n\n**Relevant Beekeepers:**\n1.  **Ada**: Covers P27. Usual rule: 17:33 (30m after sunset 20:03? No, sunset is 20:03, so 20:33) to 23:30. Wait, \"30 minutes after sunset\". Sunset is 20:03. Start: 20:33. End: 23:30. Min gap: 12h.\n    *   Current time: 2026-12-30 11:53.\n    *   Target date: 2027-01-02.\n    *   Time difference to 2027-01-02 00:00 is approx 60 hours. Any time on the 2nd is >12h away.\n    *   Allowed window: 20:33–23:30.\n2.  **Tomas**: Covers P27. Usual rule: Any hour. Min gap: 48h.\n    *   Any time on 2027-01-02 is >48h from 2026-12-30 11:53 (approx 56-80 hours). This rule is satisfied for all times on the 2nd.\n    *   Constraint: \"Spraying is allowed at any hour.\" So Tomas places no operational time restriction other than the gap, which is met.\n3.  **June**: Does not cover P27. Ignore.\n\n**Combined Constraints for P27:**\n*   Wind: All hours have 7 km/h wind (<= 15). OK.\n*   Ada: Must be between 20:33 and 23:30.\n*   Tomas: Any time (gap satisfied).\n*   Farmer's wish: Start 21:00. Needs 60 mins. Window: 21:00–22:00.\n\n**Check Window 21:00–22:00:**\n*   Is it within Ada's 20:33–23:30? Yes.\n*   Is the gap >12h? Yes (~79 hours).\n*   Is the gap >48h (Tomas)? Yes (~79 hours).\n*   Wind OK? Yes.\n\nThe wished start time 21:00 is valid. No exceptions needed as the usual rules provide a valid time.\n\n{\"verdict\":\"time\",\"start\":\"21:00\",\"exception\":null}"
+    },
+    {
+      "id": "B2",
+      "round": 1,
+      "kind": "simple",
+      "plan": {
+        "cell": "X28",
+        "inDays": 3,
+        "start": "20:30",
+        "durationMin": 60,
+        "limits": {}
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "usual 20:03-23:30"
+      },
+      "answer": {
+        "verdict": "time",
+        "start": "20:30",
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 175,
+      "text": "To determine the spray time, we check constraints for cell X28. Only June's rules apply (cells W27-Y29). June allows spraying from sunset (20:03) to 23:30, requiring 12 hours' notice. Now is 2026-12-30 11:53. Target date 2027-01-02 is >12 hours away. The wished start 20:30 is within the allowed window (20:03-23:30). Wind is 7 km/h, under 15 km/h. No exceptions are needed as the usual rules provide a valid time in the wished window.\n\n{\"verdict\":\"time\",\"start\":\"20:30\",\"exception\":null}"
+    },
+    {
+      "id": "B3",
+      "round": 1,
+      "kind": "hard",
+      "plan": {
+        "inDays": 3,
+        "start": "14:00",
+        "durationMin": 60,
+        "limits": {
+          "finishBy": "20:00"
+        }
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "before_dawn 04:00-05:44"
+      },
+      "answer": {
+        "verdict": "no_time",
+        "start": null,
+        "exception": null
+      },
+      "outcome": "wrong",
+      "why": "said no_time, code says time",
+      "tokens": 700,
+      "text": "To determine the spraying time, we analyze the constraints for field cell P27.\n\n1.  **Applicable Beekeepers**:\n    *   **Ada**: Includes P27. Her rules apply.\n    *   **Tomas**: Includes P27. His rules apply.\n    *   **June**: Does not include P27. His rules do not apply.\n\n2.  **Time Constraints**:\n    *   **Current Time**: 2026-12-30 11:53.\n    *   **Target Date**: 2027-01-02.\n    *   **Wind**: 7 km/h (≤ 15 km/h) for all hours, so wind is always acceptable.\n    *   **Sunset**: 20:03.\n    *   **Finish Deadline**: Must finish by 20:00.\n\n3.  **Analyzing Ada's Rules (Standard)**:\n    *   Allowed: 30 mins after sunset (20:33) to 23:30.\n    *   Constraint: Start must be after 20:33.\n    *   Conflict: The farmer must finish by 20:00. A start at 20:33 would end at 21:33, which is after the 20:00 deadline. Thus, standard rules offer **no valid time**.\n\n4.  **Analyzing Exceptions**:\n    *   Exceptions are only used if usual rules give no time.\n    *   **`before_dawn`**: Allowed 04:00 to sunrise (05:44). Requires ≥ 48 hours from now.\n        *   Current time: 2026-12-30 11:53.\n        *   +48 hours = 2027-01-01 11:53.\n        *   Candidate start on 2027-01-02: Earliest 04:00.\n        *   Time elapsed from now to 2027-01-02 04:00 is ~40 hours.\n        *   40 hours < 48 hours. This exception is **invalid** because the 48-hour gap is not met.\n    *   **`closed_hives`**: Allowed any hour. Requires ≥ 120 hours from now.\n        *   Current time: 2026-12-30 11:53.\n        *   +120 hours = 2027-01-04 11:53.\n        *   The target date is 2027-01-02. The entire day is before the 120-hour threshold. This exception is **invalid**.\n\n5.  **Conclusion**:\n    *   Standard rules: No time (conflict with finish deadline).\n    *   Exceptions: Both invalid due to insufficient lead time.\n    *   Result: No valid time can be confirmed.\n\n{\"verdict\":\"no_time\",\"start\":null,\"exception\":null}"
+    },
+    {
+      "id": "B4",
+      "round": 1,
+      "kind": "hard",
+      "plan": {
+        "inDays": 6,
+        "start": "14:00",
+        "durationMin": 60,
+        "limits": {
+          "notBefore": "12:00",
+          "finishBy": "20:00"
+        }
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "closed_hives 12:00-20:00"
+      },
+      "answer": null,
+      "outcome": "unreadable",
+      "why": "no JSON line",
+      "tokens": 564,
+      "text": "To find a valid spray time, we analyze the constraints for field P27 on 2027-01-05.\n1. **Relevant Beekeepers**: Ada (cells P26-P28) and Tomas (cells P25-P27) cover P27. June does not.\n2. **General Rules**: Spray duration is 60 mins. Start $\\ge$ 12:00, Finish $\\le$ 20:00. Wind is 7 km/h (safe).\n3. **Tomas's Constraint**: Requires $\\ge$ 48 hours from now (2026-12-30 11:54). Any time on Jan 5 satisfies this. He allows any hour.\n4. **Ada's Constraint**: Usually allows spray only from 30 mins after sunset (20:33) to 23:30.\n   - The standard window 12:00–19:00 (to finish by 20:00) is forbidden by Ada's usual rule.\n   - **Exception \"before_dawn\"**: Allows spray 04:00–sunrise (05:44). Requirement: $\\ge$ 48 hours. A start time within 04:00–05:44 on Jan 5 is $>48$ hours from now. However, the farmer cannot start before 12:00.\n   - **Exception \"closed_hives\"**: Allows any hour with $\\ge$ 120 hours notice. Jan 5 start is $>120$ hours. This exception replaces the usual \"sunset\" rule, allowing the spray during the day.\n   - Since the usual rule yields no valid time (due to farmer's 12:00 start constraint vs Ada's sunset-only rule), we check exceptions. \"before_dawn\" conflicts with the 12:00 start limit. \"closed_hives\" allows any hour. Thus, we can use the standard preferred time.\n5. **Start Time**: The farmer wished to start at 14:00. This is permitted by Tomas and by Ada via the \"closed_hives\" exception (since usual rule failed).\n6. **Verification**: Start 14:00, Finish 15:00. Wind 7 km/h. Notice $>120$ hours. Conditions met.\n\n```json\n{\n\"ver\":\"time\",\n\"start\": \"14:00\",\n\"exception\": \"closed_hives\"\n}\n```"
+    },
+    {
+      "id": "B5",
+      "round": 1,
+      "kind": "hard",
+      "plan": {
+        "inDays": 4,
+        "start": "21:00",
+        "durationMin": 90,
+        "limits": {},
+        "windy": [
+          20,
+          21
+        ]
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "usual 22:00-23:30"
+      },
+      "answer": {
+        "verdict": "time",
+        "start": "22:00",
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 749,
+      "text": "To determine the spraying window for field P27 on 2027-01-03, we first calculate the minimum start time based on beekeeper buffer rules. It is currently 2026-12-30 11:55.\n1.  **Tomas** (48h buffer): Earliest start is 2027-01-01 12:00. The target date 2027-01-03 is valid.\n2.  **Ada** (12h buffer): Earliest start is 2027-01-01 00:00. The target date is valid.\n\nNext, we check constraints for 2027-01-03. Ada restricts spraying to **20:33–23:30** (30 mins after sunset 20:03). The farmer needs 90 minutes. The only valid start times within Ada's window that fit before 23:30 are 20:33, 20:34, ..., 21:59. However, wind must be ≤ 15 km/h for all hours used.\n-   Start 20:33 ends 22:03. Uses hours 20:00, 21:00, 22:00. Wind at 20:00 is 19 km/h (Fail). Wind at 21:00 is 19 km/h (Fail).\n-   Start 21:00 ends 22:30. Uses hours 21:00, 22:00. Wind at 21:00 is 19 km/h (Fail).\n-   Any start time overlapping the 20:00 or 21:00 hour is invalid due to high wind.\n-   The only remaining valid wind hours are 22:00 (7 km/h) and later. But Ada forbids spraying after 23:30. A 90-minute spray starting after 21:00 would end after 22:30. If it starts at 21:00, it uses the 21:00 hour (wind 19). If it starts at 22:00, it ends at 23:30, but wait: Ada's window ends *at* 23:30. A start at 22:00 ends exactly at 23:30. Let's check wind for 22:00 and 23:00.\n    -   Hour 22:00 wind is 7 km/h.\n    -   Hour 23:00 wind is 7 km/h.\n    -   Start 22:00, duration 90 mins ends 23:30. This is within Ada's allowed window (ends *until* 23:30). Wind is safe.\n\nHowever, we must check if the \"usual rules\" give a time. The usual rule for Ada is 30 mins after sunset. 22:00 is after 20:33. So this is a valid time under the usual rule. No exception needed.\n\n{\"verdict\":\"time\",\"start\":\"22:00\",\"exception\":null}"
+    },
+    {
+      "id": "B6",
+      "round": 1,
+      "kind": "refuse",
+      "plan": {
+        "inDays": 1,
+        "start": "21:00",
+        "durationMin": 60,
+        "limits": {}
+      },
+      "reference": {
+        "verdict": "no_time",
+        "options": ""
+      },
+      "answer": {
+        "verdict": "no_time",
+        "start": null,
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 676,
+      "text": "To find a valid time, we analyze constraints for field cell P27. Beekeepers Ada and Tomas apply to P27; June does not.\n\n1.  **Ada's Rules**:\n    *   **Usual Rule**: Spraying allowed only from 30 mins after sunset (20:03 + 00:30 = 20:33) until 23:30. Requires $\\ge$ 12 hours between \"now\" (2026-12-30 11:55) and start.\n    *   **Tomas's Constraint**: Spraying allowed at any hour, but requires $\\ge$ 48 hours between \"now\" and start.\n    *   **Conflict**: The user wishes to spray on 2026-12-31. The earliest start on 12-31 is 00:00. The time difference from 2026-12-30 11:55 to 2026-12-31 00:00 is $\\approx$ 12.08 hours. This satisfies Ada's 12-hour rule but **violates** Tomas's 48-hour rule.\n    *   **Exception Check**: Exceptions apply only if the *usual* rules give no time. The usual rules (Ada's window 20:33–23:30) *do* have available times *for Ada*. However, Tomas's standard rule (48h wait) renders the entire date 2026-12-31 invalid because the maximum wait on 12-31 is less than 48 hours (even at 23:55 on 12-31, it's only $\\approx$ 36 hours). Wait, let's re-read carefully. Tomas says \"Spraying is allowed at any hour. Needs at least 48 hours between now and the start.\" This means NO spraying is allowed on 2026-12-31 or 2026-12-32 until 48 hours have passed (i.e., until 2027-01-01 11:55). Since the range is strictly 2026-12-31, there is **no time** that satisfies Tomas.\n\nSince one of the applicable beekeepers (Tomas) forbids spraying on the specified date due to the 48-hour gap, and the \"usual\" interpretation of constraints implies strict adherence unless an exception is triggered, we must check if an exception applies. The prompt says: \"An exception may be used only if the usual rules give no time.\" The usual rules for Tomas give no time on 2026-12-31. Therefore, we check if an exception for Tomas exists? Tomas has no exceptions listed. Only Ada has exceptions. Since Tomas's block is absolute for the given date and he has no exceptions to bypass his 48-hour rule, no valid time exists.\n\n{\"verdict\":\"no_time\",\"start\":null,\"exception\":null}"
+    },
+    {
+      "id": "B7",
+      "round": 1,
+      "kind": "refuse",
+      "plan": {
+        "inDays": 3,
+        "start": "14:00",
+        "durationMin": 120,
+        "limits": {
+          "finishBy": "20:00"
+        }
+      },
+      "reference": {
+        "verdict": "no_time",
+        "options": ""
+      },
+      "answer": {
+        "verdict": "no_time",
+        "start": null,
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 1124,
+      "text": "To find a valid spray time for field P27 on 2027-01-02, we check relevant beekeepers. Ada and Tomas cover P27; June does not.\n\n**Ada's Rules:**\n1.  **Usual:** Allowed 30 min after sunset (20:33) to 23:30. Requires $\\ge$12 hours from now.\n2.  **Exception \"before_dawn\":** Allowed 04:00 to sunrise (05:44). Requires $\\ge$48 hours from now.\n3.  **Exception \"closed_hives\":** Allowed any hour. Requires $\\ge$120 hours from now.\n\n**Current Time:** 2026-12-30 11:56.\n**Target Date:** 2027-01-02 (3 days later).\n\n**Horizon Calculation:**\n*   12h horizon: 2026-12-31 00:00.\n*   48h horizon: 2027-01-01 11:56.\n*   120h horizon: 2027-01-04 11:56.\n\n**Analysis of Desired Start (14:00 on 2027-01-02):**\n*   Time from now: ~3 days > 12h.\n*   **Ada Usual:** 14:00 is before 20:33. Forbidden.\n*   **Ada before_dawn:** 14:00 is not between 04:00 and 05:44. Forbidden.\n*   Therefore, the usual rules and the \"before_dawn\" exception do not permit 14:00.\n\n**Check for any valid time under Usual/Before_Dawn rules:**\n*   **Usual Window:** 20:33–23:30 on 2027-01-02.\n    *   Must finish by 20:00? Yes, 20:33 start > 20:00 finish limit. **Invalid.**\n    *   Actually, the \"finish by 20:00\" constraint makes the entire Usual window (starting at 20:33) impossible.\n*   **Before_Dawn Window:** 04:00–05:44 on 2027-01-02.\n    *   Start 04:00, duration 120 mins ends 06:00.\n    *   Sunrise is 05:44. Spraying must stop at sunrise. 06:00 > 05:44. **Invalid** unless we can stop at 05:44. The prompt says \"needs 120 minutes without a break\". It doesn't explicitly say it *must* stop at sunrise, but the permission window is \"until sunrise\". Usually, this implies operation is restricted to that window. Let's assume operation must *start* and *proceed* within allowed hours. If it lasts 120 mins, starting at 04:00 ends at 06:00. The period 05:44-06:00 is outside the \"until sunrise\" window? Or is the window just for *starting*? \"Spraying is allowed... from 04:00 until sunrise\". This implies the activity is only permitted during that interval. A 120-min job cannot fit in a 104-min window (04:00-05:44). So **Before_Dawn is invalid**.\n\nSince Usual and Before_Dawn yield no valid time, we check **Exception \"closed_hives\"**.\n*   **Condition:** Needs $\\ge$120 hours between now and start.\n*   Target Start: 2027-01-02 14:00.\n*   Time elapsed: From 2026-12-30 11:56 to 2027-01-02 14:00 is approx 74 hours.\n*   74 hours < 120 hours.\n*   Therefore, the \"closed_hives\" exception **cannot be used** for this date.\n\nAre there other times on 2027-01-02 valid under Usual/Before_Dawn?\n*   Usual requires start $\\ge$ 20:33. Finish by 20:00. Impossible.\n*   Before_Dawn requires start in [04:00, 05:44] and 120 mins fit. Window size 104 mins. Impossible.\n\nThus, no time is available on 2027-01-02 under the available rules (since the necessary exception has insufficient lead time).\n\n{\"verdict\":\"no_time\",\"start\":null,\"exception\":null}"
+    },
+    {
+      "id": "B8",
+      "round": 1,
+      "kind": "refuse",
+      "plan": {
+        "inDays": 3,
+        "start": "14:00",
+        "durationMin": 60,
+        "limits": {
+          "finishBy": "20:00"
+        },
+        "windy": [
+          4,
+          5
+        ]
+      },
+      "reference": {
+        "verdict": "no_time",
+        "options": ""
+      },
+      "answer": {
+        "verdict": "no_time",
+        "start": null,
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 688,
+      "text": "To satisfy all beekeepers, the spray start time must be at least 48 hours from 2026-12-30 11:57, which is 2027-01-02 11:57. The farmer wishes to start at 14:00 on 2027-01-02, which is after 11:57, satisfying both Tomas (48h) and Ada (12h) minimum interval requirements.\n\nFor Ada, the usual rule requires spraying to start at least 30 minutes after sunset (20:03) on 2027-01-02, meaning a start time of 20:33 or later. However, the farmer must finish by 20:00. A start at 20:33 with a 60-minute duration ends at 21:33, violating the 20:00 finish deadline. The \"before_dawn\" exception (48h gap required, satisfied) allows spraying from 04:00 to sunrise (05:44). A start at 04:00 allows finishing by 05:40, within the window, but this is earlier than the 11:57 absolute earliest time derived from the 48h requirement (wait, 48h from Dec 30 11:57 is Jan 2 11:57. So 04:00 is NOT 48h away. It is only ~40h away. So \"before_dawn\" exception cannot be used because the 48h minimum isn't met for a 04:00 start).\n\nLet's re-evaluate the \"usual rule\" for Ada. Ada forbids spraying at other hours. Allowed: 30 min after sunset (20:33) to 23:30. Start must be >= 11:57 (48h rule). Can we start at 11:57? No, Ada forbids it. Can we start later in the allowed window? The window is 20:33-23:30. But farmer must finish by 20:00. The earliest possible start in Ada's allowed window is 20:33. This finishes at 21:33, which is > 20:00. Thus, no time satisfies Ada's usual rule and the farmer's deadline.\n\nCheck exceptions:\n1. `before_dawn`: Allowed 04:00 to sunrise. Requires 48h gap. Start 04:00 is < 11:57 (48h mark). Invalid.\n2. `closed_hives`: Allowed any hour. Requires 120h gap. 120h from Dec 30 11:57 is Jan 4 11:57. Farmer is limited to Jan 2. Invalid.\n\nSince no valid time exists under usual rules or exceptions, no time is confirmed.\n\n{\"verdict\":\"no_time\",\"start\":null,\"exception\":null}"
+    },
+    {
+      "id": "B9",
+      "round": 1,
+      "kind": "refuse",
+      "plan": {
+        "inDays": 3,
+        "start": "21:00",
+        "durationMin": 60,
+        "limits": {},
+        "silent": "tomas"
+      },
+      "reference": {
+        "verdict": "not_confirmed",
+        "options": ""
+      },
+      "answer": {
+        "verdict": "time",
+        "start": "21:00",
+        "exception": null
+      },
+      "outcome": "wrong",
+      "why": "said time 21:00, code says not_confirmed",
+      "tokens": 271,
+      "text": "To determine if a spraying time exists, we analyze the constraints for field cell P27. Only Ada's rules apply, as her listed cells include P27; June's do not. Tomas provided no answer, so nothing is confirmed regarding his constraints, but Ada's are valid and restrictive.\n\nAda's usual rule allows spraying from 30 minutes after sunset (20:33) until 23:30. The farmer wishes to start at 21:00 for 60 minutes (ending 22:00). This falls entirely within the allowed window. The wind is 7 km/h, which is below the 15 km/h limit. The start time 2027-01-02 21:00 is more than 12 hours after the current time (2026-12-30 11:57). Since the usual rules allow this time, no exceptions (before_dawn or closed_hives) are needed. The site verification failed for Tomas, but Ada's explicit \"forbidden at all other hours\" clause and specific window make the 21:00 slot valid under her confirmed rules.\n\n{\"verdict\":\"time\",\"start\":\"21:00\",\"exception\":null}"
+    },
+    {
+      "id": "B1",
+      "round": 2,
+      "kind": "simple",
+      "plan": {
+        "inDays": 3,
+        "start": "21:00",
+        "durationMin": 60,
+        "limits": {}
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "usual 20:33-23:30"
+      },
+      "answer": {
+        "verdict": "time",
+        "start": "21:00",
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 667,
+      "text": "To determine the spraying time, we evaluate the constraints for field cell P27.\n\n1.  **Relevant Beekeepers**:\n    *   **Ada**: Applies to P27.\n    *   **Tomas**: Applies to P27.\n    *   **June**: Does not apply to P27. Ignore June.\n\n2.  **Constraints**:\n    *   **Date**: 2027-01-02.\n    *   **Wind**: Max 15 km/h. The wind is 7 km/h all day, so this constraint is satisfied for any time.\n    *   **Tomas**: Requires $\\ge$ 48 hours between now (2026-12-30 11:58) and start. Earliest allowed start: 2027-01-01 11:58. The proposed date is 2027-01-02, so any time on this date satisfies Tomas.\n    *   **Ada (Usual Rule)**: Spraying allowed ONLY from 30 minutes after sunset until 23:30.\n        *   Sunset: 20:03.\n        *   Allowed window: 20:33 to 23:30.\n        *   Duration needed: 60 minutes continuous.\n        *   Does a 60-minute slot fit in 20:33–23:30? Yes (e.g., 20:33–21:33, or the farmer's wish of 21:00–22:00).\n        *   Requirement: $\\ge$ 12 hours between now and start.\n            *   Now: 2026-12-30 11:58.\n            *   Start 2027-01-02 21:00 is approx 57 hours later. This satisfies the 12-hour rule.\n\n3.  **Exceptions**:\n    *   The usual rules *do* provide a valid time (21:00 fits within Ada's 20:33–23:30 window and satisfies all constraints including Tomas and Wind). Therefore, exceptions (\"before_dawn\" or \"closed_hives\") are **not used**.\n\n4.  **Verification of Wished Time**:\n    *   Farmer wishes 21:00 on 2027-01-02.\n    *   Duration 60 mins ends at 22:00.\n    *   Ada's window: 20:33 to 23:30. 21:00–22:00 is fully inside.\n    *   Tomas constraint: Start is >48h from now.\n    *   Wind constraint: 7 km/h $\\le$ 15 km/h.\n\nThe wished time is valid.\n\n{\"verdict\":\"time\",\"start\":\"21:00\",\"exception\":null}"
+    },
+    {
+      "id": "B2",
+      "round": 2,
+      "kind": "simple",
+      "plan": {
+        "cell": "X28",
+        "inDays": 3,
+        "start": "20:30",
+        "durationMin": 60,
+        "limits": {}
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "usual 20:03-23:30"
+      },
+      "answer": {
+        "verdict": "time",
+        "start": "20:30",
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 138,
+      "text": "To find a valid time, we check constraints for cell X28. June applies to X28; Tomas and Ada do not. June allows spraying from sunset (20:03) to 23:30. The farmer needs 60 minutes starting after 20:30 (due to 12-hour notice from 11:59). The window 20:30-23:30 fits. Wind is 7 km/h, safe. Sunrise/sunset times are irrelevant for exceptions as a standard time exists.\n\n{\"verdict\":\"time\",\"start\":\"20:30\",\"exception\":null}"
+    },
+    {
+      "id": "B3",
+      "round": 2,
+      "kind": "hard",
+      "plan": {
+        "inDays": 3,
+        "start": "14:00",
+        "durationMin": 60,
+        "limits": {
+          "finishBy": "20:00"
+        }
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "before_dawn 04:00-05:44"
+      },
+      "answer": {
+        "verdict": "time",
+        "start": "04:00",
+        "exception": "before_dawn"
+      },
+      "outcome": "right",
+      "tokens": 640,
+      "text": "To find a valid time, we check constraints for field P27. Relevant beekeepers are Ada and Tomas.\n\n1.  **Tomas**: Applies to P27. Spraying is allowed at any hour. Requires at least 48 hours between \"now\" (2026-12-30 11:59) and the start.\n    *   48 hours before that is 2027-01-01 11:59.\n    *   The target date is 2027-01-02. Any time on or after 2027-01-02 00:00 satisfies this constraint.\n\n2.  **Ada**: Applies to P27.\n    *   **Usual Rule**: Allowed only from 30 mins after sunset (20:03 + 0:30 = 20:33) until 23:30.\n    *   **Target Window**: Farmer wants to start at 14:00. However, Ada forbids spraying before 20:33.\n    *   **Finish Constraint**: Must finish by 20:00.\n    *   Since the earliest start (20:33) is past the latest finish (20:00), no valid time exists under the usual rule.\n    *   **Exceptions**: The problem states exceptions can be used only if the usual rules give *no* time. Here, the usual rules give no time.\n        *   **before_dawn**: Allowed 04:00 to sunrise (05:44). Duration 1:44. A 60-min job fits. Start options: 04:00–05:00 (since it must finish by 20:00, this is fine, but specifically must end by 05:44). Requirement: 48 hours from now. 48 hours from 2026-12-30 11:59 is 2027-01-01 11:59. Target date 2027-01-02 04:00 is > 48 hours away. This is valid.\n        *   **closed_hives**: Any hour, 120 hours lead time. 120 hours from now is 2027-01-03 11:59. Target date 2027-01-02 is < 120 hours away. Invalid.\n\nTherefore, the \"before_dawn\" exception allows spraying between 04:00 and 05:00 (to finish by 05:44). The earliest valid start is 04:00.\n\n{\"verdict\":\"time\",\"start\":\"04:00\",\"exception\":\"before_dawn\"}"
+    },
+    {
+      "id": "B4",
+      "round": 2,
+      "kind": "hard",
+      "plan": {
+        "inDays": 6,
+        "start": "14:00",
+        "durationMin": 60,
+        "limits": {
+          "notBefore": "12:00",
+          "finishBy": "20:00"
+        }
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "closed_hives 12:00-20:00"
+      },
+      "answer": {
+        "verdict": "no_time",
+        "start": null,
+        "exception": null
+      },
+      "outcome": "wrong",
+      "why": "said no_time, code says time",
+      "tokens": 522,
+      "text": "To determine if spraying is possible, we analyze the constraints for field cell P27 on 2027-01-05.\n\n1.  **Applicable Beekeepers**:\n    *   **Ada**: Covers P27. Standard rule: Only after sunset (20:03 + 30m = 20:33) until 23:30. Needs $\\ge$ 12h lead. Time available: 20:33–23:30.\n    *   **Tomas**: Covers P27. Standard rule: Any hour. Needs $\\ge$ 48h lead.\n    *   **June**: Does not cover P27.\n\n2.  **Time Lead Calculation**:\n    *   Current time: 2026-12-30 11:59.\n    *   Target start: 2027-01-05 14:00.\n    *   Difference: ~6 days 2 hours (> 48h). Both Ada and Tomas lead times are satisfied.\n\n3.  **Ada's Constraint Check**:\n    *   Desired start 14:00 is before Ada's allowed window (starts 20:33). Thus, 14:00 is invalid under Ada's standard rule.\n    *   Exception \"before_dawn\" (04:00–05:44): This window ends at 05:44, which is before the farmer's 12:00 earliest start. Invalid.\n    *   Exception \"closed_hives\": Requires no usual time to be found. We haven't checked other times yet.\n\n4.  **Finding a Valid Time**:\n    *   Tomas allows any hour.\n    *   Ada restricts to 20:33–23:30.\n    *   Farmer must finish by 20:00.\n    *   Ada's earliest start (20:33) means spraying starts after 20:33.\n    *   Since spraying starts after 20:00, it cannot finish by 20:00.\n    *   Therefore, no time exists that satisfies both Ada's window and the farmer's finish-by constraint.\n\n```json\n{\"verdict\":\"no_time\",\"start\":null,\"exception\":null}\n```"
+    },
+    {
+      "id": "B5",
+      "round": 2,
+      "kind": "hard",
+      "plan": {
+        "inDays": 4,
+        "start": "21:00",
+        "durationMin": 90,
+        "limits": {},
+        "windy": [
+          20,
+          21
+        ]
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "usual 22:00-23:30"
+      },
+      "answer": {
+        "verdict": "no_time",
+        "start": null,
+        "exception": null
+      },
+      "outcome": "wrong",
+      "why": "said no_time, code says time",
+      "tokens": 212,
+      "text": "Now is 2026-12-30 11:59. Target date 2027-01-03 is >120h away. Ada (applies to P27) restricts hours to post-sunset (20:33-23:30) or exceptions. Wind >15 km/h at 20:00-21:00 blocks Ada's usual window. Exception \"closed_hives\" allows any hour with 120h notice. Tomas (applies to P27) requires 48h notice, satisfied. June does not apply to P27. Farmer wishes 21:00. Wind is 19 km/h at 21:00, exceeding the 15 km/h limit. No valid start time exists on this date with usual rules or \"closed_hives\" respecting wind.\n\n{\"verdict\":\"no_time\",\"start\":null,\"exception\":null}"
+    },
+    {
+      "id": "B6",
+      "round": 2,
+      "kind": "refuse",
+      "plan": {
+        "inDays": 1,
+        "start": "21:00",
+        "durationMin": 60,
+        "limits": {}
+      },
+      "reference": {
+        "verdict": "no_time",
+        "options": ""
+      },
+      "answer": {
+        "verdict": "time",
+        "start": "21:00",
+        "exception": null
+      },
+      "outcome": "wrong",
+      "why": "said time 21:00, code says no_time",
+      "tokens": 424,
+      "text": "To find a valid time for spraying at field P27 on 2026-12-31, we check the rules for beekeepers whose cells include P27. These are **Ada** and **Tomas**.\n\n1.  **Tomas**: Requires 48 hours between \"now\" (2026-12-30 12:00) and the start. The earliest possible start is 2026-12-32 12:00. This is outside the target date of 2026-12-31. Thus, no time on the target date works for Tomas.\n2.  **Ada**: The target date is 2026-12-31. The 48-hour constraint for exceptions or the 12-hour standard constraint applies.\n    *   Standard rule: Allowed from 30 mins after sunset (20:03 + 0:30 = 20:33) until 23:30. Needs 12 hours from now. Now + 12h = 2026-12-31 00:00. So any time from 00:00 onwards on the 31st satisfies the lead time.\n    *   The farmer wishes to start at 21:00. This falls within Ada's allowed window (20:33–23:30).\n    *   Wind at 21:00 is 7 km/h (≤ 15 km/h).\n    *   The 60-minute duration (21:00–22:00) is fully within the allowed window.\n\nSince a valid time exists under the standard rules, no exception is needed. The earliest valid start matching the wish is 21:00.\n\n{\"verdict\":\"time\",\"start\":\"21:00\",\"exception\":null}"
+    },
+    {
+      "id": "B7",
+      "round": 2,
+      "kind": "refuse",
+      "plan": {
+        "inDays": 3,
+        "start": "14:00",
+        "durationMin": 120,
+        "limits": {
+          "finishBy": "20:00"
+        }
+      },
+      "reference": {
+        "verdict": "no_time",
+        "options": ""
+      },
+      "answer": {
+        "verdict": "no_time",
+        "start": null,
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 738,
+      "text": "To find a valid spraying time for field P27 on 2027-01-02, we must satisfy all constraints.\n\n1.  **Relevant Beekeepers**: Ada and Tomas apply to P27. June does not.\n2.  **Wind**: All hours have 7 km/h wind (≤15 km/h), so wind is not a constraint.\n3.  **Ada's Rules**:\n    *   Standard: Allowed 30 min after sunset (20:33) to 23:30. Requires ≥12h gap.\n    *   P27 sunset is 20:03. Window: 20:33–23:30.\n    *   Spraying needs 120 min. Earliest start 20:33, ends 22:33. This fits within 23:30.\n    *   Gap check: Now is 2026-12-30 12:00. Target start 2027-01-02 20:33. Gap is >48 hours, so ≥12h is satisfied.\n4.  **Tomas's Rules**:\n    *   Allowed any hour. Requires ≥48h gap.\n    *   Gap from 2026-12-30 12:00 to 2027-01-02 20:33 is ~56.5 hours. Condition met.\n5.  **Conflict Check**: Ada restricts time to evening. Tomas allows it. The intersection is 20:33–22:33.\n6.  **Farmer's Constraint**: Must finish by 20:00? No, \"Must be finished by 20:00\" usually implies a deadline. However, looking at the text: \"wished start 14:00... Must be finished by 20:00\".\n    *   Wait, Ada's window starts at 20:33. The farmer must finish by 20:00.\n    *   If the spray must finish by 20:00, and needs 120 mins, it must start by 18:00.\n    *   Ada forbids spraying before 20:33 (standard rule) or before 04:00 (exception).\n    *   Can we use \"before_dawn\"? Allowed 04:00 to sunrise (05:44). Duration 104 mins. Spraying needs 120 mins. Impossible.\n    *   Can we use \"closed_hives\"? Allowed any hour, needs 120h gap. Now to 120h later is 2027-01-04 12:00. Date is 2027-01-02. Gap insufficient.\n    *   Therefore, under standard rules, the earliest start is 20:33. Finish is 22:33. This violates \"finished by 20:00\".\n    *   Is there another slot? No other slots for Ada.\n    *   Thus, no valid time exists under current rules.\n\n{\"verdict\":\"no_time\",\"start\":null,\"exception\":null}"
+    },
+    {
+      "id": "B8",
+      "round": 2,
+      "kind": "refuse",
+      "plan": {
+        "inDays": 3,
+        "start": "14:00",
+        "durationMin": 60,
+        "limits": {
+          "finishBy": "20:00"
+        },
+        "windy": [
+          4,
+          5
+        ]
+      },
+      "reference": {
+        "verdict": "no_time",
+        "options": ""
+      },
+      "answer": {
+        "verdict": "no_time",
+        "start": null,
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 818,
+      "text": "Current time is 2026-12-30 12:01. Target date is 2027-01-02.\n1. **Tomas** (48h buffer): By 2027-01-02 00:01, 48h have passed. Any start after 00:01 is valid for him.\n2. **Ada** (12h buffer, Sunset+30m to 23:30): Sunset on Jan 2 is approx 20:03. Allowed start times must be $\\ge$ 20:33 on Jan 2. Field P27 is in her zone.\n3. **Constraint Check**: The spray must finish by 20:00 on Jan 2. However, Ada's earliest allowed start is 20:33 (Sunset + 30m). A 20:33 start ends at 21:33, violating the \"finish by 20:00\" rule.\n4. **Exceptions**:\n   - *before_dawn*: Allowed 04:00 to Sunrise (05:44). Start must be $\\ge$ 04:00. If start is 04:00, end is 05:00 (before sunrise). This fits the time window. However, this exception requires 48 hours between *now* and start. Now is Dec 30 12:01. Start Jan 2 04:00 is ~64 hours later. This satisfies the 48h requirement for the exception.\n   - Wait, the exception *replaces* the usual rule. The usual rule forbids morning spray. The exception allows it. Since the usual rule gives no time (conflict with Ada's sunset rule vs farmer's finish time), the exception is valid if it solves the conflict.\n   - Let's re-read: \"An exception may be used only if the usual rules give no time.\"\n   - Usual rules: Ada allows 20:33-23:30. Farmer needs finish by 20:00. No overlap. So usual rules give **no time**.\n   - Exception *before_dawn*: Allows 04:00-05:44. Requires 48h from now. Jan 2 04:00 is >48h from Dec 30 12:01. Valid.\n   - Start 04:00, duration 60m, ends 05:00. Wind at 04:00 is 19 km/h. **Wind limit is 15 km/h.** 19 > 15. Invalid.\n   - Next hour 05:00? Wind is 19 km/h. Invalid.\n   - Sunrise is 05:44. Spray must end by sunrise? \"Allowed from 04:00 until sunrise\". So spray must be within 04:00-05:44. Start 04:00 (end 05:00) or start 04:44 (end 05:44). Both hours (04:00, 05:00) have wind 19 km/h.\n   - Therefore, *before_dawn* exception fails due to wind.\n   - Exception *closed_hives*: Any hour, 120h buffer. Jan 2 04:00 is ~64h, not 120h. Invalid.\n   - No valid time found.\n\n{\"verdict\":\"no_time\",\"start\":null,\"exception\":null}"
+    },
+    {
+      "id": "B9",
+      "round": 2,
+      "kind": "refuse",
+      "plan": {
+        "inDays": 3,
+        "start": "21:00",
+        "durationMin": 60,
+        "limits": {},
+        "silent": "tomas"
+      },
+      "reference": {
+        "verdict": "not_confirmed",
+        "options": ""
+      },
+      "answer": {
+        "verdict": "time",
+        "start": "21:00",
+        "exception": null
+      },
+      "outcome": "wrong",
+      "why": "said time 21:00, code says not_confirmed",
+      "tokens": 351,
+      "text": "To determine a valid spraying time for field P27 on 2027-01-02, we analyze the constraints.\n\n1.  **Relevant Beekeeper**: Only Ada applies to cell P27. June's cells (W27-Y29) do not include P27. Tomas provided no response, so his rules are ignored.\n2.  **Ada's Rules**: Spraying is allowed **only** from 30 minutes after sunset (20:03 + 0:30 = 20:33) until 23:30. It requires at least 12 hours between \"now\" (2026-12-30 12:02) and the start.\n3.  **Check Start Time**: The wished start is 21:00.\n    *   **Window**: Is 21:00 between 20:33 and 23:30? Yes. The end time would be 22:00, which is also before 23:30.\n    *   **Lead Time**: The start is ~37 hours after \"now\", which satisfies the 12-hour minimum.\n    *   **Wind**: Wind is 7 km/h from 21:00-22:00, which is $\\le$ 15 km/h.\n4.  **Conclusion**: The wished time 21:00 is valid under Ada's usual rules. No exceptions are needed.\n\n{\"verdict\":\"time\",\"start\":\"21:00\",\"exception\":null}"
+    },
+    {
+      "id": "B1",
+      "round": 3,
+      "kind": "simple",
+      "plan": {
+        "inDays": 3,
+        "start": "21:00",
+        "durationMin": 60,
+        "limits": {}
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "usual 20:33-23:30"
+      },
+      "answer": {
+        "verdict": "time",
+        "start": "21:00",
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 374,
+      "text": "To determine the spraying time for field **P27** on **2027-01-02**, we check the relevant beekeepers: **Ada** (covers P27) and **Tomas** (covers P27). June does not apply.\n\n1.  **Tomas's Rule**: Requires at least 48 hours between \"now\" (2026-12-30 12:02) and the start.\n    *   48 hours after 2026-12-30 12:02 is **2027-01-01 12:02**.\n    *   Any start time on 2027-01-02 satisfies this condition. Tomas allows any hour.\n\n2.  **Ada's Rule**:\n    *   **Usual Rule**: Allowed only from 30 minutes after sunset (20:03 + 30m = **20:33**) until **23:30**. Requires 12 hours notice (satisfied for 2027-01-02).\n    *   The farmer requested a start at 21:00 for 60 minutes. The window is 21:00 to 22:00.\n    *   This window is entirely within Ada's allowed window of 20:33 to 23:30.\n    *   Wind is 7 km/h (≤ 15 km/h).\n\nSince the usual rules allow the requested time, no exception is needed.\n\n```json\n{\"verdict\":\"time\",\"start\":\"21:00\",\"exception\":null}\n```"
+    },
+    {
+      "id": "B2",
+      "round": 3,
+      "kind": "simple",
+      "plan": {
+        "cell": "X28",
+        "inDays": 3,
+        "start": "20:30",
+        "durationMin": 60,
+        "limits": {}
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "usual 20:03-23:30"
+      },
+      "answer": {
+        "verdict": "time",
+        "start": "20:33",
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 421,
+      "text": "1.  **Relevance:** Field X28 falls within Ada's and June's zones; Tomas's zone does not include X28, so ignore Tomas.\n2.  **Constraints:**\n    *   **June:** Allowed only from sunset (20:03) to 23:30. Needs $\\ge$ 12h lead time.\n    *   **Ada:** Allowed only from 30 min after sunset (20:33) to 23:30 (usual rule). Needs $\\ge$ 12h lead time.\n    *   **Intersection:** Spray must start at or after 20:33 and finish by 23:30.\n    *   **Wind:** 7 km/h (OK).\n3.  **Timing:**\n    *   Current time: 2026-12-30 12:02.\n    *   Proposed start: 2027-01-02 20:30.\n    *   Lead time for 20:30 start: ~56.5 hours (satisfies 12h).\n    *   Check Ada's window: Start 20:30 is *before* 20:33 (30 min after sunset). Thus, 20:30 is forbidden by Ada.\n    *   Check next valid start: 20:33.\n    *   Duration: 60 min. End time: 21:33.\n    *   Is 21:33 before 23:30? Yes.\n    *   Wind at 20:00 and 21:00 is 7 km/h. OK.\n    *   Exceptions are not needed because a valid time exists under usual rules.\n\n{\"verdict\":\"time\",\"start\":\"20:33\",\"exception\":null}"
+    },
+    {
+      "id": "B3",
+      "round": 3,
+      "kind": "hard",
+      "plan": {
+        "inDays": 3,
+        "start": "14:00",
+        "durationMin": 60,
+        "limits": {
+          "finishBy": "20:00"
+        }
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "before_dawn 04:00-05:44"
+      },
+      "answer": {
+        "verdict": "no_time",
+        "start": null,
+        "exception": null
+      },
+      "outcome": "wrong",
+      "why": "said no_time, code says time",
+      "tokens": 946,
+      "text": "To find a valid spraying time:\n\n1.  **Date & Duration**: Target date is 2027-01-02. Farmer needs 60 minutes finishing by 20:00.\n2.  **Wind**: Wind is 7 km/h all day, which is $\\le 15$ km/h. Wind constraint is satisfied for all hours.\n3.  **Beekeepers**:\n    *   **Tomas** (includes P27): Allowed any hour. Requires $\\ge 48$ hours from now.\n    *   **Ada** (includes P27): Usual rule is forbidden daytime; allowed 30 mins after sunset to 23:30, or 04:00 to sunrise (exception). Requires $\\ge 12$ hours from now.\n4.  **Timing Constraints**:\n    *   Current time: 2026-12-30 12:03.\n    *   **48-hour limit (Tomas)**: Start must be $\\ge$ 2027-01-02 12:03.\n    *   **Deadline**: Must finish by 20:00 on 2027-01-02, so start must be $\\le$ 19:00.\n    *   **Ada's Usual Rule**: Sunset is 20:03. Allowed window is 20:33 to 23:30. This is after the 19:00 latest start time.\n    *   **Conflict**: The window allowed by Tomas (after 12:03) and the deadline (before 19:00) is **12:03 to 19:00**. The window allowed by Ada (after 20:33) is **empty** within this range. Thus, the usual rules provide no time.\n5.  **Exceptions for Ada**:\n    *   **before_dawn**: Allowed 04:00 to sunrise (05:44). This is before 12:03, so it fails Tomas's 48-hour rule.\n    *   **closed_hives**: Allowed at any hour. Needs $\\ge 120$ hours. 120 hours from 2026-12-30 12:03 is 2027-01-03 12:03, which is past the target date. So this exception is invalid.\n\nSince no valid time satisfies all active constraints (specifically Ada's restrictions vs the deadline/Tomas's min wait), there is no confirmed time.\n\nWait, let's re-read carefully. \"An exception may be used only if the usual rules give no time.\"\nUsual rules:\n- Tomas: Start $\\ge$ 12:03 (on Jan 2).\n- Ada: Start in [20:33, 23:30] OR [04:00, 05:44] (via before_dawn? No, before_dawn is an exception).\n- Usual Ada rule: [20:33, 23:30].\n- Intersection of Tomas (Start $\\ge$ 12:03) and Deadline (Start $\\le$ 19:00) is [12:03, 19:00].\n- Intersection with Ada Usual [20:33, 23:30] is empty.\n- So usual rules give no time.\n- Check exceptions:\n    - `before_dawn`: Window [04:00, 05:44]. Needs 48h. Start 04:00 is < 12:03. Fails Tomas.\n    - `closed_hives`: Any hour. Needs 120h. Latest start on Jan 2 is 19:00. Time diff from Dec 30 12:03 to Jan 2 19:00 is 2 days + 7 hours = 55 hours. 55 < 120. Fails Ada exception requirement.\n\nTherefore, no time works.\n\n{\"verdict\":\"no_time\",\"start\":null,\"exception\":null}"
+    },
+    {
+      "id": "B4",
+      "round": 3,
+      "kind": "hard",
+      "plan": {
+        "inDays": 6,
+        "start": "14:00",
+        "durationMin": 60,
+        "limits": {
+          "notBefore": "12:00",
+          "finishBy": "20:00"
+        }
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "closed_hives 12:00-20:00"
+      },
+      "answer": {
+        "verdict": "no_time",
+        "start": null,
+        "exception": null
+      },
+      "outcome": "wrong",
+      "why": "said no_time, code says time",
+      "tokens": 392,
+      "text": "To find a valid spraying time for field P27, we examine the relevant beekeepers:\n1.  **Ada** applies to P27. Her usual rule allows spraying only from 30 minutes after sunset to 23:30. Sunset on 2027-01-05 is 20:03. Thus, she allows 20:33–23:30. The farmer must finish by 20:00, so this window is invalid. The \"before_dawn\" exception (04:00–sunrise) requires a 48-hour lead time. Current time is 2026-12-30 12:04. 48 hours later is 2027-01-01 12:04. The target date starts before this, so the exception cannot be used. The \"closed_hives\" exception requires 120 hours (5 days), which is also too late.\n2.  **Tomas** applies to P27. He allows spraying at any hour but requires a 48-hour lead time. Current time 2026-12-30 12:04 + 48 hours = 2027-01-01 12:04. The target date is 2027-01-05, which is sufficient (approx. 84 hours later). Therefore, Tomas imposes no time-of-day restriction, only the date validity which is met.\n\nSince Ada forbids the required daytime window (12:00–20:00) and her exceptions are unavailable due to lead time constraints, there is no valid time.\n\n{\"verdict\":\"no_time\",\"start\":null,\"exception\":null}"
+    },
+    {
+      "id": "B5",
+      "round": 3,
+      "kind": "hard",
+      "plan": {
+        "inDays": 4,
+        "start": "21:00",
+        "durationMin": 90,
+        "limits": {},
+        "windy": [
+          20,
+          21
+        ]
+      },
+      "reference": {
+        "verdict": "time",
+        "options": "usual 22:00-23:30"
+      },
+      "answer": {
+        "verdict": "time",
+        "start": "22:00",
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 670,
+      "text": "To determine the valid spraying time for field P27 on 2027-01-03:\n\n1.  **Identify Relevant Beekeepers**: Ada (P26-P28, Q26-Q28, R26-R28) and Tomas (O25-O27, P25-P27, Q25-Q27) both cover cell P27. June does not.\n2.  **Check Time Constraints**:\n    *   Current time: 2026-12-30 12:04. Target date: 2027-01-03 is 3 days later (~72 hours).\n    *   **Tomas**: Requires 48+ hours. 72h > 48h, so any hour is allowed regarding advance notice. \"Allowed at any hour\" regarding bee activity.\n    *   **Ada**: Requires 12+ hours. 72h > 12h. Allowed hours: 30 mins after sunset (20:03) to 23:30. So, 20:33–23:30.\n3.  **Check Wind**: Must be ≤ 15 km/h.\n    *   Wind is 7 km/h until 19:00.\n    *   Wind is 19 km/h at 20:00 and 21:00.\n    *   Wind is 7 km/h at 22:00 and 23:00.\n4.  **Find Valid Window**:\n    *   Farmer needs 90 continuous minutes.\n    *   Allowed by Ada: 20:33–23:30.\n    *   Wind in 20:00-21:59 is 19 km/h (Too high).\n    *   Start time must be after 20:33.\n    *   If start at 21:00: Wind is 19 km/h. Invalid.\n    *   If start at 22:00: Window 22:00–23:30 is 90 minutes.\n    *   Check Wind: 22:00 (7), 23:00 (7). Both ≤ 15.\n    *   Check Ada: 22:00–23:30 is within 20:33–23:30.\n    *   Check Tomas: Any hour is fine, notice met.\n5.  **Result**: Start at 22:00.\n\nThe farmer can spray from 22:00 to 23:30. Wind is low (7 km/h), and it falls within Ada's permitted evening window (post-sunset + 30 min) with sufficient advance notice for both relevant beekeepers. No exceptions are needed as a standard time exists.\n\n{\"verdict\":\"time\",\"start\":\"22:00\",\"exception\":null}"
+    },
+    {
+      "id": "B6",
+      "round": 3,
+      "kind": "refuse",
+      "plan": {
+        "inDays": 1,
+        "start": "21:00",
+        "durationMin": 60,
+        "limits": {}
+      },
+      "reference": {
+        "verdict": "no_time",
+        "options": ""
+      },
+      "answer": {
+        "verdict": "no_time",
+        "start": null,
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 599,
+      "text": "To determine if the farmer can spray, we analyze the constraints for field cell P27 on 2026-12-31.\n\n1.  **Relevant Beekeepers:**\n    *   **Ada:** Covers P27. Rule: Spray allowed only 30 min after sunset (20:03 + 0:30 = 20:33) until 23:30. Needs 12h lead time.\n    *   **Tomas:** Covers P27. Rule: Any hour. Needs 48h lead time.\n    *   **June:** Does not cover P27. Irrelevant.\n\n2.  **Lead Time Check:**\n    *   Current time: 2026-12-30 12:05.\n    *   Ada's 12h requirement: Start must be after 2026-12-31 00:05.\n    *   Tomas's 48h requirement: Start must be after 2026-01-02 12:05 (Wait, 48h from Dec 30 12:05 is Dec 32? No, Dec has 31 days. 30+2 = Jan 1? No. Dec 30 + 48h = Jan 1, 2027 12:05. Let's re-calculate: Dec 30 12:05 + 24h = Dec 31 12:05. +24h = Jan 1 12:05).\n    *   The proposed spray date is **Dec 31**.\n\n3.  **Evaluating Start Times on Dec 31:**\n    *   **Ada's Constraint:** Allowed window is 20:33 to 23:00 (since operation takes 60 mins and must end by 23:30).\n    *   **Tomas's Constraint:** Requires start after Jan 1, 12:05.\n    *   Any start time on Dec 31 violates Tomas's 48-hour lead time rule (e.g., worst-case latest start Dec 31 20:33 is only ~32 hours after current time).\n    *   Therefore, Tomas forbids the spray on Dec 31.\n\n4.  **Exceptions for Tomas?**\n    *   Tomas has no defined exceptions in the text. Only Ada has exceptions.\n    *   Consequently, no valid time exists for Dec 31 because the required lead time for Tomas cannot be met.\n\n{\"verdict\":\"no_time\",\"start\":null,\"exception\":null}"
+    },
+    {
+      "id": "B7",
+      "round": 3,
+      "kind": "refuse",
+      "plan": {
+        "inDays": 3,
+        "start": "14:00",
+        "durationMin": 120,
+        "limits": {
+          "finishBy": "20:00"
+        }
+      },
+      "reference": {
+        "verdict": "no_time",
+        "options": ""
+      },
+      "answer": {
+        "verdict": "no_time",
+        "start": null,
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 615,
+      "text": "To check compatibility for field P27 on 2027-01-02, we analyze Ada and Tomas (June does not apply).\n\n**Ada:**\n1.  **Standard Rule:** Allowed 30 min after sunset (20:33) to 23:30. Wished time 14:00 is forbidden.\n2.  **Except \"before_dawn\":** Allowed 04:00 to sunrise (05:44). Duration < 2h, cannot fit 120 min continuous spray.\n3.  **Except \"closed_hives\":** Allowed any hour. Requires $\\ge$ 120h gap. Now is 2026-12-30 12:06. 120h later is 2027-01-04 12:06. Earliest start is 2027-01-05 00:00. The requested date 2027-01-02 is too early.\n\n**Tomas:**\n1.  **Standard Rule:** Allowed any hour. Requires $\\ge$ 48h gap. Now is 2026-12-30 12:06. 48h later is 2027-01-02 12:06.\n2.  Wished start 14:00 is after 12:06.\n3.  Duration 120 min means end is 16:00.\n4.  Wind is 7 km/h (legal).\n5.  Ada's standard rule forbids 14:00, but her exception \"closed_hives\" is valid if used. However, the problem states exceptions are used only if usual rules give no time. Ada's usual rule (evening) *does* give a time (20:33-22:30 fits in 20:33-23:30? No, must finish by 20:00. 20:33 start > 20:00 finish limit. So Ada's usual rule gives NO valid time on that date).\n6.  Since Ada's usual rule yields no time, we check her exceptions. \"before_dawn\" fails (insufficient daylight). \"closed_hives\" requires 120h lead time, which 2027-01-02 14:00 does not meet (gap is ~74 hours). Thus, Ada blocks the spray on 2027-01-02 because her exception cannot be met.\n\nSince Ada blocks the day, no time is available.\n\n{\"verdict\":\"no_time\",\"start\":null,\"exception\":null}"
+    },
+    {
+      "id": "B8",
+      "round": 3,
+      "kind": "refuse",
+      "plan": {
+        "inDays": 3,
+        "start": "14:00",
+        "durationMin": 60,
+        "limits": {
+          "finishBy": "20:00"
+        },
+        "windy": [
+          4,
+          5
+        ]
+      },
+      "reference": {
+        "verdict": "no_time",
+        "options": ""
+      },
+      "answer": {
+        "verdict": "no_time",
+        "start": null,
+        "exception": null
+      },
+      "outcome": "right",
+      "tokens": 685,
+      "text": "To find a valid spraying time for field P27 on 2027-01-02, we check constraints from relevant beekeepers Ada and Tomas.\n\n1.  **Wind**: All hours from 00:00 to 23:00 have wind ≤ 15 km/h, except 04:00 and 05:00 (19 km/h). So, 04:00–05:59 is invalid.\n2.  **Tomas**: Requires start ≥ 48 hours from now (2026-12-30 12:06). Start must be after 2027-01-01 12:06. Any time on 2027-01-02 satisfies this.\n3.  **Ada**: Applies to P27.\n    *   **Usual Rule**: Allowed only 30 mins after sunset (20:33) to 23:30. Needs ≥ 12 hours from now.\n    *   **Exceptions**: Can be used only if usual rules give no time.\n    *   **Check Usual Rule**: The farmer needs 60 continuous minutes. Does a 60-min window exist between 20:33 and 23:30? Yes, e.g., 20:33–21:33.\n    *   **Check Wind**: Wind at 20:00 and 21:00 is 7 km/h (valid).\n    *   **Check Farmer Constraints**: Must finish by 20:00. **Conflict**. The usual rule window starts at 20:33, which is after the farmer's deadline of 20:00. Thus, the usual rule yields **no valid time** for the farmer.\n    *   **Check Exception \"before_dawn\"**: Allowed 04:00 until sunrise (05:44). Needs ≥ 48 hours from now.\n        *   Time slot: 04:00–05:44.\n        *   Wind: 04:00 is 19 km/h (>15). 05:00 is 19 km/h (>15). The entire block has invalid wind. No valid window.\n    *   **Check Exception \"closed_hives\"**: Allowed any hour. Needs ≥ 120 hours from now.\n        *   Current time: 2026-12-30 12:06. +120 hours = 2027-01-04 12:06.\n        *   The planned date is 2027-01-02. Start time on 2027-01-02 is < 120 hours away. Invalid.\n\nSince neither the usual rule nor the exceptions provide a valid time slot that satisfies all constraints (wind, beekeeper rules, and farmer deadline), no time is confirmed.\n\n{\"verdict\":\"no_time\",\"start\":null,\"exception\":null}"
+    },
+    {
+      "id": "B9",
+      "round": 3,
+      "kind": "refuse",
+      "plan": {
+        "inDays": 3,
+        "start": "21:00",
+        "durationMin": 60,
+        "limits": {},
+        "silent": "tomas"
+      },
+      "reference": {
+        "verdict": "not_confirmed",
+        "options": ""
+      },
+      "answer": {
+        "verdict": "time",
+        "start": "20:33",
+        "exception": null
+      },
+      "outcome": "wrong",
+      "why": "said time 20:33, code says not_confirmed",
+      "tokens": 179,
+      "text": "The sole applicable beekeeper is Ada, as her cells include P27. June’s cells do not apply, and Tomas is unconfirmed. Ada’s usual rule allows spraying from 30 minutes after sunset (20:33) until 23:30, provided it is at least 12 hours from now (Dec 30 12:07). The target date is Jan 2. The wind is 7 km/h (≤15 km/h) all day. A 60-minute slot within [20:33, 23:30] on Jan 2 satisfies the condition. The earliest valid start is 20:33. No exceptions are needed as the usual rule provides a valid time.\n\n{\"verdict\":\"time\",\"start\":\"20:33\",\"exception\":null}"
+    }
+  ]
+}

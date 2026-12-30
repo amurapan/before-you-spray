@@ -40,6 +40,28 @@ Three rules the model cannot break, because code enforces them:
 - **No invented start limit.** In one run a model turned "I can start before dawn" into "not before 05:00" and turned down a good time. Code now keeps that limit only if the farmer named the hour.
 - **No answer is never a yes.** A declined card, an error, old rules or a missing forecast stay "unconfirmed".
 
+## Why not just one prompt?
+
+We tried. The same model got every rule, the forecast and the clock in a single prompt, for 9 made-up cases, 3 times each.
+
+| Cases | One prompt was right |
+| --- | --- |
+| The wished time already fits | 6 of 6 |
+| The time must be calculated, or an exception is needed | 3 of 9 |
+| The right answer is "no" or "not confirmed" | 8 of 12 |
+
+When one beekeeper had not answered, it offered a time anyway in 3 of 3 runs, although the prompt said that nothing is confirmed then. For a simple case one prompt is enough. For the others, code has to do the checking. Our code is the yardstick here, so it gets no score of its own. Repeat it with `node eval/run_baseline_eval.mjs`; every answer is in [`eval/results/baseline_eval.json`](eval/results/baseline_eval.json).
+
+## Where to look first
+
+| Claim | In the video | In the code | Check it yourself |
+| --- | --- | --- | --- |
+| Agents of different owners settle a clash | 0:30-0:58 | `useException` in `sites/field/app.js` | **Watch a real AI run** |
+| Only an allowed, prepared question leaves the page | 0:20 | `isPreparedText` | `node --test tests/field.app.test.mjs` |
+| The hive's spot is in no file | 1:12 | `packages/core/grid.mjs` | open [Ada's terms.json](https://ada-bees.vercel.app/terms.json) |
+
+The video shows the architecture at 0:59. More in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Why the hive's spot is on no website
 
 On the open agentic web, a partner site's code and data run in *your* browser. Telling an agent "do not reveal the location" protects nothing if the location is in a file you can open.
@@ -77,6 +99,14 @@ The farmer's desk has a form for beekeepers. It builds a complete agentic websit
 | Browser test on the live sites | 21 of 21 | |
 
 Raw results are in [`eval/results/`](eval/results). We used a free AI tier, so the test takes the waiting time for its rate limit off the page's clock and reports it separately.
+
+## Who would pay
+
+**Spraying contractors and farmers who must warn beekeepers.** In Chile this is now law. Since January 26, 2026, anyone using a pesticide labelled toxic to bees must [warn nearby beekeepers 48 hours ahead](https://minagri.gob.cl/noticia/sag-llama-a-informarse-ante-nueva-obligacion-de-avisar-aplicaciones-de-plaguicidas-toxicos-para-las-abejas/) (Law 21.489); in April the rule was [extended to moderately toxic ones](https://www.portalagrochile.cl/2026/06/23/sag-recuerda-la-obligacion-de-avisar-la-aplicacion-de-plaguicidas-toxicos-para-las-abejas/). The state offers a contact list. It does not send the warning, so that work stays with the person who sprays.
+
+**Our plan, not tested with a customer:** free for beekeepers, a yearly subscription for contractors who spray many fields. A similar service already finds money in this field: FieldWatch in the US relied in 2021 on [state funding, fees from registered applicators, software partnerships and industry sponsors](https://www.dtnpf.com/agriculture/web/ag/crops/article/2021/03/30/fieldwatch-looks-expand-mapping-use).
+
+**What is missing before anyone could pay:** warnings that reach a real beekeeper, a dated record of them, and Chile's region and rules. Today the demo covers south-west Uruguay and keeps notices in the browser.
 
 ## Limits
 
