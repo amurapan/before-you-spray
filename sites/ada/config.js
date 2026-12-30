@@ -4,6 +4,6 @@ export const BEEKEEPER_CONFIG = {
   "networkName": "ada_bees",
   "codePrefix": "ADA",
   "accentHex": "#a85500",
-  "farmerOrigin": "http://127.0.0.1:18080",
+  "farmerOrigin": "https://before-you-spray.vercel.app",
   "termsUrl": "./terms.json"
 };
