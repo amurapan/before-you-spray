@@ -8,23 +8,23 @@
     },
     {
       "who": "card",
-      "text": "Contact Ada's Apiary on your behalf?\n“R-47C23C1M cell P27, 2027-01-02, start 14:00, 60 min. Does this fit your rule?”\n✓ Allowed"
+      "text": "Contact Ada's Apiary on your behalf?\n“R-5325GVOZ cell P27, 2027-01-02, start 14:00, 60 min. Does this fit your rule?”\n✓ Allowed"
     },
     {
       "who": "card",
-      "text": "Contact Tomas's Clover & Hive on your behalf?\n“R-47C23C1M cell P27, 2027-01-02, start 14:00, 60 min. Does this fit your rule?”\n✓ Allowed"
+      "text": "Contact Tomas's Clover & Hive on your behalf?\n“R-5325GVOZ cell P27, 2027-01-02, start 14:00, 60 min. Does this fit your rule?”\n✓ Allowed"
     },
     {
       "who": "card",
-      "text": "Contact June's Ridge Apiaries on your behalf?\n“R-47C23C1M cell P27, 2027-01-02, start 14:00, 60 min. Does this fit your rule?”\n✓ Allowed"
+      "text": "Contact June's Ridge Apiaries on your behalf?\n“R-5325GVOZ cell P27, 2027-01-02, start 14:00, 60 min. Does this fit your rule?”\n✓ Allowed"
     },
     {
       "who": "assistant",
-      "text": "There is no common Saturday time. Ada's rule (spray only after 20:33, sunset +30 min) clashes with your need to finish by 20:00 when the sprayer goes back. May I ask Ada for an exception? The product label and local law come first."
+      "text": "There's no common time on Saturday. Ada's rule allows spraying only after 20:33 (sunset +30 min) until 23:30, which clashes with your 8 pm finish deadline. Tomas and June have no issue. Would you like me to ask Ada if she can make an exception?"
     },
     {
       "who": "page",
-      "text": "No common time Nothing fits on Saturday 2 January You must finish by 20:00. Weather: wind 18.8 km/h > 15 · Ada: after 20:33 (sunset + 30 min); until 23:30. Ada lists exceptions: ask with AI, or see Ada's site."
+      "text": "No common time Nothing fits on Saturday 2 January You must finish by 20:00. Weather: wind 18.2 km/h > 15 · Ada: after 20:33 (sunset + 30 min); until 23:30. Ada lists exceptions: ask with AI, or see Ada's site."
     },
     {
       "who": "farmer",
@@ -32,11 +32,11 @@
     },
     {
       "who": "card",
-      "text": "Contact Ada's Apiary on your behalf?\n“R-47C23C1M cell P27, 2027-01-02, 60 min. Can you make an exception?”\n✓ Allowed"
+      "text": "Contact Ada's Apiary on your behalf?\n“R-5325GVOZ cell P27, 2027-01-02, 60 min. Can you make an exception?”\n✓ Allowed"
     },
     {
       "who": "assistant",
-      "text": "Saturday 2 January, 04:00–05:45 works. It uses Ada's \"before_dawn\" exception: before sunrise while bees are inside, with 48 hours' notice. The other exception (\"any hour, closed hives\") needs 120 hours' notice, so not before 4 January 13:41. The product label and local law come first."
+      "text": "Saturday 2 January, 04:00–05:45 works. It's Ada's before_dawn exception: before sunrise while the bees are inside, with 48 hours' notice. Her any-hour option needs five days' notice, so it can't be met for Saturday. The product label and local law come first."
     },
     {
       "who": "page",

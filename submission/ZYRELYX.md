@@ -55,7 +55,7 @@ A new beekeeper needs only a static site, and the farmer's desk makes one as a Z
 
 - No farmer or beekeeper has tried it yet. The three beekeepers are fictional and listed in advance. The forecast is real.
 - Notices stay in the browser and reach no person.
-- The live chat needs your own AI key. We tested the full conversation with one model family (Qwen); a smaller model, gpt-oss-20b, did not finish it.
+- The live chat needs your own AI key. We tested the full conversation with one model family (Qwen); a smaller model, gpt-oss-20b, did not finish it. In one of our last three tries Ada's agent sent an empty answer. The page then offered no time.
 - The code was written on December 28-30, 2026, with AI coding agents. The browser runtime that runs the agents is open source from cognizant-ai-labs/agentic-web, unchanged. We are also entering this project in the Open Agentic Web Challenge.
 - The product label and local law come first.
 

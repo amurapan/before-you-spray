@@ -34,8 +34,23 @@ const S=[
  {d:4.8,bg:LEAF,T:[{at:.05,y:270,z:132,x:"In Chile, a 48-hour warning\nis already the law."},{at:.9,y:640,z:46,s:1,x:"For pesticides toxic to bees. Law 21.489, since January 2026.\nToday the demo covers Uruguay."}]},
  {d:7.2,sky:(k)=>({hour:L(5.2,6.45,io(k))}),zoom:[1.05,1],T:[{at:.2,y:130,z:212,x:"Before You Spray"},{at:.9,y:390,z:58,s:1,x:"before-you-spray.vercel.app"},{at:3.2,y:480,z:34,s:1,x:"Fictional beekeepers, real forecast. The product label and local law come first."}]},
 ];
+if(new URLSearchParams(location.search).has("walk")){
+ const W=(d,o,c)=>({d,bg:"#101a33",box:[107,0,1706,960],cam:[[720,405,1440],[720,405,1440]],flat:1,cap:c,T:[],...o});
+ S.splice(-1,0,
+  {d:3.6,bg:SUN,ink:1,T:[{at:.05,y:300,z:170,x:"Now the whole run,\nstep by step."},{at:.7,y:690,z:46,s:1,x:"One real conversation with a real model. Only the waiting is cut."}]},
+  W(5.4,{seq:["type",26,.3,4]},"One sentence. The model turns it into a day, a wish and a limit."),
+  W(6.6,{cuts:["card1","card2","card3"]},"Each question goes to another owner's website. The farmer sees the exact text first."),
+  W(6,{img:"none"},"Code compares the answers. Ada starts at 20:33, but the farmer must finish by 20:00."),
+  W(6,{cuts:["yes","card4","card4"]},"A second round. Only Ada is asked, and only for an exception."),
+  W(6.6,{seq:["sky",60,.4,3]},"The model picks one of her two exceptions. Code checks it against her rules and the wind."),
+  W(4.8,{img:"ada"},"Ada's rules are public, on her own site. The exact spot of her hives is not there."),
+  W(4.2,{img:"notice"},"The notice: field cell, day, time, and the rule it was agreed under."),
+  W(4.2,{img:"saved"},"Ada's list. In this demo it stays in the browser and nobody is messaged."),
+  W(5.4,{img:"declined"},"And if one beekeeper is not asked? Then nothing is confirmed."),
+  {d:7.2,bg:NIGHT,T:[{at:.05,y:110,z:104,x:"Who does what"},{at:.5,y:300,z:60,s:1,x:"The model  reads words, chooses whom to ask, explains."},{at:1.5,y:430,z:60,s:1,x:"The code  works out dates, hours, wind and rules.\nIt blocks private details and invented limits."},{at:2.7,y:640,z:60,s:1,x:"The farmer  allows every question."},{at:3.6,y:770,z:60,s:1,x:"Each beekeeper  owns a site, an agent and the rules.\nThere is no server of ours in between."}]});
+}
 let a=0;for(const s of S){s.a=a;a+=s.d}
-window.total=Math.round(a*30);window.shots=S.map((s)=>[+s.a.toFixed(1),s.T.map((t)=>t.x.replace(/\n/g," ")).join(" / ")]);
+window.total=Math.round(a*30);window.shots=S.map((s)=>[+s.a.toFixed(1),s.cap||s.T.map((t)=>t.x.replace(/\n/g," ")).join(" / ")]);
 let was="";
 async function photo(n){if(was===n)return;was=n;const i=$("#im");i.src=`/cap/${n}.png`;await i.decode()}
 const words=(x,ink)=>x.split("\n").map((l)=>l.split(" ").map((w)=>`<span>${w} </span>`).join("")).join("<br>");
@@ -46,11 +61,11 @@ window.frame=async(n)=>{
  if(s.sky){scene.render({t:t+3,...s.sky(k)});c.style.transform=`scale(${L(...s.zoom,io(k))})`}
  const p=s.img||(s.seq&&s.seq[0]+String(Math.round(L(0,s.seq[1],cl((u-s.seq[2])/s.seq[3])))).padStart(2,"0"))||(s.cuts&&s.cuts[Math.min(s.cuts.length-1,Math.floor(k*s.cuts.length))]);
  const w=$("#win");w.style.display=p?"block":"none";
- if(p){await photo(p);const [x,y,W,H]=s.box,q=io(k),cx=L(s.cam[0][0],s.cam[1][0],q),cy=L(s.cam[0][1],s.cam[1][1],q),z=W/L(s.cam[0][2],s.cam[1][2],q),e=W===1920?1:out(u/.6);
-  w.style.cssText=`display:block;left:${x}px;top:${y+(1-e)*70}px;width:${W}px;height:${H}px;opacity:${e};border-radius:${W===1920?0:34}px`;
+ if(p){await photo(p);const [x,y,W,H]=s.box,q=io(k),cx=L(s.cam[0][0],s.cam[1][0],q),cy=L(s.cam[0][1],s.cam[1][1],q),z=W/L(s.cam[0][2],s.cam[1][2],q),e=W===1920||s.flat?1:out(u/.6);
+  w.style.cssText=`display:block;left:${x}px;top:${y+(1-e)*70}px;width:${W}px;height:${H}px;opacity:${e};border-radius:${W===1920||s.flat?0:34}px`;
   $("#im").style.transform=`translate(${W/2-cx*z}px,${H/2-cy*z}px) scale(${z})`;
   $("#im").style.filter=s.dim?`brightness(${1-s.dim*(s.dimAt?io((u-s.dimAt+.4)/.6):1)})`:""}
- $("#txt").innerHTML=s.T.map((T)=>u<T.at||u>(T.to??99)?"":`<div class="t ${T.s?"s":""}" style="top:${T.y}px;font-size:${T.z}px">${words(T.x)}</div>`).join("")+(s.dots?`<div class="dots">${Array.from({length:27},(_,j)=>`<i style="background:${j<17&&u>.9+j*.07?SUN:"none"};border-color:${j<17?SUN:"#5d6a99"}"></i>`).join("")}</div>`:"");
+ $("#txt").innerHTML=s.T.map((T)=>u<T.at||u>(T.to??99)?"":`<div class="t ${T.s?"s":""}" style="top:${T.y}px;font-size:${T.z}px">${words(T.x)}</div>`).join("")+(s.cap?`<div class="s" style="position:absolute;left:107px;right:107px;top:984px;font-size:39px">${s.cap}</div>`:"")+(s.dots?`<div class="dots">${Array.from({length:27},(_,j)=>`<i style="background:${j<17&&u>.9+j*.07?SUN:"none"};border-color:${j<17?SUN:"#5d6a99"}"></i>`).join("")}</div>`:"");
  const live=s.T.filter((T)=>u>=T.at&&u<=(T.to??99));
  [...document.querySelectorAll("#txt .t")].forEach((el,j)=>[...el.querySelectorAll("span")].forEach((sp,m)=>{const e=out((u-live[j].at-m*.055)/.55);sp.style.opacity=e;sp.style.transform=`translateY(${(1-e)*46}px)`}));
 };

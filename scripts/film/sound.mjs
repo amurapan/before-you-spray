@@ -1,5 +1,5 @@
 // The soundtrack, made from sine waves and noise, so nobody else owns it. 100 beats a minute.
-export function soundtrack(sec, SR = 44100) {
+export function soundtrack(sec, end = 71.4, SR = 44100) {
   const n = Math.round(sec * SR), L = new Float32Array(n), R = new Float32Array(n), beat = 0.6;
   let seed = 9; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2147483648 - 1);
   const add = (t0, d, f, pan = 0) => { const a = Math.max(0, Math.round(t0 * SR)), b = Math.min(n, Math.round((t0 + d) * SR)); for (let i = a; i < b; i++) { const v = f((i - a) / SR); L[i] += v * (1 - pan) * 0.5; R[i] += v * (1 + pan) * 0.5; } };
@@ -18,7 +18,7 @@ export function soundtrack(sec, SR = 44100) {
   thump(16.8, 0.5); pad(16.8, 4, [50, 57, 62, 66, 69], 0.05);
   // the conversation: a light pattern that opens up when the time is found
   const chords = [[62, 66, 69], [59, 62, 66], [55, 59, 62], [57, 61, 64]];
-  for (let t = 21, i = 0; t < 70.7; t += beat / 2, i++) {
+  for (let t = 21, i = 0; t < end - 0.1; t += beat / 2, i++) {
     const quiet = t > 51.4 && t < 55.1, found = t > 39, c = chords[Math.floor(i / 8) % 4], m = c[[0, 2, 1, 2, 0, 2, 1, 2][i % 8]] + (found && i % 8 === 4 ? 12 : 0);
     if (quiet) continue;
     pluck(t, m + 12, found ? 0.1 : 0.075, Math.sin(i * 1.3) * 0.6);
@@ -27,7 +27,7 @@ export function soundtrack(sec, SR = 44100) {
     if (i % 8 === 0) { pad(t, 2.3, c.map((x) => x - 12), 0.026); pluck(t, c[0] - 24, 0.12); }
   }
   pad(51.6, 3.4, [50, 57, 64, 66], 0.04); pluck(51.6, 74, 0.12); pluck(52.8, 78, 0.09, 0.4);
-  thump(70.8, 0.5); pad(70.8, 6, [50, 57, 62, 66, 69, 74], 0.05); [74, 78, 81, 86].forEach((m, i) => pluck(70.8 + i * 0.3, m, 0.1, i % 2 ? 0.4 : -0.4));
+  thump(end, 0.5); pad(end, 6, [50, 57, 62, 66, 69, 74], 0.05); [74, 78, 81, 86].forEach((m, i) => pluck(end + i * 0.3, m, 0.1, i % 2 ? 0.4 : -0.4));
   // a small room, then a soft limit
   for (const [ch, ds] of [[L, [0.031, 0.047, 0.083, 0.131]], [R, [0.037, 0.053, 0.079, 0.139]]]) { const w = new Float32Array(n); for (const d of ds) { const k = Math.round(d * SR); for (let i = k; i < n; i++) w[i] += 0.2 * ch[i - k] + 0.42 * (i >= 2 * k ? (w[i - k] * 0.5) / ds.length : 0); } for (let i = 0; i < n; i++) ch[i] = Math.tanh((ch[i] + w[i] * 0.7) * 1.15) * Math.min(1, i / 2000, (n - i) / (1.4 * SR)); }
   const b = Buffer.alloc(44 + n * 4); b.write("RIFF", 0); b.writeUInt32LE(36 + n * 4, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(n * 4, 40);

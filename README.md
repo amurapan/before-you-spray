@@ -97,7 +97,7 @@ The farmer's desk has a form for beekeepers. It builds a complete agentic websit
 | Points within 3 miles of a hive that the nine squares miss | 0 of 336,509 | 72% of the warned area is farther than 3 miles, so some warnings are not needed |
 | Time calculation against a separate minute-by-minute search | 1,200 of 1,200 agree | |
 | Farmer's words turned into the right limits, held-out phrases | 8 of 8 (qwen3.8-27b) | made-up phrases, one run. On the 8 tuning phrases the first run got 6. Run before the invented-limit check was added |
-| Live conversation with an exception, start to finish | recorded in the video | one model family. A smaller model, gpt-oss-20b, did not finish the scene |
+| Live conversation with an exception, start to finish | recorded in the video | one model family. A smaller model, gpt-oss-20b, did not finish the scene. In one of our last three tries Ada's agent sent an empty answer, and the page offered no time |
 | Browser test on the live sites | 21 of 21 | |
 
 Raw results are in [`eval/results/`](eval/results). We used a free AI tier, so the test takes the waiting time for its rate limit off the page's clock and reports it separately.

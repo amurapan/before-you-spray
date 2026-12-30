@@ -32,6 +32,7 @@ for (let i = 4, n = 1; i <= first.length + 3; i += 4, n++) { await page.locator(
 const steps = [];
 const log = (who, r) => { steps.push({ who: "farmer", text: who }); for (const c of r.cards) steps.push({ who: "card", text: c.split("\n").filter((l) => l.trim() && !/^(Allow|Always allow|Decline)$/.test(l) && !/tokens/.test(l)).join("\n").replace(/^🔗\s*/u, "") + "\n✓ Allowed" }); steps.push({ who: "assistant", text: r.reply }, { who: "page", text: r.banner }); };
 const a = await say(first); log(first, a); await back(); await page.waitForTimeout(700); await shot("none");
+await page.locator("#ns-input").fill("Yes, please ask Ada."); await shot("yes");
 const b = await say("Yes, please ask Ada."); log("Yes, please ask Ada.", b);
 const ok = /Time found/.test(b.banner);
 console.log(JSON.stringify({ ok, calls: stats.calls, leaks: stats.keyLeaks, steps }, null, 1));
@@ -46,4 +47,9 @@ const url = await page.evaluate(async () => { const { App } = await import("./ap
 await page.goto("https://ada-bees.vercel.app/"); await page.waitForTimeout(1200); await shot("ada");
 await page.goto(url); await page.getByRole("button", { name: "Save notice" }).waitFor(); await shot("notice");
 await page.getByRole("button", { name: "Save notice" }).click(); await page.goto("https://ada-bees.vercel.app/notices.html"); await page.waitForTimeout(1000); await shot("saved");
+// What happens when one beekeeper is not asked: the page without AI, Tomas declined.
+await page.goto("https://before-you-spray.vercel.app/"); await page.locator(".partner-card").first().waitFor(); await page.waitForTimeout(1500);
+for (const [id, b2] of [["ada", "allow"], ["june", "allow"], ["tomas", "decline"]]) { await page.locator(`.partner-card[data-partner-id="${id}"] .btn-${b2}`).click(); await page.waitForTimeout(500); }
+await page.addStyleTag({ content: "html{scroll-behavior:auto!important} .chat-panel>h2{font-size:40px}" });
+await page.evaluate(() => { document.querySelectorAll("#agent-app details").forEach((d) => d.removeAttribute("open")); scrollTo(0, document.querySelector(".desk").getBoundingClientRect().top + scrollY + 76); }); await page.waitForTimeout(900); await shot("declined");
 await browser.close();

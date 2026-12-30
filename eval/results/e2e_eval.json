@@ -81,7 +81,7 @@
     {
       "name": "ledger_names_the_exception",
       "ok": true,
-      "detail": "ADA-2LCC98\tP27\t2027-01-02\t04:00–05:00\tBefore sunrise, while the bees are still inside, with 48 hours' notice"
+      "detail": "ADA-P4L539\tP27\t2027-01-02\t04:00–05:00\tBefore sunrise, while the bees are still inside, with 48 hours' notice"
     },
     {
       "name": "reverse_check_sees_saved_notice",
@@ -116,5 +116,5 @@
   ],
   "consoleErrors": [],
   "pageErrors": [],
-  "timestamp": "2026-12-30T19:19:08.253Z"
+  "timestamp": "2026-12-30T19:42:34.217Z"
 }
