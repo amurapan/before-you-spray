@@ -5,7 +5,7 @@
 import { FIELD_CONFIG } from "./config.js";
 import { REGION, REGION_LABEL, ROWS, COLS, cellIdOf, cellToRect, inRegion, isValidCellId, parseId } from "./lib/grid.mjs";
 import { computeTermsDigest, isValidIsoDate, isValidTimeHHMM, validateTerms, verifyTermsMatch } from "./lib/terms.mjs";
-import { addDays, computeCommonWindows, evaluateBeekeeper, evaluateException, formatLocalDate } from "./lib/windows.mjs";
+import { addDays, computeCommonWindows, evaluateBeekeeper, evaluateException, formatLocalDate, listExceptions } from "./lib/windows.mjs";
 import { fetchCellForecast } from "./lib/weather.mjs";
 import { DayView } from "./day.js";
 import { buildBeekeeperSiteZip } from "./lib/generator.mjs";
@@ -317,6 +317,7 @@ export class FieldApp {
     } else if (decision === "decline") {
       st.consentedInTurn = false;
       st.decision = "declined";
+      st.checkedFor = null;
       st.terms = null;
       st.answer = { status: "unknown", reason: "Declined by visitor." };
       this.recomputeAndRender();
@@ -351,7 +352,10 @@ export class FieldApp {
         continue;
       }
 
-      if (claim && claim.status === "unknown") {
+      // "Unknown" now does not undo an answer this page already checked for the very same plan:
+      // in a second round only one beekeeper is asked, and the others are simply not asked again.
+      const alreadyChecked = st.terms && st.checkedFor === this.plan.requestId;
+      if (claim && claim.status === "unknown" && !alreadyChecked) {
         st.answer = { status: "unknown", reason: claim.reason || "Partner did not answer." };
         continue;
       }
@@ -389,6 +393,7 @@ export class FieldApp {
       }
 
       st.answer = this.evaluate(st);
+      st.checkedFor = this.plan.requestId;
     }
 
     return this.compactVerdict(this.recomputeAndRender());
@@ -413,8 +418,14 @@ export class FieldApp {
     st.exceptionId = x.id;
     st.answer = this.evaluate(st);
     const r = this.recomputeAndRender();
+    if (!r.allResponded || !r.weatherOk) {
+      st.exceptionId = before;
+      st.answer = this.evaluate(st);
+      this.recomputeAndRender();
+      return { ok: false, reason: `Not decided: ${r.summary} This says nothing about the exception itself.` };
+    }
     if (r.commonWindows.length === 0) {
-      const why = st.answer.status === "windows" ? "it still does not fit the farmer's limits, the weather or another beekeeper" : st.answer.reason;
+      const why = st.answer.status === "windows" ? this.whyStillNothing(st.answer.windows, r) : st.answer.reason;
       st.exceptionId = before;
       st.answer = this.evaluate(st);
       this.recomputeAndRender();
@@ -436,6 +447,16 @@ export class FieldApp {
     };
   }
 
+  /** Name what stops these hours, so the model does not have to guess. */
+  whyStillNothing(windows, r) {
+    const hours = r.timeline.filter((h) => windows.some((w) => w.startUtc < h.endUtc && w.endUtc > h.startUtc));
+    const span = windows.map((w) => `${w.startLocal}-${w.endLocal}`).join(", ");
+    const bad = [...new Set(hours.filter((h) => !h.weatherOk).flatMap((h) => h.weatherReasons))];
+    if (bad.length) return `this beekeeper allows ${span}, but the forecast does not: ${bad.join(", ")}. The farmer's wished start is not the problem`;
+    if (hours.some((h) => !h.withinLimits)) return `this beekeeper allows ${span}, but the farmer's own limits do not (${[r.limits.notBefore && `not before ${r.limits.notBefore}`, r.limits.finishBy && `done by ${r.limits.finishBy}`].filter(Boolean).join(", ")})`;
+    return `this beekeeper allows ${span}, but ${r.durationMin} minutes that suit everyone do not fit in it`;
+  }
+
   nextStepAfterPlan() {
     const r = this.lastResult;
     const b = r?.allResponded && this.config.partners.find((p) => r.blockers.includes(p.id) && this.partnerState[p.id].terms?.exceptions.length);
@@ -447,10 +468,19 @@ export class FieldApp {
     const notAsked = this.config.partners.filter((p) => this.partnerState[p.id].decision === "awaiting");
     if (notAsked.length) return `Not finished: still ask ${notAsked.map((p) => p.networkName).join(", ")} with askText, then call find_windows again.`;
     const b = this.config.partners.find((p) => r.blockers.includes(p.id) && this.partnerState[p.id].terms?.exceptions.length);
+    if (r.overallStatus === "no_window" && b && this.partnerState[b.id].askedException) {
+      return `${b.shortName} was asked. offeredExceptions lists what ${b.shortName} published. If one is possible and fits everything the farmer told you, call website_use_exception with its id. If none does, say why.`;
+    }
     if (r.overallStatus === "no_window" && b) {
       return `Tell the farmer that ${b.shortName}'s rule clashes with their limits and ask if you may ask ${b.shortName} for an exception. If they agree, ask ${b.networkName} with exactly exceptionText.`;
     }
     return r.overallStatus === "no_window" ? "Tell the farmer why and suggest another day." : "Tell the farmer the result.";
+  }
+
+  /** The exceptions a beekeeper published, worked out for this plan. */
+  offeredExceptions(id) {
+    const { cell, date, durationMin, requestId } = this.plan;
+    return listExceptions({ terms: this.partnerState[id].terms, weather: this.weather, cell, date, durationMin, requestId });
   }
 
   compactVerdict(r) {
@@ -465,6 +495,8 @@ export class FieldApp {
         id,
         rule: this.partnerState[id].answer.reason,
         hasExceptions: this.partnerState[id].terms.exceptions.length > 0,
+        // Only after the farmer allowed the question. The beekeeper's own agent may have sent nothing.
+        ...(this.partnerState[id].askedException ? { offeredExceptions: this.offeredExceptions(id) } : {}),
       })),
       desired: `${r.desiredStartLocal}-${r.desiredEndLocal}`,
       cell: r.cell,

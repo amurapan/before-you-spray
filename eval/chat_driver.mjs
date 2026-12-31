@@ -11,6 +11,7 @@ export async function openChat({
   contextOptions = {},
   beforeAllow = async () => {},
   onContext = async () => {},
+  blank = () => false, // return true to replace this model answer with an empty one
 } = {}) {
   const key = process.env.MODEL_KEY;
   if (!key) throw new Error("Set MODEL_KEY.");
@@ -36,6 +37,11 @@ export async function openChat({
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
     if (req.method() === "GET") return route.fulfill({ status: 200, headers: { ...cors, "content-type": "application/json" }, body: JSON.stringify({ object: "list", data: [{ id: model, object: "model" }] }) });
     stats.calls++;
+    if (blank(JSON.parse(req.postData()))) {
+      stats.blanked = (stats.blanked || 0) + 1;
+      const part = (delta, fin) => `data: ${JSON.stringify({ id: "blank", object: "chat.completion.chunk", created: 1, model, choices: [{ index: 0, delta, finish_reason: fin }] })}\n\n`;
+      return route.fulfill({ status: 200, headers: { ...cors, "content-type": "text/event-stream" }, body: `${part({ role: "assistant", content: "" }, null)}${part({}, "stop")}data: [DONE]\n\n` });
+    }
     for (let tries = 0; ; tries++) {
       const res = await fetch(req.url(), { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: req.postData() });
       const body = await res.text();

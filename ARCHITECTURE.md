@@ -41,6 +41,7 @@ The plan, its request id, each beekeeper's answer and each permission live in th
 | Model adds the farmer's private reasons to a question | the request is blocked and the model gets a hint |
 | Model invents "not before 05:00" | the limit is dropped (`tests/field.app.test.mjs`) |
 | Model proposes an exception nobody published | refused |
+| Ada's agent sends an empty answer about an exception | code reads the exceptions from her published rules and checks them for this plan |
 | Endless calls | the runtime stops at 4 partner calls per message and 90 seconds |
 
 ## Speed

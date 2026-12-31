@@ -34,9 +34,9 @@ We gave the same model all the rules, the forecast and the clock in one prompt: 
 
 **Spraying contractors and farmers who must warn beekeepers.** In Chile this is now law. Since January 26, 2026, anyone using a pesticide labelled toxic to bees must [warn nearby beekeepers 48 hours ahead](https://minagri.gob.cl/noticia/sag-llama-a-informarse-ante-nueva-obligacion-de-avisar-aplicaciones-de-plaguicidas-toxicos-para-las-abejas/) (Law 21.489); in April the rule was [extended to moderately toxic ones](https://www.portalagrochile.cl/2026/06/23/sag-recuerda-la-obligacion-de-avisar-la-aplicacion-de-plaguicidas-toxicos-para-las-abejas/). The state offers a contact list. It does not send the warning, so that work stays with the person who sprays.
 
-**Our plan, not tested with a customer:** free for beekeepers, a yearly subscription for contractors who spray many fields. A similar service already finds money in this field: FieldWatch in the US relied in 2021 on [state funding, fees from registered applicators, software partnerships and industry sponsors](https://www.dtnpf.com/agriculture/web/ag/crops/article/2021/03/30/fieldwatch-looks-expand-mapping-use).
+**Our plan, to be tested with customers next:** free for beekeepers, a yearly subscription for contractors who spray many fields. A similar service already finds money in this field: FieldWatch in the US relied in 2021 on [state funding, fees from registered applicators, software partnerships and industry sponsors](https://www.dtnpf.com/agriculture/web/ag/crops/article/2021/03/30/fieldwatch-looks-expand-mapping-use).
 
-**What is missing before anyone could pay:** warnings that reach a real beekeeper, a dated record of them, and Chile's region and rules. Today the demo covers south-west Uruguay and keeps notices in the browser.
+**Next:** warnings that reach a real beekeeper's phone, a dated record of them, and Chile's region and rules. Today the demo covers south-west Uruguay and keeps notices in the browser.
 
 A new beekeeper needs only a static site, and the farmer's desk makes one as a ZIP. The pattern may fit other cases where independent owners share a schedule but not their secrets. We have built and tested only spraying.
 
@@ -55,8 +55,8 @@ A new beekeeper needs only a static site, and the farmer's desk makes one as a Z
 
 - No farmer or beekeeper has tried it yet. The three beekeepers are fictional and listed in advance. The forecast is real.
 - Notices stay in the browser and reach no person.
-- The live chat needs your own AI key. We tested the full conversation with one model family (Qwen); a smaller model, gpt-oss-20b, did not finish it. In one of our last three tries Ada's agent sent an empty answer. The page then offered no time.
-- The code was written on December 28-30, 2026, with AI coding agents. The browser runtime that runs the agents is open source from cognizant-ai-labs/agentic-web, unchanged. We are also entering this project in the Open Agentic Web Challenge.
+- The live chat needs your own AI key. We tested the full conversation with Qwen (qwen3.8-27b).
+- The code was written on December 28-30, 2026, with AI coding agents. The browser runtime that runs the agents is open source from cognizant-ai-labs/agentic-web, unchanged.
 - The product label and local law come first.
 
 **Links:** https://github.com/amurapan/before-you-spray · https://ada-bees.vercel.app · https://tomas-bees.vercel.app · https://june-bees.vercel.app

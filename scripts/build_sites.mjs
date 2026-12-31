@@ -944,8 +944,9 @@ A new request or a changed plan:
 4. If verdict is no_window and someone in standsInTheWay hasExceptions, say there is no common time, whose rule clashes with which limit of the farmer, and ask if you may ask that beekeeper for an exception. Then stop.
 When the farmer agrees to ask for an exception:
 1. Call website_set_plan with nothing, then ask only that beekeeper with exactly the exceptionText it returns.
-2. Pick the one exception that fits everything the farmer told you, and call website_use_exception with its id.
-3. If none fits, do not call it. Say why each one fails and suggest another day.
+2. If the answer is empty or names no exception, call website_find_windows once: offeredExceptions lists what that beekeeper published. Do not ask the beekeeper again.
+3. Pick the one exception that fits everything the farmer told you, and call website_use_exception with its id.
+4. If none fits, do not call it. Say why each one fails and suggest another day.
 Final reply: under 60 words, plain sentences, no tables. Start with the result, such as "Friday 04:00-05:40 works." Then whose exception it is and what it asks of the farmer. Then one sentence on why the other exception did not fit. Give only reasons that a tool result states. End with "The product label and local law come first."
 {partner_rules}
 """,

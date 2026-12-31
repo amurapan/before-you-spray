@@ -32,9 +32,9 @@ There is no central database of hives here, and no company in the middle. Every 
 
 **Spraying contractors and farmers who must warn beekeepers.** In Chile this is now law. Since January 26, 2026, anyone using a pesticide labelled toxic to bees must [warn nearby beekeepers 48 hours ahead](https://minagri.gob.cl/noticia/sag-llama-a-informarse-ante-nueva-obligacion-de-avisar-aplicaciones-de-plaguicidas-toxicos-para-las-abejas/) (Law 21.489); in April the rule was [extended to moderately toxic ones](https://www.portalagrochile.cl/2026/06/23/sag-recuerda-la-obligacion-de-avisar-la-aplicacion-de-plaguicidas-toxicos-para-las-abejas/). The state offers a contact list. It does not send the warning, so that work stays with the person who sprays.
 
-**Our plan, not tested with a customer:** free for beekeepers, a yearly subscription for contractors who spray many fields. A similar service already finds money in this field: FieldWatch in the US relied in 2021 on [state funding, fees from registered applicators, software partnerships and industry sponsors](https://www.dtnpf.com/agriculture/web/ag/crops/article/2021/03/30/fieldwatch-looks-expand-mapping-use).
+**Our plan, to be tested with customers next:** free for beekeepers, a yearly subscription for contractors who spray many fields. A similar service already finds money in this field: FieldWatch in the US relied in 2021 on [state funding, fees from registered applicators, software partnerships and industry sponsors](https://www.dtnpf.com/agriculture/web/ag/crops/article/2021/03/30/fieldwatch-looks-expand-mapping-use).
 
-**What is missing before anyone could pay:** warnings that reach a real beekeeper, a dated record of them, and Chile's region and rules. Today the demo covers south-west Uruguay and keeps notices in the browser.
+**Next:** warnings that reach a real beekeeper's phone, a dated record of them, and Chile's region and rules. Today the demo covers south-west Uruguay and keeps notices in the browser.
 
 ## The part we got wrong first
 
@@ -61,7 +61,7 @@ We gave the same model all the rules, the forecast and the clock in one prompt: 
 
 ## Limits
 
-No farmer or beekeeper has tried it yet. The beekeepers are fictional and listed in advance. A hive's 25 km² square stays visible. Notices stay in the browser and reach no person. The smaller model gpt-oss-20b did not finish the conversation. The product label and local law come first.
+No farmer or beekeeper has tried it yet. The beekeepers are fictional and listed in advance. A hive's 25 km² square stays visible. Notices stay in the browser and reach no person. We tested the full conversation with Qwen (qwen3.8-27b). The product label and local law come first.
 
 ## What's next
 

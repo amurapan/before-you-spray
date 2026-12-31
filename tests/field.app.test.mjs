@@ -81,6 +81,53 @@ test("no common time, then Ada's published exception solves it", async () => {
   assert.equal(app.lastResult.nearestWindow.startLocal, "04:00");
 });
 
+test("an empty answer about an exception falls back on the published rules", async () => {
+  const app = makeApp();
+  app.setPlan({ day: "in 3 days", start: "14:00", finishBy: "20:00" });
+  const before = await app.findWindowsAuthoritative([]);
+  assert.equal(before.standsInTheWay[0].offeredExceptions, undefined, "nothing is offered before the farmer allows the question");
+  app.partnerState.ada.askedException = true;
+  const v = await app.findWindowsAuthoritative([{ partnerId: "ada", status: "unknown", reason: "empty answer" }]);
+  const offered = v.standsInTheWay[0].offeredExceptions;
+  assert.equal(offered.find((x) => x.id === "before_dawn").window, "04:00-05:44");
+  assert.match(offered.find((x) => x.id === "closed_hives").notPossible, /120 hours/);
+  assert.match(v.nextStep, /website_use_exception/);
+  assert.equal(app.useException("ada", "before_dawn").ok, true);
+});
+
+test("a second round about Ada keeps the checked answers of the others", async () => {
+  const app = makeApp();
+  app.setPlan({ day: "in 3 days", start: "14:00", finishBy: "20:00" });
+  await app.findWindowsAuthoritative([{ partnerId: "ada", status: "windows" }, { partnerId: "tomas", status: "windows" }, { partnerId: "june", status: "not_affected" }]);
+  app.partnerState.ada.askedException = true;
+  // What a real model sent after an empty answer from Ada's agent.
+  const v = await app.findWindowsAuthoritative(["ada", "tomas", "june"].map((partnerId) => ({ partnerId, status: "unknown" })));
+  assert.equal(v.verdict, "no_window");
+  assert.equal(app.useException("ada", "before_dawn").ok, true);
+});
+
+test("silence in the first round or after a new plan is still not a yes", async () => {
+  const app = makeApp();
+  app.setPlan({ day: "in 3 days", start: "14:00", finishBy: "20:00" });
+  assert.equal((await app.findWindowsAuthoritative([{ partnerId: "tomas", status: "unknown" }])).verdict, "unknown");
+  await app.findWindowsAuthoritative([{ partnerId: "tomas", status: "windows" }]);
+  app.setPlan({ day: "in 4 days" });
+  assert.equal((await app.findWindowsAuthoritative([{ partnerId: "tomas", status: "unknown" }])).verdict, "unknown");
+  app.partnerState.ada.askedException = true;
+  assert.match(app.useException("ada", "before_dawn").reason, /Not decided/);
+});
+
+test("when the weather stops an exception, the reason says so", async () => {
+  const app = makeApp();
+  app.weather.hourly.forEach((h) => { h.precipProb = 58; });
+  app.setPlan({ day: "in 3 days", start: "14:00", finishBy: "20:00" });
+  await app.findWindowsAuthoritative([]);
+  app.partnerState.ada.askedException = true;
+  const r = app.useException("ada", "before_dawn");
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /forecast does not: rain chance 58%/);
+});
+
 test("an exception that breaks the farmer's own limit is refused and rolled back", async () => {
   const app = makeApp();
   app.setPlan({ day: "in 3 days", start: "14:00", notBefore: "12:00", finishBy: "18:00" });

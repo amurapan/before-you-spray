@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-31T09:41:37.062Z",
+  "model": "qwen/qwen3.8-27b",
+  "blankedAnswers": 1,
+  "ok": true,
+  "cardsInSecondTurn": 1,
+  "tools": [
+    "website_set_plan",
+    "ada_bees",
+    "tomas_bees",
+    "june_bees",
+    "website_check_window",
+    "website_check_window",
+    "website_check_window",
+    "website_find_windows",
+    "website_set_plan",
+    "ada_bees",
+    "website_ask_exception",
+    "website_find_windows",
+    "website_use_exception"
+  ],
+  "calls": 17,
+  "providerErrors": [],
+  "first": {
+    "reply": "No common time on Tuesday 5 January. Ada's rule (spray only after 20:34, sunset +30 min, until 23:30) clashes with your 8 pm finish — her window starts after you must be done. Would you like me to ask Ada whether she can make an exception?",
+    "banner": "No common time Nothing fits on Tuesday 5 January You must finish by 20:00. Ada: after 20:34 (sunset + 30 min); until 23:30. Ada lists exceptions: ask with AI, or see Ada's site."
+  },
+  "second": {
+    "reply": "Tuesday 5 January 04:00-05:47 works. Ada's \"before sunrise\" exception lets you spray before dawn, with 48 hours' notice. Her \"any hour with 5 days' notice\" option was also possible. The product label and local law come first.",
+    "banner": "Time found 04:00–05:47, Tuesday 5 January Ada's exception: Before sunrise, while the bees are still inside, with 48 hours' notice."
+  }
+}
